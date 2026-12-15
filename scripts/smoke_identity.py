@@ -13,6 +13,25 @@ def request(method,path,headers=None,body=None):
     except urllib.error.HTTPError as exc: res=exc
     with res: return res.status,json.loads(res.read()),res.headers
 
+def build_seed(tmp, flight):
+    with sqlite3.connect(':memory:') as db:
+        fixture_data(db)
+        db.execute('INSERT INTO iumrah_accounts(pilgrim_id,password_salt,password_hash,password_iterations,activated_at,password_updated_at) VALUES(?,?,?,?,?,?)',(123456,V['salt'],V['passwordDigest'],V['iterations'],PAST,PAST))
+        db.execute('INSERT INTO iumrah_client_account_emails VALUES(?,?,?,?,?)',(123456,'fixture@example.invalid','fixture@example.invalid',PAST,PAST))
+        db.executescript((FIX/'flight-schema.sql').read_text())
+        row=flight['recommendations'][0]['row']
+        db.execute('INSERT INTO curated_flight_offers(id,source_candidate_id,outbound_origin,outbound_destination,outbound_date,airline_codes_json,airline_names_json,flight_numbers_json,itinerary_json,total_fare,per_traveler_fare,currency,traveler_count,observed_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(row['id'],'synthetic','TAS','JED',row['outbound_date'],row['airline_codes_json'],row['airline_names_json'],row['flight_numbers_json'],row['itinerary_json'],111,111,'USD',1,row['observed_at'],PAST,PAST))
+        # D1 enforces foreign keys; create and populate parents first.
+        order=['pilgrims','iumrah_accounts','iumrah_client_account_emails','iumrah_account_sessions','iumrah_client_devices','iumrah_client_session_bindings','curated_flight_offers']
+        inserts=[]
+        for table in order:
+            columns=[row[1] for row in db.execute(f'PRAGMA table_info({table})')]
+            quoted=','.join('quote("'+c+'")' for c in columns)
+            for row in db.execute(f'SELECT {quoted} FROM {table}'):
+                inserts.append(f'INSERT INTO {table} ('+','.join(columns)+') VALUES ('+','.join(row)+');')
+        (tmp/'hotels.sql').write_text((FIX/'hotels-schema.sql').read_text()+'\n'+(FIX/'flight-schema.sql').read_text()+'\n'+(FIX/'hotel-catalog-schema.sql').read_text()+'\n'+'\n'.join(inserts)+'\n'+"INSERT INTO hotels(id,slug,name,city,stars,status) VALUES('fixture-hotel','fixture-hotel','Fixture Hotel','Mecca',5,'published');\nINSERT INTO hotel_price_cache(hotel_id,nightly_price_usd,provider,status) VALUES('fixture-hotel',100,'expedia','stale');\nINSERT INTO hotel_price_overrides(hotel_id,nightly_price_usd) VALUES('fixture-hotel',90);\nINSERT INTO primary_hotels(city,star_category,position,hotel_id) VALUES('Mecca',5,1,'fixture-hotel');\nINSERT INTO hotel_room_categories(id,hotel_id,category,display_name,max_guests,bed_configuration,position) VALUES('fixture-hotel:DOUBLE','fixture-hotel','DOUBLE','Double Room',2,'1 King Bed',1);\nINSERT INTO hotel_sources(id,hotel_id,provider,source_url) VALUES('fixture-src','fixture-hotel','booking','https://example.invalid/hotel');\nINSERT INTO flight_calendar_fares VALUES('fixture-out','TAS','JED',NULL,NULL,'a2-c0-s0-l0','economy','2099-01-02',NULL,400,200,'USD','2099-01-01','2099-01-01','2099-01-10');\nINSERT INTO flight_calendar_fares VALUES('fixture-back','JED','TAS',NULL,NULL,'a2-c0-s0-l0','economy','2099-01-09',NULL,400,200,'USD','2099-01-01','2099-01-01','2099-01-10');\n")
+    (tmp/'bookings.sql').write_text((FIX/'bookings-schema.sql').read_text()+'\nINSERT INTO staff_recovery_state(id,credential_version) VALUES(1,2);\n')
+
 def main():
     env=dict(os.environ,CI='true',WRANGLER_SEND_METRICS='false')
     for name in list(env):
@@ -26,23 +45,7 @@ def main():
         p['d1_databases']=[{'binding':'HOTELS_DB','database_name':'kepler-fixture-hotels','database_id':'00000000-0000-4000-8000-000000000001'},{'binding':'BOOKINGS_DB','database_name':'kepler-fixture-bookings','database_id':'00000000-0000-4000-8000-000000000002'}]
         assert not config.exists();config.write_text(json.dumps(p))
         try:
-            with sqlite3.connect(':memory:') as db:
-                fixture_data(db)
-                db.execute('INSERT INTO iumrah_accounts(pilgrim_id,password_salt,password_hash,password_iterations,activated_at,password_updated_at) VALUES(?,?,?,?,?,?)',(123456,V['salt'],V['passwordDigest'],V['iterations'],PAST,PAST))
-                db.execute('INSERT INTO iumrah_client_account_emails VALUES(?,?,?,?,?)',(123456,'fixture@example.invalid','fixture@example.invalid',PAST,PAST))
-                db.executescript((FIX/'flight-schema.sql').read_text())
-                row=flight['recommendations'][0]['row']
-                db.execute('INSERT INTO curated_flight_offers(id,source_candidate_id,outbound_origin,outbound_destination,outbound_date,airline_codes_json,airline_names_json,flight_numbers_json,itinerary_json,total_fare,per_traveler_fare,currency,traveler_count,observed_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(row['id'],'synthetic','TAS','JED',row['outbound_date'],row['airline_codes_json'],row['airline_names_json'],row['flight_numbers_json'],row['itinerary_json'],111,111,'USD',1,row['observed_at'],PAST,PAST))
-                # D1 enforces foreign keys; create and populate parents first.
-                order=['pilgrims','iumrah_accounts','iumrah_client_account_emails','iumrah_account_sessions','iumrah_client_devices','iumrah_client_session_bindings','curated_flight_offers']
-                inserts=[]
-                for table in order:
-                    columns=[row[1] for row in db.execute(f'PRAGMA table_info({table})')]
-                    quoted=','.join('quote("'+c+'")' for c in columns)
-                    for row in db.execute(f'SELECT {quoted} FROM {table}'):
-                        inserts.append(f'INSERT INTO {table} ('+','.join(columns)+') VALUES ('+','.join(row)+');')
-                (tmp/'hotels.sql').write_text((FIX/'hotels-schema.sql').read_text()+'\n'+(FIX/'flight-schema.sql').read_text()+'\n'+(FIX/'hotel-catalog-schema.sql').read_text()+'\n'+'\n'.join(inserts)+'\n'+"INSERT INTO hotels(id,slug,name,city,stars,status) VALUES('fixture-hotel','fixture-hotel','Fixture Hotel','Mecca',5,'published');\nINSERT INTO hotel_price_cache(hotel_id,nightly_price_usd,provider,status) VALUES('fixture-hotel',100,'expedia','stale');\nINSERT INTO hotel_price_overrides(hotel_id,nightly_price_usd) VALUES('fixture-hotel',90);\nINSERT INTO primary_hotels(city,star_category,position,hotel_id) VALUES('Mecca',5,1,'fixture-hotel');\nINSERT INTO hotel_room_categories(id,hotel_id,category,display_name,max_guests,bed_configuration,position) VALUES('fixture-hotel:DOUBLE','fixture-hotel','DOUBLE','Double Room',2,'1 King Bed',1);\nINSERT INTO hotel_sources(id,hotel_id,provider,source_url) VALUES('fixture-src','fixture-hotel','booking','https://example.invalid/hotel');\nINSERT INTO flight_calendar_fares VALUES('fixture-out','TAS','JED',NULL,NULL,'a2-c0-s0-l0','economy','2099-01-02',NULL,400,200,'USD','2099-01-01','2099-01-01','2099-01-10');\nINSERT INTO flight_calendar_fares VALUES('fixture-back','JED','TAS',NULL,NULL,'a2-c0-s0-l0','economy','2099-01-09',NULL,400,200,'USD','2099-01-01','2099-01-01','2099-01-10');\n")
-            (tmp/'bookings.sql').write_text((FIX/'bookings-schema.sql').read_text()+'\nINSERT INTO staff_recovery_state(id,credential_version) VALUES(1,2);\n')
+            build_seed(tmp, flight)
             for name in ['hotels','bookings']:
                 subprocess.run(['wrangler','d1','execute','kepler-fixture-'+name,'--local','--persist-to',str(tmp/'state'),'--config',str(config),'--file',str(tmp/(name+'.sql'))],cwd=ROOT,env=env,check=True,timeout=90)
             with (tmp/'worker.log').open('w') as log:

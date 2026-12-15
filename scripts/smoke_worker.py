@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -25,14 +26,18 @@ def request(method, path):
 def main():
     log = ROOT / '.wrangler' / 'local-smoke.log'
     log.parent.mkdir(exist_ok=True)
-    with log.open('w') as output:
+    with tempfile.NamedTemporaryFile(mode='w', prefix='.kepler-smoke-', suffix='.json', dir=ROOT) as config, log.open('w') as output:
+        settings = json.loads((ROOT / 'wrangler.json').read_text())
+        settings.pop('build', None)
+        json.dump(settings, config)
+        config.flush()
         env = dict(os.environ, CI='true', WRANGLER_SEND_METRICS='false')
         # Do not pass Cloudflare credentials to the local runtime.
         for key in ('CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'):
             env.pop(key, None)
         proc = subprocess.Popen([
             'wrangler', 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787',
-            '--config', 'wrangler.json',
+            '--config', config.name,
         ], cwd=ROOT, env=env, stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             deadline = time.monotonic() + 180

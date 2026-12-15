@@ -1,34 +1,62 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-python3 scripts/check_preview.py
-python3 scripts/check_route_source.py
-python3 scripts/test_update.py
-python3 scripts/test_identity_sql.py
-python3 scripts/test_login_sql.py
-python3 scripts/test_security_sql.py
-python3 scripts/test_flight_sql.py
-python3 scripts/test_completion_sql.py
-python3 scripts/test_hotel_package_sql.py
-# Normalize formatting in the disposable CI checkout. Formatting alone is
-# never published by the update workflow; Cargo.lock is exported separately.
-cargo fmt --all
-cargo fmt --all -- --check
+# Keep all independent check results, without letting a failed build publish.
+# GitHub groups expose which exact compiler/runner phase failed.
+failed=()
+check() {
+  local label=$1; shift
+  printf '\n::group::%s\n' "$label"
+  local rc=0
+  "$@" || rc=$?
+  printf '::endgroup::\n'
+  if ((rc != 0)); then
+    printf '::error title=Kepler quality gate::%s failed (exit %d)\n' "$label" "$rc"
+    failed+=("$label ($rc)")
+  else
+    printf 'PASS: %s\n' "$label"
+  fi
+  return 0
+}
+require_clean() {
+  if ((${#failed[@]})); then
+    printf 'FAILED quality gates:\n'
+    printf ' - %s\n' "${failed[@]}"
+    exit 1
+  fi
+}
+check 'Preview configuration' python3 scripts/check_preview.py
+check 'Route contract' python3 scripts/check_route_source.py
+for name in update identity_sql login_sql security_sql flight_sql completion_sql hotel_package_sql; do
+  check "Python $name" python3 "scripts/test_${name}.py"
+done
+check 'SQLite smoke seed' python3 scripts/check_smoke_seed.py
+require_clean
+
+# Formatting runs only in the disposable deployment checkout.
+check 'Rust formatting' cargo fmt --all
+check 'Rust format verification' cargo fmt --all -- --check
 if [[ ! -f Cargo.lock ]]; then
-  cargo generate-lockfile
+  check 'Dependency lock' cargo generate-lockfile
 fi
+require_clean
 lock_hash=$(sha256sum Cargo.lock)
-cargo test --workspace --locked
-# Keep Clippy diagnostics visible; ordinary lint warnings are advisory.
-# Compiler errors and deny-level lints still fail the command and the deployment.
-cargo clippy --workspace --all-targets --locked
-cargo check --workspace --target wasm32-unknown-unknown --locked
-cargo clippy --workspace --target wasm32-unknown-unknown --locked
-# worker-build 0.8.7 is paired with workers-rs 0.8.7 in CI.
-wrangler deploy --dry-run --config wrangler.json --outdir .wrangler/dry-run
-# Verify the runtime bundle (not merely cargo check).
-test -f build/index.js
-find build -type f -name '*.wasm' -print -quit | grep -q .
-python3 scripts/smoke_worker.py
-python3 scripts/smoke_identity.py
+# The Worker modules are gated by cfg(wasm32); native cargo test does not
+# compile them. Check the actual deployment target first, then run independent
+# native checks even if WASM fails, so one CI run reports both error sets.
+check 'WASM compilation (all server modules)' cargo check --workspace --target wasm32-unknown-unknown --locked
+check 'Native Rust tests' cargo test --workspace --locked
+check 'Native Clippy' cargo clippy --workspace --all-targets --locked
+check 'WASM Clippy' cargo clippy --workspace --target wasm32-unknown-unknown --locked
+require_clean
+
+# A failed check never reaches a bundle or the credential-bearing deploy job.
+check 'Cloudflare Rust bundle (dry run)' wrangler deploy --dry-run --config wrangler.json --outdir .wrangler/dry-run
+require_clean
+test -s build/index.js
+find build -type f -name '*.wasm' -size +0c -print -quit | grep -q .
+check 'HTTP smoke (unconfigured preview)' python3 scripts/smoke_worker.py
+check 'HTTP smoke (isolated D1 fixtures)' python3 scripts/smoke_identity.py
 printf '%s\n' "$lock_hash" | sha256sum --check --status
+require_clean
+printf 'PASS: all Kepler quality gates\n'

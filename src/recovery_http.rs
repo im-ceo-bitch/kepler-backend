@@ -35,7 +35,8 @@ async fn deliver(env:&Env,to:&str,code:&str,locale:&str)->Result<bool>{
     let mut init=RequestInit::new();init.with_method(Method::Post).with_headers(headers).with_redirect(RequestRedirect::Error).with_body(Some(s(&payload.to_string())));
     let req=Request::new_with_init("https://api.resend.com/emails",&init)?;
     let controller=worker::AbortController::default();let signal=controller.signal();
-    let work=Box::pin(Fetch::Request(req).send_with_signal(&signal));let timeout=Box::pin(worker::Delay::from(std::time::Duration::from_secs(8)));
+    let fetch = Fetch::Request(req);
+    let work=Box::pin(fetch.send_with_signal(&signal));let timeout=Box::pin(worker::Delay::from(std::time::Duration::from_secs(8)));
     match futures_util::future::select(work,timeout).await{futures_util::future::Either::Left((res,_))=>Ok((200..300).contains(&res?.status_code())),futures_util::future::Either::Right((_,pending))=>{controller.abort();drop(pending);Ok(false)}}
 }
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{

@@ -1,9 +1,9 @@
-# Kepler Backend — Stage 06 installation candidate
+# Kepler Backend — Stage 06 build audit candidate
 
-Cumulative Rust implementation for Stages 02–06, including Stage 01 baseline documentation. Not production-ready: Stages 03–06 have outstanding functionality; Rust compilation and runtime acceptance remain pending.
+Cumulative Rust implementation through Stage 06, not production-ready. The previous CI run confirmed 35 native Rust tests before Clippy stopped it. This revision has not been compiled on the current host.
 
-Install `apply-backend-update.yml` and `deploy-iumrah-backend.yml` separately in `.github/workflows/`. Upload this ZIP unchanged to the root of `main` (only one update ZIP at a time). Apply Kepler Backend ZIP update validates the snapshot, compiles/tests Rust and builds WebAssembly, then commits sources and Cargo.lock and removes the ZIP only on success. If validation fails, retain the ZIP and inspect the failing step.
+Install the separate `apply-backend-update.yml` and `deploy-iumrah-backend.yml` workflows once. Upload one update ZIP unchanged to the root of `main`. The extraction workflow validates the archive, commits files, removes the ZIP, and dispatches the separate Deploy workflow automatically. No compiler runs in the extractor; no manual input fields are needed.
 
-After successful application, run Deploy iumrah backend manually with target `preview` and confirmation `PREVIEW`. Production remains blocked. Preview databases do not contain real production data; this snapshot contains no reviewed production migrations. Do not treat preview as full service availability.
+Deploy checks native Rust and WASM compilation, tests, builds the Worker, and runs the local HTTP tests before preview deployment. Production remains blocked. Preview D1 contains no production data and there are no reviewed production migrations in this candidate.
 
-See [Stage 05–06 report](docs/STAGE_05_06_REPORT.md) and [master plan](docs/MASTER_PLAN_RU.md).
+See [build audit](docs/STAGE_06_BUILD_FIX_04.md), [Stage 05–06 report](docs/STAGE_05_06_REPORT.md) and [master plan](docs/MASTER_PLAN_RU.md).
