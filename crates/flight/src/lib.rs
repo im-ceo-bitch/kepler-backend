@@ -162,7 +162,7 @@ pub fn provider_cooldown(status:u16,headers:&[(String,String)],now_ms:i64)->u64{
         let retry=get("retry-after");let date=retry.and_then(|s|DateTime::parse_from_rfc2822(s).ok()).map(|d|((d.timestamp_millis().saturating_sub(now_ms).max(0)+999)/1000).min(32*86400) as u64).unwrap_or(0);
         seconds=seconds.max(positive_seconds(retry,now_ms)).max(date).max(positive_seconds(get("x-ratelimit-reset"),now_ms));if seconds==0{seconds=3600;}
     }
-    if matches!(status,401|402|403){seconds=seconds.max(3600);}seconds
+    if matches!(status,401..=403){seconds=seconds.max(3600);}seconds
 }
 pub const QUOTA_RESERVE: &str = "INSERT INTO aerodatabox_daily_usage(day,requests) SELECT ?1,1 WHERE NOT EXISTS(SELECT 1 FROM aerodatabox_provider_cooldown WHERE slot=?3 AND until_ms>?4) ON CONFLICT(day) DO UPDATE SET requests=requests+1 WHERE requests<?2 RETURNING requests";
 pub const QUOTA_COOLDOWN: &str = "INSERT INTO aerodatabox_provider_cooldown(slot,until_ms) VALUES(?1,?2) ON CONFLICT(slot) DO UPDATE SET until_ms=MAX(until_ms,excluded.until_ms)";

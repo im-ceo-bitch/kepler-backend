@@ -1,0 +1,3 @@
+# Stage 06 — Build fix 03
+
+GitHub Actions log `logs_134082491714.zip` confirms all 35 native Rust tests passed; Clippy stopped the build on `manual_range_patterns` in the HTTP cooldown rule. Change `401|402|403` to `401..=403` with identical behavior. Ordinary Clippy warnings now remain visible but are non-fatal; compiler errors, deny-level lints, all tests, WASM check, Worker build and HTTP smoke tests remain blocking. Both deployment and unpack workflows are unchanged. No dependency changes (the unused serde dependency is an advisory Cargo warning; avoid lockfile churn). The log did not reach WASM compilation or deployment. Rust toolchain unavailable locally; a new GitHub run is required to verify those steps. Preview only.

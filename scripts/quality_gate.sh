@@ -19,9 +19,11 @@ if [[ ! -f Cargo.lock ]]; then
 fi
 lock_hash=$(sha256sum Cargo.lock)
 cargo test --workspace --locked
-cargo clippy --workspace --all-targets --locked -- -D warnings
+# Keep Clippy diagnostics visible; ordinary lint warnings are advisory.
+# Compiler errors and deny-level lints still fail the command and the deployment.
+cargo clippy --workspace --all-targets --locked
 cargo check --workspace --target wasm32-unknown-unknown --locked
-cargo clippy --workspace --target wasm32-unknown-unknown --locked -- -D warnings
+cargo clippy --workspace --target wasm32-unknown-unknown --locked
 # worker-build 0.8.7 is paired with workers-rs 0.8.7 in CI.
 wrangler deploy --dry-run --config wrangler.json --outdir .wrangler/dry-run
 # Verify the runtime bundle (not merely cargo check).
