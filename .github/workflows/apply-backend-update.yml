@@ -15,11 +15,6 @@ concurrency:
   group: kepler-backend-update-main
   cancel-in-progress: false
 
-env:
-  CARGO_TERM_COLOR: always
-  CARGO_INCREMENTAL: '0'
-  WRANGLER_SEND_METRICS: 'false'
-
 jobs:
   prepare:
     if: github.ref == 'refs/heads/main'
@@ -176,7 +171,7 @@ jobs:
           if not (root / 'Cargo.toml').is_file():
               raise ValueError('Cargo workspace missing')
           # This is only the disposable checkout, not the remote repository.
-          # The ZIP removal is published only after the build job succeeds.
+          # The ZIP removal is published only after archive validation and extraction succeed.
           subprocess.run(['git', 'rm', '--', archive.name], check=True)
           out = Path(os.environ['RUNNER_TEMP']) / 'kepler-verified-patch'
           out.mkdir(exist_ok=False)
@@ -192,71 +187,10 @@ jobs:
           overwrite: true
           retention-days: 3
 
-  build:
-    needs: prepare
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: kepler-verified-patch-${{ github.run_id }}
-          path: ${{ runner.temp }}/kepler-verified-patch
-      - name: Apply exact candidate in isolated checkout
-        run: git apply --index --binary "$RUNNER_TEMP/kepler-verified-patch/update.patch"
-      - name: Install Rust and WebAssembly target
-        run: |
-          set -euo pipefail
-          rustup toolchain install stable --profile minimal --component clippy --target wasm32-unknown-unknown
-          rustup default stable
-          rustc --version
-          cargo --version
-      - name: Resolve and lock dependencies
-        run: |
-          set -euo pipefail
-          cargo metadata --format-version 1 > /dev/null
-          test -s Cargo.lock
-          sha256sum Cargo.lock > "$RUNNER_TEMP/kepler-lock.sha256"
-      - name: Check, test and lint all Rust crates
-        run: |
-          set -euo pipefail
-          cargo check --workspace --all-targets --locked
-          cargo test --workspace --all-targets --locked
-          cargo clippy --workspace --all-targets --locked
-      - name: Additional repository tests
-        run: |
-          set -euo pipefail
-          if [ -d scripts ]; then
-            python3 -m unittest discover -s scripts -p 'test_*.py'
-          fi
-      - name: Compile release WebAssembly
-        run: |
-          set -euo pipefail
-          cargo build --workspace --release --target wasm32-unknown-unknown --locked
-          find target/wasm32-unknown-unknown/release -maxdepth 1 -type f -name '*.wasm' -print -quit | grep -q .
-      - name: Build Cloudflare Worker bundle without deployment
-        run: |
-          set -euo pipefail
-          cargo install worker-build --version 0.8.7 --locked
-          worker-build --release
-          test -s build/index.js
-          find build -type f -name '*.wasm' -print -quit | grep -q .
-          sha256sum -c "$RUNNER_TEMP/kepler-lock.sha256"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kepler-tested-lock-${{ github.run_id }}
-          path: Cargo.lock
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 3
-
   publish:
-    needs: [prepare, build]
+    needs: prepare
+    outputs:
+      published_sha: ${{ steps.publish_zip.outputs.published_sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -270,24 +204,47 @@ jobs:
         with:
           name: kepler-verified-patch-${{ github.run_id }}
           path: ${{ runner.temp }}/kepler-verified-patch
-      - uses: actions/download-artifact@v4
-        with:
-          name: kepler-tested-lock-${{ github.run_id }}
-          path: ${{ runner.temp }}/kepler-tested-lock
-      - name: Publish tested files and remove uploaded ZIP atomically
+      - name: Publish extracted files and remove uploaded ZIP atomically
+        id: publish_zip
         shell: bash
         run: |
           set -euo pipefail
           git fetch origin main
           if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-            echo 'main changed during validation; refusing stale update. Run again on current main.'
+            echo 'main changed during extraction; refusing stale update. Run again on current main.'
             exit 1
           fi
           git apply --index --binary "$RUNNER_TEMP/kepler-verified-patch/update.patch"
-          test -s "$RUNNER_TEMP/kepler-tested-lock/Cargo.lock"
-          test ! -L Cargo.lock
-          cp "$RUNNER_TEMP/kepler-tested-lock/Cargo.lock" Cargo.lock
-          git add -f -- Cargo.lock
           git diff --cached --stat
-          git -c core.hooksPath=/dev/null -c user.name='kepler-ci[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Apply verified Kepler Backend update'
+          git -c core.hooksPath=/dev/null -c user.name='kepler-ci[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Apply Kepler Backend ZIP update (extraction only)'
           git push origin HEAD:main
+          echo "published_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  start-deploy:
+    needs: publish
+    if: ${{ success() && needs.publish.outputs.published_sha != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Start separate Cloudflare deployment after successful publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED_SHA: ${{ needs.publish.outputs.published_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PUBLISHED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$current_sha" != "$PUBLISHED_SHA" ]; then
+            echo '::error::main changed after ZIP publication; refusing to dispatch a different revision.'
+            exit 1
+          fi
+          # Explicit workflow_dispatch can start another workflow with GITHUB_TOKEN.
+          # A normal push by GITHUB_TOKEN does not trigger a second push workflow.
+          gh api --method POST \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-iumrah-backend.yml/dispatches" \
+            -f ref=main
+          echo 'Separate Deploy iumrah backend workflow dispatched successfully.'

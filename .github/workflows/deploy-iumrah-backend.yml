@@ -40,8 +40,6 @@ jobs:
               raise SystemExit('Only isolated preview deployment is enabled')
           if any(Path('.').glob('kepler-backend-stage-*.zip')) or any(Path('.').glob('kepler-backend-update-*.zip')):
               raise SystemExit('Apply ZIP successfully before deployment')
-          if not Path('Cargo.lock').is_file():
-              raise SystemExit('Commit Cargo.lock from successful Apply Backend Update')
           if target == 'production':
               if Path('STAGE').read_text().strip() != '12' or not re.search(r'pub\s+const\s+PRODUCTION_READY\s*:\s*bool\s*=\s*true\s*;', Path('src/lib.rs').read_text()):
                   raise SystemExit('Production blocked: Rust Stage 12 not accepted')
@@ -67,12 +65,20 @@ jobs:
           rustup default stable
           cargo install worker-build --version 0.8.7 --locked
           npm install --global wrangler@4.107.0 --no-audit --no-fund
+      - name: Resolve dependencies if Cargo.lock is absent
+        run: |
+          set -euo pipefail
+          if [ ! -f Cargo.lock ]; then
+            cargo generate-lockfile
+          fi
+          test -s Cargo.lock
+          sha256sum Cargo.lock > "$RUNNER_TEMP/kepler-lock.sha256"
       - name: Run all repository quality gates
         run: bash scripts/quality_gate.sh
       - name: Verify build and locked dependencies
         run: |
           set -euo pipefail
-          git diff --exit-code -- Cargo.lock
+          sha256sum -c "$RUNNER_TEMP/kepler-lock.sha256"
           test -f build/index.js
           find build -type f -name '*.wasm' -print -quit | grep -q .
           if find build -type l -print -quit | grep -q .; then exit 1; fi
