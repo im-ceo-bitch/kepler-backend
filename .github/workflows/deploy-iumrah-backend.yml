@@ -1,0 +1,288 @@
+name: Deploy iumrah backend
+
+# Install in .github/workflows/deploy-iumrah-backend.yml in kepler-backend.
+# This is deliberately manual: commits made by GITHUB_TOKEN do not trigger push workflows.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Preview (isolated) or production (only after Stage 12 acceptance)'
+        type: choice
+        options: [preview, production]
+        default: preview
+        required: true
+      confirm:
+        description: 'Type PREVIEW or DEPLOY IUMRAH PRODUCTION exactly'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+concurrency:
+  group: kepler-backend-cloudflare-deploy
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+  CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
+  CI: 'true'
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Release preflight (no Cloudflare credentials)
+        env:
+          TARGET: ${{ inputs.target }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re, json
+          from pathlib import Path
+          target = os.environ['TARGET']
+          expected = {'preview': 'PREVIEW', 'production': 'DEPLOY IUMRAH PRODUCTION'}
+          if target not in expected or os.environ['CONFIRM'] != expected[target]:
+              raise SystemExit('Wrong deployment confirmation')
+          if any(Path('.').glob('kepler-backend-stage-*.zip')) or any(Path('.').glob('kepler-backend-update-*.zip')):
+              raise SystemExit('Apply ZIP successfully before deployment')
+          if not Path('Cargo.lock').is_file():
+              raise SystemExit('Commit Cargo.lock from successful Apply Backend Update')
+          if target == 'production':
+              if Path('STAGE').read_text().strip() != '12' or not re.search(r'pub\s+const\s+PRODUCTION_READY\s*:\s*bool\s*=\s*true\s*;', Path('src/lib.rs').read_text()):
+                  raise SystemExit('Production blocked: Rust Stage 12 not accepted')
+              config = Path('contracts/wrangler-production.json')
+              if not config.is_file():
+                  raise SystemExit('Production blocked: reviewed Cloudflare configuration missing')
+              if json.loads(config.read_text()).get('name') != 'iumrah-backend':
+                  raise SystemExit('Unexpected production Worker')
+              if not Path('contracts/production-release.json').is_file():
+                  raise SystemExit('Production blocked: reviewed migration/release record missing')
+              record = json.loads(Path('contracts/production-release.json').read_text())
+              for key in ('apiParityAccepted','databaseBaselineAccepted','legacyDeploysDisabled','rollbackPlanAccepted'):
+                  if record.get(key) is not True:
+                      raise SystemExit('Production blocked: ' + key)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Rust and Cloudflare build tools
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
+          rustup default stable
+          cargo install worker-build --version 0.8.7 --locked
+          npm install --global wrangler@4.107.0 --no-audit --no-fund
+      - name: Run all repository quality gates
+        run: bash scripts/quality_gate.sh
+      - name: Verify build and locked dependencies
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- Cargo.lock
+          test -f build/index.js
+          find build -type f -name '*.wasm' -print -quit | grep -q .
+          if find build -type l -print -quit | grep -q .; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kepler-worker-${{ github.sha }}
+          path: build/
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: kepler-worker-${{ github.sha }}
+          path: build/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Wrangler (no Cloudflare credentials)
+        run: npm install --global wrangler@4.107.0 --no-audit --no-fund
+      - name: Check that the validated commit is still main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || { echo 'main changed; restart deployment'; exit 1; }
+      - name: Discover or provision D1 and generate deployment config
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TARGET: ${{ inputs.target }}
+          PRODUCTION_ENABLED: ${{ vars.KEPLER_PRODUCTION_ENABLED }}
+          HEALTH_URL: ${{ vars.KEPLER_PRODUCTION_HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.error
+          from pathlib import Path
+          from urllib.parse import urlencode, urlparse
+          target = os.environ['TARGET']
+          account, token = os.environ['CLOUDFLARE_ACCOUNT_ID'], os.environ['CLOUDFLARE_API_TOKEN']
+          if not re.fullmatch(r'[0-9a-fA-F]{32}', account) or not token:
+              raise SystemExit('Configure CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in GitHub environment secrets')
+          if target not in ('preview', 'production'):
+              raise SystemExit('Unknown target')
+          production = target == 'production'
+          base = 'https://api.cloudflare.com/client/v4/accounts/' + account
+          def cf(method, path, data=None):
+              request = urllib.request.Request(base + path, method=method,
+                  headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'},
+                  data=None if data is None else json.dumps(data).encode())
+              try:
+                  with urllib.request.urlopen(request, timeout=45) as response:
+                      out = json.load(response)
+              except urllib.error.HTTPError as e:
+                  raise SystemExit(f'Cloudflare {method} {path.split("?")[0]} failed: HTTP {e.code}')
+              if out.get('success') is not True:
+                  raise SystemExit('Cloudflare API did not confirm success')
+              return out
+          mapping = {'HOTELS_DB': ('iumrah-hotels', 'hotels'), 'BOOKINGS_DB': ('iumrah-core', 'core'), 'FLIGHTS_DB': ('iumrah-flights', 'flights')}
+          if production:
+              if os.environ.get('PRODUCTION_ENABLED') != 'true':
+                  raise SystemExit('Production disabled in GitHub environment variables')
+              config = json.loads(Path('contracts/wrangler-production.json').read_text())
+              if config.get('name') != 'iumrah-backend':
+                  raise SystemExit('Unexpected production target')
+              # Confirm that the existing Worker exists. No automatic replacement of missing resources.
+              settings = cf('GET', '/workers/scripts/iumrah-backend/settings')['result']
+              reviewed = config.get('d1_databases', [])
+              if len(reviewed) != 3 or {x.get('binding') for x in reviewed} != set(mapping):
+                  raise SystemExit('Reviewed config must contain exactly the three canonical D1 bindings')
+              live = {b.get('name'): b.get('id') for b in settings.get('bindings', []) if b.get('type') == 'd1'}
+              health = os.environ.get('HEALTH_URL', '')
+              u = urlparse(health)
+              if u.scheme != 'https' or not u.hostname or u.username or u.password or u.query or u.fragment or u.path != '/__kepler/health':
+                  raise SystemExit('Set reviewed KEPLER_PRODUCTION_HEALTH_URL (HTTPS /__kepler/health)')
+          else:
+              # No production bindings, routes, cron, providers or fixture variables.
+              config = {'name': 'kepler-backend-preview', 'compatibility_date': '2026-11-10',
+                        'workers_dev': True, 'preview_urls': False, 'routes': [], 'triggers': {'crons': []}}
+              sub = cf('GET', '/workers/subdomain')['result'].get('subdomain', '')
+              if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', sub):
+                  raise SystemExit('Enable a workers.dev subdomain in Cloudflare first')
+              health = f'https://kepler-backend-preview.{sub}.workers.dev/__kepler/health'
+          # Use exact names across all pages, never infer UUIDs.
+          dbs = {}
+          for page in range(1, 1001):
+              out = cf('GET', '/d1/database?' + urlencode({'page': page, 'per_page': 100}))
+              rows = out.get('result')
+              if not isinstance(rows, list):
+                  raise SystemExit('Unexpected D1 list response')
+              for row in rows:
+                  name = row.get('name')
+                  if name in dbs and dbs[name] != row.get('uuid'):
+                      raise SystemExit('Ambiguous D1 name')
+                  dbs[name] = row.get('uuid')
+              info = out.get('result_info') or {}
+              if not rows or len(rows) < 100 or (info.get('total_pages') and page >= info['total_pages']):
+                  break
+          else:
+              raise SystemExit('D1 pagination limit reached')
+          bindings = []
+          for binding, (prod_name, folder) in mapping.items():
+              name = prod_name if production else 'kepler-preview-' + folder
+              dbid = dbs.get(name)
+              if not dbid:
+                  if production:
+                      raise SystemExit('Existing production D1 not found: ' + name)
+                  dbid = cf('POST', '/d1/database', {'name': name})['result'].get('uuid')
+              if not isinstance(dbid, str) or not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', dbid):
+                  raise SystemExit('Invalid D1 UUID for ' + name)
+              if not production and dbid in [dbs.get(v[0]) for v in mapping.values()]:
+                  raise SystemExit('Preview would bind production D1')
+              if production:
+                  item = next(x for x in reviewed if x['binding'] == binding)
+                  if item.get('database_name') != name or item.get('database_id') != dbid or live.get(binding) != dbid:
+                      raise SystemExit('D1 identity mismatch: ' + binding)
+              folder_path = Path('migrations') / folder
+              if folder_path.is_symlink() or any(p.is_symlink() for p in folder_path.parents):
+                  raise SystemExit('Unsafe migrations directory')
+              if production and not folder_path.is_dir():
+                  raise SystemExit('Reviewed production migration directory missing: ' + str(folder_path))
+              for file in folder_path.glob('*.sql'):
+                  if file.is_symlink() or not file.is_file() or not re.fullmatch(r'\d{4,}_[A-Za-z0-9_-]+\.sql', file.name):
+                      raise SystemExit('Invalid migration filename: ' + str(file))
+              bindings.append({'binding': binding, 'database_name': name, 'database_id': dbid,
+                               'migrations_dir': str(folder_path), 'migrations_table': 'kepler_rust_migrations'})
+              print('Verified D1: ' + name)
+          # No build hooks or nested configuration at the credential-bearing phase.
+          if production and any(k in config for k in ('env', 'build', 'secrets', 'send_email')):
+              raise SystemExit('Review production configuration: unsupported nested/build/secret keys')
+          config.update({'main': 'build/index.js', 'keep_vars': production, 'd1_databases': bindings})
+          config.pop('build', None)
+          Path('wrangler.kepler.generated.json').write_text(json.dumps(config, indent=2))
+          Path('.kepler-health-url').write_text(health)
+          # Preview can provision empty D1 databases now. Do not execute fixtures as migrations.
+          PY
+      - name: Check deployment bundle without publishing
+        run: |
+          set -euo pipefail
+          wrangler deploy --dry-run --config wrangler.kepler.generated.json --outdir "$RUNNER_TEMP/kepler-deploy-dry-run"
+      - name: Apply versioned D1 migrations (remote)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for pair in HOTELS_DB:hotels BOOKINGS_DB:core FLIGHTS_DB:flights; do
+            binding=${pair%%:*}
+            folder=${pair#*:}
+            files=(migrations/"$folder"/*.sql)
+            if ((${#files[@]} == 0)); then
+              echo "No versioned migrations for $binding; schema unchanged."
+              continue
+            fi
+            wrangler d1 migrations list "$binding" --remote --config wrangler.kepler.generated.json
+            wrangler d1 migrations apply "$binding" --remote --config wrangler.kepler.generated.json
+          done
+      - name: Deploy tested Rust Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          wrangler deploy --config wrangler.kepler.generated.json
+      - name: Verify deployed Rust health endpoint
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          url=$(cat .kepler-health-url)
+          for attempt in {1..12}; do
+            if curl --silent --show-error --fail --max-time 15 "$url" -o "$RUNNER_TEMP/kepler-health.json"; then
+              if python3 - "$RUNNER_TEMP/kepler-health.json" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          h = json.loads(Path(sys.argv[1]).read_text())
+          assert h.get('ok') is True and h.get('language') == 'rust'
+          assert h.get('stage') == int(Path('STAGE').read_text().strip())
+          if os.environ['TARGET'] == 'production':
+              assert h.get('productionReady') is True
+          PY
+              then
+                echo "Rust health check passed ($TARGET)."
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          echo '::error::Health check failed. Inspect deployment and migration state; do not automatically reverse D1 migrations.'
+          exit 1
