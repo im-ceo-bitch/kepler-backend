@@ -1,20 +1,10 @@
 name: Deploy iumrah backend
 
 # Install in .github/workflows/deploy-iumrah-backend.yml in kepler-backend.
-# This is deliberately manual: commits made by GITHUB_TOKEN do not trigger push workflows.
+# One-click deployment to isolated preview. No form fields.
+# Production remains disabled until Stage 12 acceptance.
 on:
-  workflow_dispatch:
-    inputs:
-      target:
-        description: 'Preview (isolated) or production (only after Stage 12 acceptance)'
-        type: choice
-        options: [preview, production]
-        default: preview
-        required: true
-      confirm:
-        description: 'Type PREVIEW or DEPLOY IUMRAH PRODUCTION exactly'
-        type: string
-        required: true
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -39,17 +29,15 @@ jobs:
           persist-credentials: false
       - name: Release preflight (no Cloudflare credentials)
         env:
-          TARGET: ${{ inputs.target }}
-          CONFIRM: ${{ inputs.confirm }}
+          TARGET: preview
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import os, re, json
           from pathlib import Path
           target = os.environ['TARGET']
-          expected = {'preview': 'PREVIEW', 'production': 'DEPLOY IUMRAH PRODUCTION'}
-          if target not in expected or os.environ['CONFIRM'] != expected[target]:
-              raise SystemExit('Wrong deployment confirmation')
+          if target != 'preview':
+              raise SystemExit('Only isolated preview deployment is enabled')
           if any(Path('.').glob('kepler-backend-stage-*.zip')) or any(Path('.').glob('kepler-backend-update-*.zip')):
               raise SystemExit('Apply ZIP successfully before deployment')
           if not Path('Cargo.lock').is_file():
@@ -99,7 +87,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    environment: ${{ inputs.target }}
+    environment: preview
     steps:
       - uses: actions/checkout@v4
         with:
@@ -124,7 +112,7 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          TARGET: ${{ inputs.target }}
+          TARGET: preview
           PRODUCTION_ENABLED: ${{ vars.KEPLER_PRODUCTION_ENABLED }}
           HEALTH_URL: ${{ vars.KEPLER_PRODUCTION_HEALTH_URL }}
         run: |
@@ -262,7 +250,7 @@ jobs:
           wrangler deploy --config wrangler.kepler.generated.json
       - name: Verify deployed Rust health endpoint
         env:
-          TARGET: ${{ inputs.target }}
+          TARGET: preview
         run: |
           set -euo pipefail
           url=$(cat .kepler-health-url)
