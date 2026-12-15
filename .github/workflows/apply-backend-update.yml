@@ -1,1 +1,293 @@
+name: Apply Kepler Backend ZIP update
 
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'kepler-backend-stage-*.zip'
+      - 'kepler-backend-update-*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kepler-backend-update-main
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: '0'
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate ZIP and prepare atomic Git patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, re, stat, subprocess, zipfile
+          from pathlib import Path
+
+          root = Path.cwd().resolve()
+          archives = sorted(p for p in root.iterdir() if re.fullmatch(
+              r'kepler-backend-(?:stage|update)-[A-Za-z0-9._-]+\.zip', p.name))
+          if len(archives) != 1:
+              raise SystemExit('Upload exactly one Kepler Backend ZIP; found ' + str(len(archives)))
+          archive = archives[0]
+          MAX_TOTAL = 128 * 1024 * 1024
+          MAX_FILE = 32 * 1024 * 1024
+          if archive.is_symlink() or not archive.is_file() or archive.stat().st_size > MAX_TOTAL:
+              raise SystemExit('Invalid ZIP file')
+
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+
+          def safe_path(name):
+              parts = name.split('/')
+              if not re.fullmatch(r'[A-Za-z0-9_.\-/]+', name) or any(p in ('', '.', '..') for p in parts):
+                  raise ValueError('Unsafe ZIP path: ' + name)
+              return parts
+
+          def allowed(name):
+              parts = safe_path(name)
+              if name in ('Cargo.toml', 'Cargo.lock', 'STAGE', 'README.md', 'wrangler.json', 'wrangler.toml', 'wrangler.jsonc', '.gitignore', 'rust-toolchain.toml'):
+                  return True
+              if any(p.startswith('.') for p in parts):
+                  return False
+              if parts[0] in ('src', 'crates', 'tests', 'benches', 'examples'):
+                  return name.endswith(('.rs', '.toml', '.json', '.sql', '.md', '.txt', '.csv'))
+              if parts[0] in ('docs', 'contracts'):
+                  return name.endswith(('.json', '.md', '.sql', '.txt', '.yaml', '.yml'))
+              if parts[0] in ('migrations', 'schemas'):
+                  return name.endswith(('.sql', '.json', '.md'))
+              if parts[0] == 'scripts':
+                  return name.endswith(('.py', '.sh', '.md', '.json'))
+              return False
+
+          def destination(name):
+              p = root / name
+              for q in (p, *p.parents):
+                  if q == root:
+                      break
+                  if q.is_symlink() or (q.exists() and q != p and not q.is_dir()):
+                      raise ValueError('Unsafe destination: ' + name)
+              if p.exists() and not p.is_file():
+                  raise ValueError('Not a regular file: ' + name)
+              return p
+
+          def stage_number(text):
+              if not re.fullmatch(r'\d{1,2}', str(text)) or not 1 <= int(text) <= 12:
+                  raise ValueError('Invalid STAGE: ' + str(text))
+              return int(text)
+
+          with zipfile.ZipFile(archive) as z:
+              entries = z.infolist()
+              if not entries or len(entries) > 5000:
+                  raise ValueError('Invalid ZIP member count')
+              files, seen, total = {}, set(), 0
+              for info in entries:
+                  name = info.filename.rstrip('/') if info.is_dir() else info.filename
+                  safe_path(name)
+                  mode = stat.S_IFMT(info.external_attr >> 16)
+                  if info.flag_bits & 1 or mode not in (0, stat.S_IFDIR if info.is_dir() else stat.S_IFREG):
+                      raise ValueError('Encrypted or non-regular ZIP entry: ' + name)
+                  if name.casefold() in seen:
+                      raise ValueError('Duplicate ZIP path: ' + name)
+                  seen.add(name.casefold())
+                  if info.is_dir():
+                      continue
+                  total += info.file_size
+                  if total > MAX_TOTAL or info.file_size > MAX_FILE:
+                      raise ValueError('ZIP exceeds extraction limit')
+                  files[name] = z.read(info)  # also validates CRC
+              folded = {n.casefold() for n in files}
+              for name in files:
+                  parts = name.split('/')
+                  if any('/'.join(parts[:i]).casefold() in folded for i in range(1, len(parts))):
+                      raise ValueError('File/directory collision: ' + name)
+
+          current = stage_number((root / 'STAGE').read_text().strip()) if (root / 'STAGE').exists() else 0
+          if 'update-manifest.json' in files:
+              m = json.loads(files.pop('update-manifest.json'))
+              if set(m) != {'schema', 'base_stage', 'target_stage', 'files'} or m['schema'] != 1:
+                  raise ValueError('Unsupported delta manifest')
+              if stage_number(m['base_stage']) != current:
+                  raise ValueError('Delta base STAGE does not match repository')
+              target = stage_number(m['target_stage'])
+              if not isinstance(m['files'], dict) or set(m['files']) != set(files) or not files:
+                  raise ValueError('Delta manifest membership mismatch')
+              for name, data in files.items():
+                  if name.startswith('.github/') or not allowed(name):
+                      raise ValueError('Protected delta path: ' + name)
+                  record = m['files'][name]
+                  dest = destination(name)
+                  before = sha(dest.read_bytes()) if dest.exists() else None
+                  if record != {'before': before, 'after': sha(data)}:
+                      raise ValueError('Delta hash mismatch: ' + name)
+              if 'STAGE' in files and stage_number(files['STAGE'].decode().strip()) != target:
+                  raise ValueError('Conflicting delta STAGE')
+              files['STAGE'] = f'{target:02d}\n'.encode()
+          else:
+              if 'Cargo.toml' not in files or 'STAGE' not in files:
+                  raise ValueError('Full snapshot must contain Cargo.toml and STAGE in ZIP root')
+              target = stage_number(files['STAGE'].decode().strip())
+              valid_manifest = False
+              for name, data in files.items():
+                  if not re.fullmatch(r'docs/STAGE_[A-Z0-9_]+_MANIFEST\.json', name):
+                      continue
+                  m = json.loads(data)
+                  if str(m.get('stage', '')).lstrip('0') != str(target):
+                      continue
+                  hashes = m.get('sha256', m.get('files'))
+                  if not isinstance(hashes, dict) or set(hashes) != set(files) - {name}:
+                      continue
+                  if all((v.get('sha256') if isinstance(v, dict) else v) == sha(files[n]) for n, v in hashes.items()):
+                      valid_manifest = True
+                      break
+              if not valid_manifest:
+                  raise ValueError('No complete matching snapshot SHA-256 manifest')
+              # Never replace or install GitHub workflows from a source ZIP.
+              for name in list(files):
+                  if name.startswith('.github/workflows/') and name.endswith(('.yml', '.yaml')):
+                      print('Protected workflow skipped:', name)
+                      del files[name]
+                  elif not allowed(name):
+                      raise ValueError('Protected snapshot path: ' + name)
+          if target < current:
+              raise ValueError('Refusing STAGE downgrade')
+          for name in files:
+              destination(name)
+          # All validation above completes before candidate files are written.
+          for name, data in sorted(files.items()):
+              dest = destination(name)
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(data)
+              subprocess.run(['git', 'add', '-f', '--', name], check=True)
+          if not (root / 'Cargo.toml').is_file():
+              raise ValueError('Cargo workspace missing')
+          # This is only the disposable checkout, not the remote repository.
+          # The ZIP removal is published only after the build job succeeds.
+          subprocess.run(['git', 'rm', '--', archive.name], check=True)
+          out = Path(os.environ['RUNNER_TEMP']) / 'kepler-verified-patch'
+          out.mkdir(exist_ok=False)
+          with (out / 'update.patch').open('wb') as f:
+              subprocess.run(['git', 'diff', '--cached', '--binary', '--full-index', '--no-ext-diff'], stdout=f, check=True)
+          print(f'Prepared Stage {target:02d}: {len(files)} source files. Nothing pushed.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kepler-verified-patch-${{ github.run_id }}
+          path: ${{ runner.temp }}/kepler-verified-patch/update.patch
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: kepler-verified-patch-${{ github.run_id }}
+          path: ${{ runner.temp }}/kepler-verified-patch
+      - name: Apply exact candidate in isolated checkout
+        run: git apply --index --binary "$RUNNER_TEMP/kepler-verified-patch/update.patch"
+      - name: Install Rust and WebAssembly target
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal --component clippy --target wasm32-unknown-unknown
+          rustup default stable
+          rustc --version
+          cargo --version
+      - name: Resolve and lock dependencies
+        run: |
+          set -euo pipefail
+          cargo metadata --format-version 1 > /dev/null
+          test -s Cargo.lock
+          sha256sum Cargo.lock > "$RUNNER_TEMP/kepler-lock.sha256"
+      - name: Check, test and lint all Rust crates
+        run: |
+          set -euo pipefail
+          cargo check --workspace --all-targets --locked
+          cargo test --workspace --all-targets --locked
+          cargo clippy --workspace --all-targets --locked
+      - name: Additional repository tests
+        run: |
+          set -euo pipefail
+          if [ -d scripts ]; then
+            python3 -m unittest discover -s scripts -p 'test_*.py'
+          fi
+      - name: Compile release WebAssembly
+        run: |
+          set -euo pipefail
+          cargo build --workspace --release --target wasm32-unknown-unknown --locked
+          find target/wasm32-unknown-unknown/release -maxdepth 1 -type f -name '*.wasm' -print -quit | grep -q .
+      - name: Build Cloudflare Worker bundle without deployment
+        run: |
+          set -euo pipefail
+          cargo install worker-build --version 0.8.7 --locked
+          worker-build --release
+          test -s build/index.js
+          find build -type f -name '*.wasm' -print -quit | grep -q .
+          sha256sum -c "$RUNNER_TEMP/kepler-lock.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kepler-tested-lock-${{ github.run_id }}
+          path: Cargo.lock
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: kepler-verified-patch-${{ github.run_id }}
+          path: ${{ runner.temp }}/kepler-verified-patch
+      - uses: actions/download-artifact@v4
+        with:
+          name: kepler-tested-lock-${{ github.run_id }}
+          path: ${{ runner.temp }}/kepler-tested-lock
+      - name: Publish tested files and remove uploaded ZIP atomically
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo 'main changed during validation; refusing stale update. Run again on current main.'
+            exit 1
+          fi
+          git apply --index --binary "$RUNNER_TEMP/kepler-verified-patch/update.patch"
+          test -s "$RUNNER_TEMP/kepler-tested-lock/Cargo.lock"
+          test ! -L Cargo.lock
+          cp "$RUNNER_TEMP/kepler-tested-lock/Cargo.lock" Cargo.lock
+          git add -f -- Cargo.lock
+          git diff --cached --stat
+          git -c core.hooksPath=/dev/null -c user.name='kepler-ci[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Apply verified Kepler Backend update'
+          git push origin HEAD:main
