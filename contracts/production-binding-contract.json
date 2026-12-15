@@ -1,0 +1,25 @@
+{
+  "worker_name": "iumrah-backend",
+  "canonical_entrypoint": "Backend/IumrahBackend/src/index.js",
+  "canonical_package_engine": "Backend/IumrahBackend/package-engine/src/index.ts",
+  "bindings": {
+    "D1": {
+      "HOTELS_DB": "iumrah-hotels",
+      "BOOKINGS_DB": "iumrah-core",
+      "FLIGHTS_DB": "iumrah-flights"
+    },
+    "R2_optional": [
+      "HOTELS_MEDIA",
+      "PASSPORTS"
+    ],
+    "platform": [
+      "AI",
+      "BROWSER",
+      "IMAGES",
+      "HOTEL_IMPORT_WORKFLOW",
+      "TELEGRAM_ASSETS"
+    ]
+  },
+  "scheduled": "*/5 * * * * when enabled",
+  "production_verification": "Required: actual binding IDs, resource fingerprint, routes, deployment version, schema and secret presence; no values stored."
+}

@@ -1,0 +1,1760 @@
+{
+  "details": [
+    {
+      "name": "exact",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": {
+        "status": "EnRoute",
+        "updatedAt": "2026-11-12T08:05:00Z",
+        "departureTerminal": "2",
+        "departureGate": "B3",
+        "departureScheduled": "2026-11-12 09:30+05:00",
+        "arrivalScheduled": "2026-11-12 13:00+03:00",
+        "arrivalRevised": "2026-11-12 13:25+03:00",
+        "arrivalEstimatedUTC": "2026-11-12T10:25:00Z",
+        "aircraft": "Boeing 787",
+        "position": {
+          "latitude": 35,
+          "longitude": 55,
+          "reportedAt": "2026-11-12T08:05:00Z",
+          "altitudeFeet": 32000
+        }
+      }
+    },
+    {
+      "name": "wrong route",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "MED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": null
+    },
+    {
+      "name": "wrong minute",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:31"
+      },
+      "now": 1794471000000,
+      "expected": null
+    },
+    {
+      "name": "no minute unique",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": ""
+      },
+      "now": 1794471000000,
+      "expected": {
+        "status": "EnRoute",
+        "updatedAt": "2026-11-12T08:05:00Z",
+        "departureTerminal": "2",
+        "departureGate": "B3",
+        "departureScheduled": "2026-11-12 09:30+05:00",
+        "arrivalScheduled": "2026-11-12 13:00+03:00",
+        "arrivalRevised": "2026-11-12 13:25+03:00",
+        "arrivalEstimatedUTC": "2026-11-12T10:25:00Z",
+        "aircraft": "Boeing 787",
+        "position": {
+          "latitude": 35,
+          "longitude": 55,
+          "reportedAt": "2026-11-12T08:05:00Z",
+          "altitudeFeet": 32000
+        }
+      }
+    },
+    {
+      "name": "duplicate exact",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        },
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": null
+    },
+    {
+      "name": "stale",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T07:00:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": {
+        "status": "EnRoute",
+        "updatedAt": "2026-11-12T08:05:00Z",
+        "departureTerminal": "2",
+        "departureGate": "B3",
+        "departureScheduled": "2026-11-12 09:30+05:00",
+        "arrivalScheduled": "2026-11-12 13:00+03:00",
+        "arrivalRevised": "2026-11-12 13:25+03:00",
+        "arrivalEstimatedUTC": "2026-11-12T10:25:00Z",
+        "aircraft": "Boeing 787"
+      }
+    },
+    {
+      "name": "future",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:12:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": {
+        "status": "EnRoute",
+        "updatedAt": "2026-11-12T08:05:00Z",
+        "departureTerminal": "2",
+        "departureGate": "B3",
+        "departureScheduled": "2026-11-12 09:30+05:00",
+        "arrivalScheduled": "2026-11-12 13:00+03:00",
+        "arrivalRevised": "2026-11-12 13:25+03:00",
+        "arrivalEstimatedUTC": "2026-11-12T10:25:00Z",
+        "aircraft": "Boeing 787"
+      }
+    },
+    {
+      "name": "boundary",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T07:55:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": {
+        "status": "EnRoute",
+        "updatedAt": "2026-11-12T08:05:00Z",
+        "departureTerminal": "2",
+        "departureGate": "B3",
+        "departureScheduled": "2026-11-12 09:30+05:00",
+        "arrivalScheduled": "2026-11-12 13:00+03:00",
+        "arrivalRevised": "2026-11-12 13:25+03:00",
+        "arrivalEstimatedUTC": "2026-11-12T10:25:00Z",
+        "aircraft": "Boeing 787",
+        "position": {
+          "latitude": 35,
+          "longitude": 55,
+          "reportedAt": "2026-11-12T07:55:00Z",
+          "altitudeFeet": 32000
+        }
+      }
+    },
+    {
+      "name": "not airborne",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "Expected",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": {
+        "status": "Expected",
+        "updatedAt": "2026-11-12T08:05:00Z",
+        "departureTerminal": "2",
+        "departureGate": "B3",
+        "departureScheduled": "2026-11-12 09:30+05:00",
+        "arrivalScheduled": "2026-11-12 13:00+03:00",
+        "arrivalRevised": "2026-11-12 13:25+03:00",
+        "arrivalEstimatedUTC": "2026-11-12T10:25:00Z",
+        "aircraft": "Boeing 787"
+      }
+    },
+    {
+      "name": "invalid coords",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 92,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": {
+        "status": "EnRoute",
+        "updatedAt": "2026-11-12T08:05:00Z",
+        "departureTerminal": "2",
+        "departureGate": "B3",
+        "departureScheduled": "2026-11-12 09:30+05:00",
+        "arrivalScheduled": "2026-11-12 13:00+03:00",
+        "arrivalRevised": "2026-11-12 13:25+03:00",
+        "arrivalEstimatedUTC": "2026-11-12T10:25:00Z",
+        "aircraft": "Boeing 787"
+      }
+    },
+    {
+      "name": "no array",
+      "payload": {},
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": null
+    },
+    {
+      "name": "wrong day",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-13",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": null
+    },
+    {
+      "name": "different number",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY336",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": null
+    },
+    {
+      "name": "two times",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        },
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 10:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": "09:30"
+      },
+      "now": 1794471000000,
+      "expected": {
+        "status": "EnRoute",
+        "updatedAt": "2026-11-12T08:05:00Z",
+        "departureTerminal": "2",
+        "departureGate": "B3",
+        "departureScheduled": "2026-11-12 09:30+05:00",
+        "arrivalScheduled": "2026-11-12 13:00+03:00",
+        "arrivalRevised": "2026-11-12 13:25+03:00",
+        "arrivalEstimatedUTC": "2026-11-12T10:25:00Z",
+        "aircraft": "Boeing 787",
+        "position": {
+          "latitude": 35,
+          "longitude": 55,
+          "reportedAt": "2026-11-12T08:05:00Z",
+          "altitudeFeet": 32000
+        }
+      }
+    },
+    {
+      "name": "two times ambiguous",
+      "payload": [
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 09:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        },
+        {
+          "number": "HY 335",
+          "status": "EnRoute",
+          "lastUpdatedUtc": "2026-11-12T08:05:00Z",
+          "departure": {
+            "airport": {
+              "iata": "TAS"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 10:30+05:00"
+            },
+            "terminal": "2",
+            "gate": "B3"
+          },
+          "arrival": {
+            "airport": {
+              "iata": "JED"
+            },
+            "scheduledTime": {
+              "local": "2026-11-12 13:00+03:00"
+            },
+            "revisedTime": {
+              "local": "2026-11-12 13:25+03:00",
+              "utc": "2026-11-12T10:25:00Z"
+            }
+          },
+          "aircraft": {
+            "model": "Boeing 787"
+          },
+          "location": {
+            "lat": 35,
+            "lon": 55,
+            "reportedAtUtc": "2026-11-12T08:05:00Z",
+            "altitude": {
+              "feet": 32000
+            }
+          }
+        }
+      ],
+      "query": {
+        "number": "HY335",
+        "date": "2026-11-12",
+        "origin": "TAS",
+        "destination": "JED",
+        "time": ""
+      },
+      "now": 1794471000000,
+      "expected": null
+    }
+  ],
+  "expiry": [
+    {
+      "name": "past",
+      "value": {
+        "legs": [
+          {
+            "origin": "TAS",
+            "departureAt": "2026-11-12T12:00:00+05:00"
+          }
+        ]
+      },
+      "now": 1794471000000,
+      "expected": true
+    },
+    {
+      "name": "future",
+      "value": {
+        "legs": [
+          {
+            "origin": "TAS",
+            "departureAt": "2026-11-12T14:00:00+05:00"
+          }
+        ]
+      },
+      "now": 1794471000000,
+      "expected": false
+    },
+    {
+      "name": "same day",
+      "value": {
+        "date": "2026-11-12",
+        "origin": "TAS"
+      },
+      "now": 1794471000000,
+      "expected": false
+    },
+    {
+      "name": "old day",
+      "value": {
+        "date": "2026-11-11",
+        "origin": "TAS"
+      },
+      "now": 1794471000000,
+      "expected": true
+    },
+    {
+      "name": "local time",
+      "value": {
+        "legs": [
+          {
+            "origin": "JED",
+            "departure_at": "2026-11-12T11:00:00"
+          }
+        ]
+      },
+      "now": 1794471000000,
+      "expected": true
+    },
+    {
+      "name": "unknown timezone",
+      "value": {
+        "legs": [
+          {
+            "origin": "XXX",
+            "departure_at": "2026-11-12T01:00:00"
+          }
+        ]
+      },
+      "now": 1794471000000,
+      "expected": false
+    },
+    {
+      "name": "future exact overrides stale day",
+      "value": {
+        "outbound_date": "2026-11-11",
+        "itinerary": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "departure_at": "2026-11-12T15:00:00+05:00"
+            }
+          ]
+        }
+      },
+      "now": 1794471000000,
+      "expected": false
+    },
+    {
+      "name": "return past",
+      "value": {
+        "inbound_date": "2026-11-11",
+        "inbound_origin": "MED"
+      },
+      "now": 1794471000000,
+      "expected": true
+    },
+    {
+      "name": "bad itinerary",
+      "value": {
+        "itinerary_json": "broken",
+        "date": "2026-11-11"
+      },
+      "now": 1794471000000,
+      "expected": true
+    },
+    {
+      "name": "serialized",
+      "value": {
+        "itinerary_json": "{\"legs\":[{\"origin\":\"TAS\",\"departureAt\":\"2026-11-12T12:00:00+05:00\"}]}"
+      },
+      "now": 1794471000000,
+      "expected": true
+    }
+  ],
+  "identity": [
+    {
+      "name": "valid",
+      "raw": {
+        "airlineCode": "hy",
+        "flightNumber": " HY-335 ",
+        "origin": "tas",
+        "destination": "jed",
+        "departureDate": "2026-11-12",
+        "departureAt": "2026-11-12T00:30:00+05:00"
+      },
+      "provider": "ignav",
+      "expected": {
+        "airline_code": "HY",
+        "flight_number": "HY335",
+        "origin": "TAS",
+        "destination": "JED",
+        "departure_date": "2026-11-12",
+        "departure_at": "2026-11-12T00:30:00+05:00",
+        "arrival_at": null,
+        "key": "HY|HY335|TAS|JED|2026-11-12"
+      }
+    },
+    {
+      "name": "bot",
+      "raw": {
+        "airlineCode": "hy",
+        "flightNumber": " HY-335 ",
+        "origin": "tas",
+        "destination": "jed",
+        "departureDate": "2026-11-12",
+        "departureAt": "2026-11-12T00:30:00+05:00"
+      },
+      "provider": "uzbekistan",
+      "expected": {
+        "airline_code": "HY",
+        "flight_number": "HY335",
+        "origin": "TAS",
+        "destination": "JED",
+        "departure_date": "2026-11-12",
+        "departure_at": "2026-11-12T00:30:00+05:00",
+        "arrival_at": null,
+        "key": "HY|HY335|TAS|JED|2026-11-12"
+      }
+    },
+    {
+      "name": "wrong bot",
+      "raw": {
+        "airlineCode": "hy",
+        "flightNumber": " HY-335 ",
+        "origin": "tas",
+        "destination": "jed",
+        "departureDate": "2026-11-12",
+        "departureAt": "2026-11-12T00:30:00+05:00"
+      },
+      "provider": "centrum",
+      "error": "AIRLINE_SOURCE_MISMATCH"
+    },
+    {
+      "name": "bad date",
+      "raw": {
+        "airlineCode": "hy",
+        "flightNumber": " HY-335 ",
+        "origin": "tas",
+        "destination": "jed",
+        "departureDate": "2026-02-30",
+        "departureAt": "2026-11-12T00:30:00+05:00"
+      },
+      "provider": "ignav",
+      "error": "INVALID_FLIGHT_IDENTITY"
+    },
+    {
+      "name": "bad route",
+      "raw": {
+        "airlineCode": "hy",
+        "flightNumber": " HY-335 ",
+        "origin": "tas",
+        "destination": "TAS",
+        "departureDate": "2026-11-12",
+        "departureAt": "2026-11-12T00:30:00+05:00"
+      },
+      "provider": "ignav",
+      "error": "INVALID_FLIGHT_IDENTITY"
+    },
+    {
+      "name": "bad timezone",
+      "raw": {
+        "airlineCode": "hy",
+        "flightNumber": " HY-335 ",
+        "origin": "tas",
+        "destination": "jed",
+        "departureDate": "2026-11-12",
+        "departureAt": "2026-11-12T00:30:00"
+      },
+      "provider": "ignav",
+      "error": "INVALID_SCHEDULE_TIMESTAMP"
+    },
+    {
+      "name": "unknown provider",
+      "raw": {
+        "airlineCode": "hy",
+        "flightNumber": " HY-335 ",
+        "origin": "tas",
+        "destination": "jed",
+        "departureDate": "2026-11-12",
+        "departureAt": "2026-11-12T00:30:00+05:00"
+      },
+      "provider": "unknown",
+      "error": "UNKNOWN_PROVIDER"
+    },
+    {
+      "name": "missing time",
+      "raw": {
+        "airlineCode": "hy",
+        "flightNumber": " HY-335 ",
+        "origin": "tas",
+        "destination": "jed",
+        "departureDate": "2026-11-12",
+        "departureAt": null
+      },
+      "provider": "legacy_import",
+      "expected": {
+        "airline_code": "HY",
+        "flight_number": "HY335",
+        "origin": "TAS",
+        "destination": "JED",
+        "departure_date": "2026-11-12",
+        "departure_at": null,
+        "arrival_at": null,
+        "key": "HY|HY335|TAS|JED|2026-11-12"
+      }
+    },
+    {
+      "name": "wrong flight code",
+      "raw": {
+        "airlineCode": "hy",
+        "flightNumber": "XY335",
+        "origin": "tas",
+        "destination": "jed",
+        "departureDate": "2026-11-12",
+        "departureAt": "2026-11-12T00:30:00+05:00"
+      },
+      "provider": "ignav",
+      "error": "INVALID_FLIGHT_IDENTITY"
+    }
+  ],
+  "freshness": [
+    {
+      "offer": {
+        "provider": "ignav",
+        "checked_at": "2026-11-12T04:10:00.000Z",
+        "expires_at": null
+      },
+      "now": 1794471000000,
+      "expected": true
+    },
+    {
+      "offer": {
+        "provider": "ignav",
+        "checked_at": "2026-11-12T04:04:00.000Z",
+        "expires_at": null
+      },
+      "now": 1794471000000,
+      "expected": false
+    },
+    {
+      "offer": {
+        "provider": "centrum",
+        "checked_at": "2026-11-11T08:10:00.000Z",
+        "expires_at": null
+      },
+      "now": 1794471000000,
+      "expected": true
+    },
+    {
+      "offer": {
+        "provider": "centrum",
+        "checked_at": "2026-11-11T07:10:00.000Z",
+        "expires_at": null
+      },
+      "now": 1794471000000,
+      "expected": false
+    },
+    {
+      "offer": {
+        "provider": "legacy_import",
+        "checked_at": "2026-11-12T07:10:00.000Z",
+        "expires_at": null
+      },
+      "now": 1794471000000,
+      "expected": false
+    },
+    {
+      "offer": {
+        "provider": "ignav",
+        "checked_at": "2026-11-12T09:10:00.000Z",
+        "expires_at": null
+      },
+      "now": 1794471000000,
+      "expected": false
+    },
+    {
+      "offer": {
+        "provider": "ignav",
+        "checked_at": "2026-11-12T07:10:00.000Z",
+        "expires_at": "2026-11-12T08:00:00Z"
+      },
+      "now": 1794471000000,
+      "expected": false
+    }
+  ],
+  "anomalies": [
+    {
+      "current": 100,
+      "next": 49,
+      "expected": true
+    },
+    {
+      "current": 100,
+      "next": 50,
+      "expected": false
+    },
+    {
+      "current": 100,
+      "next": 200,
+      "expected": false
+    },
+    {
+      "current": 100,
+      "next": 201,
+      "expected": true
+    },
+    {
+      "current": null,
+      "next": 100,
+      "expected": false
+    },
+    {
+      "current": 0,
+      "next": 999,
+      "expected": false
+    }
+  ],
+  "fare": [
+    {
+      "name": "api",
+      "raw": {
+        "amount_minor": 25000,
+        "currency": "usd",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "https://example.invalid/fare"
+      },
+      "provider": "ignav",
+      "now": "2026-11-12T08:10:00.000Z",
+      "expected": {
+        "amount_minor": 25000,
+        "currency": "USD",
+        "fare_brand": "",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "price_scope": "api_observed_not_bookable",
+        "checked_at": "2026-11-12T08:10:00.000Z",
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "https://example.invalid/fare"
+      }
+    },
+    {
+      "name": "bot",
+      "raw": {
+        "amount_minor": 25000,
+        "currency": "usd",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "https://example.invalid/fare"
+      },
+      "provider": "centrum",
+      "now": "2026-11-12T08:10:00.000Z",
+      "expected": {
+        "amount_minor": 25000,
+        "currency": "USD",
+        "fare_brand": "",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "price_scope": "site_displayed_not_checkout_verified",
+        "checked_at": "2026-11-12T08:10:00.000Z",
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "https://example.invalid/fare"
+      }
+    },
+    {
+      "name": "zero",
+      "raw": {
+        "amount_minor": 0,
+        "currency": "usd",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "https://example.invalid/fare"
+      },
+      "provider": "ignav",
+      "now": "2026-11-12T08:10:00.000Z",
+      "error": "INVALID_FARE"
+    },
+    {
+      "name": "currency",
+      "raw": {
+        "amount_minor": 25000,
+        "currency": "US",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "https://example.invalid/fare"
+      },
+      "provider": "ignav",
+      "now": "2026-11-12T08:10:00.000Z",
+      "error": "INVALID_FARE"
+    },
+    {
+      "name": "infant",
+      "raw": {
+        "amount_minor": 25000,
+        "currency": "usd",
+        "adults": 2,
+        "children": 1,
+        "infants": 3,
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "https://example.invalid/fare"
+      },
+      "provider": "ignav",
+      "now": "2026-11-12T08:10:00.000Z",
+      "error": "INVALID_PASSENGERS"
+    },
+    {
+      "name": "stale",
+      "raw": {
+        "amount_minor": 25000,
+        "currency": "usd",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "https://example.invalid/fare",
+        "observed_at": "2026-11-09T00:00:00Z"
+      },
+      "provider": "ignav",
+      "now": "2026-11-12T08:10:00.000Z",
+      "error": "OBSERVATION_OUTSIDE_WINDOW"
+    },
+    {
+      "name": "future",
+      "raw": {
+        "amount_minor": 25000,
+        "currency": "usd",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "https://example.invalid/fare",
+        "observed_at": "2026-11-12T08:16:00Z"
+      },
+      "provider": "ignav",
+      "now": "2026-11-12T08:10:00.000Z",
+      "error": "OBSERVATION_OUTSIDE_WINDOW"
+    },
+    {
+      "name": "seats",
+      "raw": {
+        "amount_minor": 25000,
+        "currency": "usd",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 1.5,
+        "source_url": "https://example.invalid/fare"
+      },
+      "provider": "ignav",
+      "now": "2026-11-12T08:10:00.000Z",
+      "error": "INVALID_SEAT_COUNT"
+    },
+    {
+      "name": "baggage",
+      "raw": {
+        "amount_minor": 25000,
+        "currency": "usd",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "baggage_checked_kg": 101,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "https://example.invalid/fare"
+      },
+      "provider": "ignav",
+      "now": "2026-11-12T08:10:00.000Z",
+      "error": "INVALID_OPTIONAL_VALUE"
+    },
+    {
+      "name": "bad url",
+      "raw": {
+        "amount_minor": 25000,
+        "currency": "usd",
+        "adults": 2,
+        "children": 1,
+        "infants": 1,
+        "baggage_checked_kg": 20,
+        "baggage_cabin_kg": 7,
+        "seats_left": 4,
+        "source_url": "http://example.invalid"
+      },
+      "provider": "ignav",
+      "now": "2026-11-12T08:10:00.000Z",
+      "error": "INVALID_SOURCE_URL"
+    }
+  ],
+  "cooldown": [
+    {
+      "status": 200,
+      "headers": [],
+      "now": 1794471000000,
+      "expected": 0
+    },
+    {
+      "status": 429,
+      "headers": [],
+      "now": 1794471000000,
+      "expected": 3600
+    },
+    {
+      "status": 429,
+      "headers": [
+        [
+          "retry-after",
+          "100"
+        ]
+      ],
+      "now": 1794471000000,
+      "expected": 100
+    },
+    {
+      "status": 429,
+      "headers": [
+        [
+          "retry-after",
+          "Thu, 12 Nov 2026 08:15:00 GMT"
+        ]
+      ],
+      "now": 1794471000000,
+      "expected": 300
+    },
+    {
+      "status": 403,
+      "headers": [],
+      "now": 1794471000000,
+      "expected": 3600
+    },
+    {
+      "status": 200,
+      "headers": [
+        [
+          "x-ratelimit-requests-remaining",
+          "0"
+        ]
+      ],
+      "now": 1794471000000,
+      "expected": 86400
+    },
+    {
+      "status": 200,
+      "headers": [
+        [
+          "x-rate-limit-rapid-free-plans-hard-limit-remaining",
+          "0"
+        ]
+      ],
+      "now": 1794471000000,
+      "expected": 2592000
+    },
+    {
+      "status": 200,
+      "headers": [
+        [
+          "x-ratelimit-requests-remaining",
+          "0"
+        ],
+        [
+          "x-ratelimit-requests-reset",
+          "60"
+        ]
+      ],
+      "now": 1794471000000,
+      "expected": 60
+    },
+    {
+      "status": 429,
+      "headers": [
+        [
+          "retry-after",
+          "999999999"
+        ]
+      ],
+      "now": 1794471000000,
+      "expected": 2764800
+    }
+  ],
+  "recommendations": [
+    {
+      "name": "out",
+      "row": {
+        "id": "published-fixture",
+        "outbound_date": "2099-01-01",
+        "inbound_date": null,
+        "cabin_class": "economy",
+        "airline_codes_json": "[\"HY\"]",
+        "airline_names_json": "[\"Uzbekistan Airways\"]",
+        "flight_numbers_json": "[\"HY335\"]",
+        "observed_at": "2026-11-12T08:10:00.000Z",
+        "offer_type": "paired_one_way",
+        "journey_role": "complete",
+        "published": 1,
+        "per_traveler_fare": 111,
+        "total_fare": 111,
+        "itinerary_json": "{\"id\":\"synthetic\",\"observed_at\":\"2026-11-12T08:10:00.000Z\",\"price\":{\"amount\":111,\"currency\":\"USD\",\"status\":\"unverified\"},\"legs\":[{\"airline\":\"Uzbekistan Airways\",\"flight_number\":\"HY335\",\"airline_code\":\"HY\",\"origin\":\"TAS\",\"destination\":\"JED\",\"departure_at\":\"2099-01-01T10:00:00+05:00\",\"arrival_at\":\"2099-01-01T14:00:00+03:00\",\"duration_minutes\":360,\"stops\":0,\"cabin_class\":\"economy\"}],\"offer_type\":\"paired_one_way\",\"journey_role\":\"complete\"}"
+      },
+      "now": 1794471000000,
+      "expected": {
+        "id": "published-fixture",
+        "outboundDate": "2099-01-01",
+        "inboundDate": null,
+        "cabinClass": "economy",
+        "airlineCodes": [
+          "HY"
+        ],
+        "airlineNames": [
+          "Uzbekistan Airways"
+        ],
+        "flightNumbers": [
+          "HY335"
+        ],
+        "observedAt": "2026-11-12T08:10:00.000Z",
+        "outbound": {
+          "airline": "Uzbekistan Airways",
+          "flight_number": "HY335",
+          "airline_code": "HY",
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_at": "2099-01-01T10:00:00+05:00",
+          "arrival_at": "2099-01-01T14:00:00+03:00",
+          "duration_minutes": 360,
+          "stops": 0,
+          "cabin_class": "economy"
+        },
+        "inbound": null,
+        "nonstop": true,
+        "recommendationLabel": "iumrah recommends",
+        "offerType": "one_way",
+        "journeyRole": "outbound"
+      }
+    },
+    {
+      "name": "return",
+      "row": {
+        "id": "published-fixture",
+        "outbound_date": "2099-01-01",
+        "inbound_date": null,
+        "cabin_class": "economy",
+        "airline_codes_json": "[\"HY\"]",
+        "airline_names_json": "[\"Uzbekistan Airways\"]",
+        "flight_numbers_json": "[\"HY335\"]",
+        "observed_at": "2026-11-12T08:10:00.000Z",
+        "offer_type": "paired_one_way",
+        "journey_role": "complete",
+        "published": 1,
+        "per_traveler_fare": 111,
+        "total_fare": 111,
+        "itinerary_json": "{\"id\":\"synthetic\",\"observed_at\":\"2026-11-12T08:10:00.000Z\",\"price\":{\"amount\":111,\"currency\":\"USD\",\"status\":\"unverified\"},\"legs\":[{\"airline\":\"Uzbekistan Airways\",\"flight_number\":\"HY335\",\"airline_code\":\"HY\",\"origin\":\"JED\",\"destination\":\"TAS\",\"departure_at\":\"2099-01-01T10:00:00+05:00\",\"arrival_at\":\"2099-01-01T14:00:00+03:00\",\"duration_minutes\":360,\"stops\":0,\"cabin_class\":\"economy\"}],\"offer_type\":\"paired_one_way\",\"journey_role\":\"complete\"}"
+      },
+      "now": 1794471000000,
+      "expected": {
+        "id": "published-fixture",
+        "outboundDate": "2099-01-01",
+        "inboundDate": null,
+        "cabinClass": "economy",
+        "airlineCodes": [
+          "HY"
+        ],
+        "airlineNames": [
+          "Uzbekistan Airways"
+        ],
+        "flightNumbers": [
+          "HY335"
+        ],
+        "observedAt": "2026-11-12T08:10:00.000Z",
+        "outbound": {
+          "airline": "Uzbekistan Airways",
+          "flight_number": "HY335",
+          "airline_code": "HY",
+          "origin": "JED",
+          "destination": "TAS",
+          "departure_at": "2099-01-01T10:00:00+05:00",
+          "arrival_at": "2099-01-01T14:00:00+03:00",
+          "duration_minutes": 360,
+          "stops": 0,
+          "cabin_class": "economy"
+        },
+        "inbound": null,
+        "nonstop": true,
+        "recommendationLabel": "iumrah recommends",
+        "offerType": "one_way",
+        "journeyRole": "return"
+      }
+    },
+    {
+      "name": "invalid stop",
+      "row": {
+        "id": "published-fixture",
+        "outbound_date": "2099-01-01",
+        "inbound_date": null,
+        "cabin_class": "economy",
+        "airline_codes_json": "[\"HY\"]",
+        "airline_names_json": "[\"Uzbekistan Airways\"]",
+        "flight_numbers_json": "[\"HY335\"]",
+        "observed_at": "2026-11-12T08:10:00.000Z",
+        "offer_type": "paired_one_way",
+        "journey_role": "complete",
+        "published": 1,
+        "per_traveler_fare": 111,
+        "total_fare": 111,
+        "itinerary_json": "{\"id\":\"synthetic\",\"observed_at\":\"2026-11-12T08:10:00.000Z\",\"price\":{\"amount\":111,\"currency\":\"USD\",\"status\":\"unverified\"},\"legs\":[{\"airline\":\"Uzbekistan Airways\",\"flight_number\":\"HY335\",\"airline_code\":\"HY\",\"origin\":\"TAS\",\"destination\":\"JED\",\"departure_at\":\"2099-01-01T10:00:00+05:00\",\"arrival_at\":\"2099-01-01T14:00:00+03:00\",\"duration_minutes\":360,\"stops\":1,\"cabin_class\":\"economy\"}],\"offer_type\":\"paired_one_way\",\"journey_role\":\"complete\"}"
+      },
+      "now": 1794471000000,
+      "expected": null
+    },
+    {
+      "name": "bad price",
+      "row": {
+        "id": "published-fixture",
+        "outbound_date": "2099-01-01",
+        "inbound_date": null,
+        "cabin_class": "economy",
+        "airline_codes_json": "[\"HY\"]",
+        "airline_names_json": "[\"Uzbekistan Airways\"]",
+        "flight_numbers_json": "[\"HY335\"]",
+        "observed_at": "2026-11-12T08:10:00.000Z",
+        "offer_type": "paired_one_way",
+        "journey_role": "complete",
+        "published": 1,
+        "per_traveler_fare": 111,
+        "total_fare": 111,
+        "itinerary_json": "{\"id\":\"synthetic\",\"observed_at\":\"2026-11-12T08:10:00.000Z\",\"price\":{\"amount\":0,\"currency\":\"USD\"},\"legs\":[{\"airline\":\"Uzbekistan Airways\",\"flight_number\":\"HY335\",\"airline_code\":\"HY\",\"origin\":\"TAS\",\"destination\":\"JED\",\"departure_at\":\"2099-01-01T10:00:00+05:00\",\"arrival_at\":\"2099-01-01T14:00:00+03:00\",\"duration_minutes\":360,\"stops\":0,\"cabin_class\":\"economy\"}],\"offer_type\":\"paired_one_way\",\"journey_role\":\"complete\"}"
+      },
+      "now": 1794471000000,
+      "expected": null
+    }
+  ]
+}

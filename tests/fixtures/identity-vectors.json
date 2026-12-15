@@ -1,0 +1,21 @@
+{
+  "password": "TestPassword_🔑_42",
+  "salt": "fixture-salt-012345",
+  "iterations": 100000,
+  "passwordDigest": "jTvpgaSiaxFH4xIeNbxq2iB0Q0hGDtbL6KMyf9kdpxw",
+  "staffPassword": "FixtureStaffPassword42",
+  "fixtureSecret": "public-fixture-secret-not-a-real-credential",
+  "staffPasswordDigest": "7ac308c45e84f459e260c8e8df385a1dbdad50a40cadc453e1337d78c7ad041e",
+  "staffToken": "eyJ2IjoxLCJjcmVkZW50aWFsVmVyc2lvbiI6Miwic3ViIjoiZml4dHVyZS1vd25lciIsInJvbGUiOiJzdXBlcmFkbWluIiwiZGlzcGxheU5hbWUiOiJTdXBlciBBZG1pbmlzdHJhdG9yIiwiYXV0aGVudGljYXRlZEF0IjoxNzYwMDAwMDAwMDAwLCJleHAiOjQxMDI0NDQ4MDB9.xDtU9-DGTvxSNRJrzTrrfZUDc2a3h5W9x0Eeu18m4HQ",
+  "staffClaims": {
+    "v": 1,
+    "credentialVersion": 2,
+    "sub": "fixture-owner",
+    "role": "superadmin",
+    "displayName": "Super Administrator",
+    "authenticatedAt": 1760000000000,
+    "exp": 4102444800
+  },
+  "sessionToken": "fixture-session-token-for-local-tests-only",
+  "sessionHash": "eebc822f2121365ffbf4f2376b62ad118373a20bd4fbb0b8d8516384f4cc139a"
+}

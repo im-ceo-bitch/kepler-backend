@@ -1,0 +1,3980 @@
+[
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/.gitignore",
+    "bytes": 41,
+    "sha256": "5586c4df808ec30fc21257ec588f72dcb27e44d083388199627b587778203515"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/config/centrum.json",
+    "bytes": 653,
+    "sha256": "1168569739f3ed6db818cc2e7393b183819ff36470f2ea4a3c05ff8e8b5d5521"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/config/flynas.json",
+    "bytes": 1008,
+    "sha256": "d46ea7be73ba21a91ef824f959883f7c15d4e00fc96cc109e5e45254a81c3f4a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/config/uzbekistan.json",
+    "bytes": 837,
+    "sha256": "8b3e6fe184cf3015077e5b21b197c7239e0560629b27ebbcf88b58d1d306b1d2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/github-workflow-template/flight-hub-daily.yml",
+    "bytes": 1512,
+    "sha256": "76fa7308693826315202dd9883e8211026ae6ac65f30a1dfc8b54e3bb32b20d4"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/monitor/__init__.py",
+    "bytes": 81,
+    "sha256": "d964863a5af1b882ba94ac4ad96a5481a36a6357b5896ec782edea72418e0b36"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/monitor/__main__.py",
+    "bytes": 47,
+    "sha256": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/monitor/browser.py",
+    "bytes": 13752,
+    "sha256": "c778ce5c1ce587fa95fd72bf8e620445115214801ee7b924ac286b30629af02c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/monitor/cli.py",
+    "bytes": 8742,
+    "sha256": "fb7287385ebb240e9b177ef09ce23cfc2808f99ae5476292732ea8e075a659e3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/monitor/extract.py",
+    "bytes": 4767,
+    "sha256": "5ba60e6b8fe6560dcdad716493852e90eb2c4cc937bd8ec12b29d3eb9d2076eb"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/requirements.txt",
+    "bytes": 51,
+    "sha256": "552eba95482f369f6fee4cbdf8bcbe490f0793642ff1af21491d437e31a98666"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/tests/test_browser.py",
+    "bytes": 5369,
+    "sha256": "a876e4815de30a74f0e9ce12ab3e34fcea34b4c237943328f35cd6fab7c1dbe7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/AirlineMonitors/tests/test_extract.py",
+    "bytes": 2225,
+    "sha256": "2f191a1bfac18a8849469b53baafc2569559597f7be91e097593b44748e16f23"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareD1Deploy/prepare.mjs",
+    "bytes": 3903,
+    "sha256": "d9b3d44af490e218035d9ff0cd9a81043df87e3886e88b67915cc70ff44cb6b9"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareD1Deploy/tests/prepare.test.mjs",
+    "bytes": 1869,
+    "sha256": "72461ec58d4f9857a1ebc09a4a4b9b64cab0f384d5c5b5437146cf4f420fec2a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareMigration/README.md",
+    "bytes": 9275,
+    "sha256": "e171dba956c1d80b5f132e23e9fd6fd00b017beaf5ed78c271204bbb911b5783"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareMigration/WORKFLOW_COPY_TO_DOT_GITHUB.yml",
+    "bytes": 6442,
+    "sha256": "062eb09ca3280b2a158ea8a1666ec1dc4fe7ca351bd5583686f9c7eec911992c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareMigration/cloudflare.py",
+    "bytes": 7085,
+    "sha256": "912f98dbe09cc0d84db26e0edb9878a7a473685231a7f09a61cd44925285efe8"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareMigration/policy.json",
+    "bytes": 5241,
+    "sha256": "7540c4406f9e3cc634d2a4af500c7aeca52e3cf291b51e29c023621cebee24d3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareMigration/prepare.py",
+    "bytes": 10235,
+    "sha256": "86b11a718e60b57d0e29d01cd8224bed3ed962d8fa13211c1b86178f34482d88"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareMigration/r2_objects.py",
+    "bytes": 5003,
+    "sha256": "90901ad1e4de16cca1768636492a8c954bad1dfd3162d6945b92c1aec2ebebdd"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareMigration/tests/test_migration.py",
+    "bytes": 5537,
+    "sha256": "bf372a0c51ef550f92b6ee2c5d28a7c89dc1061098efd027b3c348b682c39ccf"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareMigration/tests/test_verify_cutover.py",
+    "bytes": 2638,
+    "sha256": "0aef0061c7b085aa5ac79c4e086c369333977c4b83dd80fd8379a7803469e6aa"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CloudflareMigration/verify_cutover.py",
+    "bytes": 5368,
+    "sha256": "e59adf5e6fbe1090cc34fa03992cc099845a03f273b3630c093b86c137930cd6"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CoreMigration/.gitignore",
+    "bytes": 88,
+    "sha256": "31210bc98f6a48c6e289c74e9fd37f785e4c7198f78fb9ec5a51c204e4593446"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CoreMigration/final_cutover.py",
+    "bytes": 12659,
+    "sha256": "f28df5eb32fca94fd54d6f963677755d932041585cfd9bd5018282c11e267765"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CoreMigration/prepare_cutover.py",
+    "bytes": 5780,
+    "sha256": "dac484499afe58c97b44e761cfcdec893c907580c0ae1fcfc82b7a934a44bc56"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CoreMigration/release_cutover.py",
+    "bytes": 15005,
+    "sha256": "f1d392eda0f2e075415763478dbd9a486994c1c54bb62ef7a498470550582799"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CoreMigration/split_core_dump.py",
+    "bytes": 6693,
+    "sha256": "13a9332b666aef4df9af46881faccb2c0107acd207888360d3503db96bc3cc1c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CoreMigration/tests/test_final_cutover.py",
+    "bytes": 7348,
+    "sha256": "4e3bacd4d5ab58e7659c222a0af7ef4579b1a394a4af224dd523c08a0f70a468"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CoreMigration/tests/test_prepare_cutover.py",
+    "bytes": 1473,
+    "sha256": "1f87cce19bf7b98de4ae84fce0e31a3cf335d875f4362186cf00d271358eaef0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CoreMigration/tests/test_release_cutover.py",
+    "bytes": 2525,
+    "sha256": "d96e06a0001b9492e73ec4d0a17a8018e049cd5bc45d88d34a21e975ed5d3f62"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/CoreMigration/tests/test_split_core_dump.py",
+    "bytes": 2098,
+    "sha256": "40d27f4b748c43840148bf7e39e789289018eefadf66373450d0a1d2cdf3910e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/.gitignore",
+    "bytes": 69,
+    "sha256": "7a7679232e8af72af9ec4002cadbae8f75ad9fa5f2f329308caf039a25cd904e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/github-workflow-template/provision-flight-hub.yml",
+    "bytes": 6191,
+    "sha256": "4aaca3403626ff96aa62309c705017b9d03882c0dab401c1e504e8efa8bb719f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/migrations/0001_flight_hub.sql",
+    "bytes": 2429,
+    "sha256": "f258c73bb7255dcd08238829ed2c34749657f30d090c54cc57c3ef348ab7a261"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/migrations/0002_fare_reconciliation.sql",
+    "bytes": 779,
+    "sha256": "1eafa406a9ef29d1f38fd8c17d096323dbfc1f9c3284d91d44aeac85a8d9c208"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/migrations/0003_monitor_task_checks.sql",
+    "bytes": 409,
+    "sha256": "965d39472f415443d710b6119e4d71db5001a6c062867f0f137e8c7929af72ff"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/migrations/0004_itinerary_catalog.sql",
+    "bytes": 6385,
+    "sha256": "23bec8941eef8ac992c89e6ac579c44b36259103a958ec9dbbb36d1df8a33e0a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/migrations/0005_catalog_sources.sql",
+    "bytes": 3293,
+    "sha256": "54557d7c8001ce5dfb14d4ba1a59100e016c871d4c7e4555e0d78f4ce55f8239"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/migrations/0006_catalog_route_guard.sql",
+    "bytes": 1256,
+    "sha256": "07c3896e8266175e7c386ec421c94e4a58a017b9690fc10b2eff1dc4248e889f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/package.json",
+    "bytes": 464,
+    "sha256": "2d950c7c0a28dfcec2d38bda0384b716053cef05b1ec7301c1c25367a1906928"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/ci-secret-derivation.mjs",
+    "bytes": 690,
+    "sha256": "d964eed84389cbf9f609ce68a007acb1321f0e777ff18357e351ca3d999938b7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/data/flight-identities.json",
+    "bytes": 20029,
+    "sha256": "ddec22d52ddac67f1d89b189d8ecc9246bf1f3b6128edd228e3db2883b48f923"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/find-worker-url.mjs",
+    "bytes": 1080,
+    "sha256": "582c63d0088d066064336999c0a548c2e8af9f0254c7343834d5fb7a7146ef29"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/import-curated.mjs",
+    "bytes": 3148,
+    "sha256": "1bfef89406280d1109ec47b69d60740475981109b7b2be91f125a62b2855921c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/ingest-ignav.mjs",
+    "bytes": 2364,
+    "sha256": "038b1418f47d7bd9cbe5a179153c9f0ac6ffacf2a7be5b4ef9d9279d93cec0ee"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/mass-search-ignav.mjs",
+    "bytes": 3642,
+    "sha256": "3b4cfd614297254a0ea87d35da652b47954f8e4f8f22647ffb0d1a17eec8b62e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/provision-new-account.mjs",
+    "bytes": 2463,
+    "sha256": "c619a368618e7a88efd112fee86377bcf60167d629d7e7477546a5597891c849"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/refresh-aero.mjs",
+    "bytes": 889,
+    "sha256": "032b79c78bafc8993fea82f485ad236ca4e5f39112b27910553232cac1c2c0fb"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/seed-from-flight-artifact.mjs",
+    "bytes": 4726,
+    "sha256": "fd32377eda5bfb85d66d575000e4371450d8d0d5957dcbae2012314296138fe3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/seed-from-flight-feed.mjs",
+    "bytes": 2754,
+    "sha256": "904dc3a84f9491412ed79d7394c8fbf73cda91211768229b28141dfb9a436f26"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/seed-from-old-d1.mjs",
+    "bytes": 3709,
+    "sha256": "5f9992b16ce38b58b89254e85c4b45c4fce874e591326bea339b8cc76a9dda39"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/scripts/write-ci-service-keys.mjs",
+    "bytes": 1408,
+    "sha256": "d57f48918f9957ae452ecbc636342c3955e626a57a899fd60d653cfbef7ba16f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/src/aerodatabox.js",
+    "bytes": 2124,
+    "sha256": "c6725b28f437341b5c7e0b37612900b98514dce5cb5fa63d47cb987d3c91c713"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/src/core.js",
+    "bytes": 6066,
+    "sha256": "13c8fcc1d6902d9f68da0ee3d746ec14445dc7b7f744385ab7ccd1c64ad27bb2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/src/curated.js",
+    "bytes": 1630,
+    "sha256": "3bb21ac8d1dd11bf942a91fcdb9ceb568d2b5fc8f4147066d5600af607b853b7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/src/index.js",
+    "bytes": 30691,
+    "sha256": "7cc71dcf05cacee52fa691d3b9f4b8c26ca606c352d093977d758e370433380d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/src/itineraries.js",
+    "bytes": 8958,
+    "sha256": "49cca5b15ca72730e90d019a23d536ae1abe5fa6363fcd98453823fed562b6db"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/src/price-events.js",
+    "bytes": 5685,
+    "sha256": "aa2f93db84809761ddbf7dd9314b72f9b40ef62fd09907ca7a47fd0d4a6c7197"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/src/source-api.js",
+    "bytes": 12763,
+    "sha256": "d595dbf6aa2725af364909a77c3545ca0dc27aa6aaadb418f7b3cbbf4661f0e6"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/src/source-sync.js",
+    "bytes": 14482,
+    "sha256": "549f24344c5a90e0d777a9ab226bfcfb14635a421c3da3fa4645aaf7e5bcd8f1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/aerodatabox.test.mjs",
+    "bytes": 765,
+    "sha256": "fc1299b6fa7438a3948fd2c383eab30df3c829223427fcf040d43c65789210e3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/catalog-integration.test.mjs",
+    "bytes": 7559,
+    "sha256": "fa22c6ed50d4d32afda420770a6b6ec544553fc3df755658418fe0dcb23690a3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/ci-credential-rotation.test.mjs",
+    "bytes": 1513,
+    "sha256": "2a83d889ca2ff44f14e924a2d812a20011f194c764502848b7eb00c2618d03ec"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/ci-secrets.test.mjs",
+    "bytes": 798,
+    "sha256": "5aa5ac6ff8b649c1a93d7b77cec284a424b8224adeb6400b27bacc4b4d6587cc"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/core.test.mjs",
+    "bytes": 1585,
+    "sha256": "2e102d1f05aef315866f9c383d896f1cd2dd34807538499dd2b9ba6cad22eff1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/cors.test.mjs",
+    "bytes": 1265,
+    "sha256": "262e6af9f40b179d44527563ea131f71d84141eae1763a7f5ed4f2edd2836415"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/curated-seed.test.mjs",
+    "bytes": 1052,
+    "sha256": "2a4e291c919cdb148465ffb7a4964c6a8692ef05e9e3f55787ed941ccc91e55f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/fixtures/curated.json",
+    "bytes": 393,
+    "sha256": "8c024c01ab5328aa77adb3cc712b99034985bffdb3e8eef68a47da88419e4701"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/itinerary-v2.test.mjs",
+    "bytes": 1420,
+    "sha256": "c7c4f4a9e8af1be83250a21bf6530b8cf83e75cc8475c8e0cd8c1d4f28637eab"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/local-artifact-seed.test.mjs",
+    "bytes": 2810,
+    "sha256": "79657b757e656a8d4578d2eb43b230d0b0596ce01c141dcb1b2a2e2ab1a30dad"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/quality-production.test.mjs",
+    "bytes": 961,
+    "sha256": "bdda0ab6fb2c7da0ecd1fc4abfc02325167c5ebe2a03c235d875bc80cd148f0f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/tests/unified-catalog.test.mjs",
+    "bytes": 14849,
+    "sha256": "c514a98d72d0ec39d2b76aa22679f332e389898b8c319272f99b51757d487345"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/FlightHubWorker/wrangler.toml.example",
+    "bytes": 491,
+    "sha256": "11f0249fa06b8b1327f45a2eaeb8d473f1df249c7f1163fe9b475a4def0602b4"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/CLIENT_INTEGRATION.md",
+    "bytes": 5259,
+    "sha256": "8e72fcffa5a0e2c67ce4bcd3e1b459edf3ddeec5aba0536d59057b38b028ea10"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/EXPEDIA-PRICE-REFRESH.md",
+    "bytes": 3925,
+    "sha256": "7caadc05f19bd2aca6675b7766bc8f9f48a90c5f00cb04839833b84ce7c17f24"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/README.md",
+    "bytes": 3523,
+    "sha256": "be7c88cdbf0e8d2c067f788657d3ed8f69ba8ab2feafc6d9cf9f3715625815b4"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0001_hotels.sql",
+    "bytes": 2594,
+    "sha256": "cd304728a04fe41c88c6489deda352b2151793d947f05f6c3d89da55cc441445"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0002_image_categories.sql",
+    "bytes": 176,
+    "sha256": "ac35ad9007851313aeaece06cf5d8f2ef59de168eb3fcb7f3e018701003734ad"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0003_link_importer_metadata.sql",
+    "bytes": 1129,
+    "sha256": "79896f5651856a1975dcbc08b4ceb2488c1d480d9756203cffdd47ee107e1eac"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0004_property_intelligence_jobs.sql",
+    "bytes": 2671,
+    "sha256": "8f111b6d6dd18e94aa3a9f626fd4b77d19a40107b7e0e08c157371809a70f383"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0005_hotel_hardening.sql",
+    "bytes": 3559,
+    "sha256": "fd0b4b8643cdfe1af2b372f1fa08f80fbf81ae4d59afc68e2a12786a11323ef7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0006_operations_chat_push.sql",
+    "bytes": 2649,
+    "sha256": "9073afabef1dc7abdda31fd8d6fa3f66ad52a80c89da3e308a94226a7f492bd0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0007_catalog_operations.sql",
+    "bytes": 2131,
+    "sha256": "e50b53c64c2ca0ab572bbfc57bfc46d1b991834b705573b69f76cfdfbc17ff9b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0008_business_operations.sql",
+    "bytes": 5549,
+    "sha256": "5c0a099d7e7e3a76cfd587d08a6d93a0b8dddfa9ed4645421d0022e0b84ab9ec"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0009_booking_flights.sql",
+    "bytes": 3325,
+    "sha256": "66dfffbc4de49bebe54218cd6e8af3cda188eb515516b822294bf454f4130036"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0010_client_push_notifications.sql",
+    "bytes": 1229,
+    "sha256": "aa25930709715d15e589feeef1083f62173692077fca2d3c34dc5224de5fa4db"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0010_unified_chat_identity_push.sql",
+    "bytes": 1530,
+    "sha256": "33843f3ab6542c57d15acffe8007af794fe5a02e5ae1fbdc668931adb6811b02"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0011_booking_itinerary.sql",
+    "bytes": 125,
+    "sha256": "7f29a64b651c4fecbc6e1afd1f48cc3afc6582e6eba2fd0c2a3444bd80584c86"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0011_client_push_decouple.sql",
+    "bytes": 1557,
+    "sha256": "b2cd715f2963054b1e042203ffa092048a86e9d967112a407c5e7b36b7a2a464"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0012_iumrah_accounts_checkout.sql",
+    "bytes": 9156,
+    "sha256": "6007030d1627165b440db032c67881179a4f264cb00525e338bbf6bab3a7df8f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0013_booking_numbers_pricing_audit.sql",
+    "bytes": 1504,
+    "sha256": "3b29de995a06574c3ccb4dd7542d5a967c3d757f308786bfcf78491b9b71c370"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0014_booking_itinerary.sql",
+    "bytes": 532,
+    "sha256": "c0826c988687c900d80a0ca0d59b8c375df57655d4c53f8f8c13ed6598e7f60b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0015_booking_pricing_overrides.sql",
+    "bytes": 803,
+    "sha256": "0c3706bac3b223d3a6841189f4680994fb11a4195ff5db987daefe6494170ed1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0016_booking_esims.sql",
+    "bytes": 1118,
+    "sha256": "39fb17bd1729de7ef882e3dc9861eab8e4d664ccb8f1ca88a644a2d572fd8363"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0017_business_security_sessions.sql",
+    "bytes": 2773,
+    "sha256": "9a7444d6b56cb0f65aec9a0c182fe94ef9198782f9f6526750a6d914dad4aa7f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0018_client_system_notifications.sql",
+    "bytes": 3724,
+    "sha256": "d1740e1fd7d987bf6e833961001ad05be5505c0cc0adbf82a27693955bfa4b95"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0019_ignav_api_usage.sql",
+    "bytes": 209,
+    "sha256": "35df14cd7b43edf51452f8c0f6e1f240bc29b04258648ac6755dd113d012f484"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0020_hotel_price_cache.sql",
+    "bytes": 2346,
+    "sha256": "ab627c494f2c279da3c569814b20e6a7f34b7ddbd83aefae179c88599ef84d10"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0021_reset_hotel_catalog_clean_start.sql",
+    "bytes": 637,
+    "sha256": "2c81ec0bae3b31890b9dcfbd5177ece3635b9d2859afbf0901e3b9636e6f45cc"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0022_esim_access_inventory.sql",
+    "bytes": 1494,
+    "sha256": "6fcb18d82643e526ee6325fc525b2df8d415b0f31bbbcd5ae7368ed5f9b5f31f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0022_iumrah_security_kyc.sql",
+    "bytes": 2007,
+    "sha256": "31438140e7f4a0b8e674873e4696895e62e6893e462cb1e4fdc3372e517a474c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0023_hotel_price_refresh_guard.sql",
+    "bytes": 619,
+    "sha256": "bf9ca5c494c9e1ffb6c8678af2256bec4d74f23320c1dd9cf01802ca3dd70f96"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0024_exact_hotel_price_source.sql",
+    "bytes": 2162,
+    "sha256": "9c994da4db04d84ce9e6103a94f125c3a377351af5a1a090855cc43430b5b102"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0025_hotel_price_overrides.sql",
+    "bytes": 665,
+    "sha256": "8c914adbb3830dbe469035ef48be55da9773284026b901664f6c5f90bd0a4337"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0026_normalize_hotel_city_aliases.sql",
+    "bytes": 996,
+    "sha256": "bfc5d9aeda855a5f44111bce844a2def5ebf0e22069cc6f9fc12d98b11949a56"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0027_repair_hotel_city_and_primary.sql",
+    "bytes": 4475,
+    "sha256": "c6d6e7630e4591599a7fec3f1868a5902f83f319444ab05785dd8d951311ff7f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0028_repair_strong_city_hints.sql",
+    "bytes": 1378,
+    "sha256": "0c674e11d76ef0d409e5106ed646d0c3d678603192b0e1b1131d0ac50cb7f1e5"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0029_payment_templates.sql",
+    "bytes": 865,
+    "sha256": "aefc7c085163505c906dbebeff913740125795f9b5dccd7693d7cbdd9985fb2e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0029_ziyarats.sql",
+    "bytes": 4336,
+    "sha256": "20a8aa544906bbae55aea45b6df6b3e1a3357d22490dd7729b05b30f645d2953"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0030_ziyarat_translations.sql",
+    "bytes": 5125,
+    "sha256": "0f9add24b65959f9a8af5f910af4703611d8d66ec7eeb436ee1cc83bc184496e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0031_qiblatayn_ziyarat.sql",
+    "bytes": 8550,
+    "sha256": "eed86a6d1e4f67cdf3e054ee6c45f71a6c57f589e5feb5aa87ceea2c5147a3ea"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0032_medina_ziyarat_batch.sql",
+    "bytes": 27528,
+    "sha256": "77ebd61301d87f65a0867bd34710e5bf227c8f25ce694c3498a1316db0f59a30"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0033_hotel_price_refresh_leases.sql",
+    "bytes": 841,
+    "sha256": "bc8eab08e3417262dcfc9f183be24c405fc49bea42333a242af548cb109b8a61"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0033_makkah_ziyarats.sql",
+    "bytes": 48679,
+    "sha256": "c3f38eef4f51564ae37d0782e0615c764a8b51952496b87404d62077c5a58966"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0034_expedia_price_refresh_v2.sql",
+    "bytes": 2500,
+    "sha256": "c3d60e9e038c3c469994d7043701ac3422a8725a8510dc0d25d95becee97d6ee"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0035_price_monitor_chatgpt_bridge.sql",
+    "bytes": 2961,
+    "sha256": "3b8f4b68cae88eba925e1c99da66443b49efdc2c2b000278464510ae8ada30fa"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0036_business_flight_sync.sql",
+    "bytes": 497,
+    "sha256": "f23fefae9b084ec546db9a40d720611a06e732f6a05548663a3e6bc4eb680c79"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0037_business_hotel_sync.sql",
+    "bytes": 639,
+    "sha256": "55f9a14e9885f5b39e42233d54fb13d449a006b93bdc4fa6dbf3e3d6378eee9b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0038_booking_lifecycle_timers.sql",
+    "bytes": 2913,
+    "sha256": "cfa6b59a9c32fd95ad276bf4df33ed43b940af2eabe3a594200121c88f67e2c6"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0038_business_hotel_sync_feeds.sql",
+    "bytes": 644,
+    "sha256": "039d275803d000f541536c4444d618bd4e0d8d71459870be6cec9478ee5faf84"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0039_pending_package_pricing_reports.sql",
+    "bytes": 519,
+    "sha256": "eb3580d99276f07f27de6876f4834a68c5d8f37b6f516919abcfdcbf64e702f9"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0040_booking_experience_v2.sql",
+    "bytes": 993,
+    "sha256": "cc01fd622446c2beaebd966c358c900f732699ad5faec624f3a48a0409f76c33"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0041_business_chatgpt_hotel_access.sql",
+    "bytes": 1472,
+    "sha256": "fb334b1199a343ac70976e20b76f1eaf6a5f9d73d7825ec52fac6ce38074bf41"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0042_client_push_production_bundle.sql",
+    "bytes": 751,
+    "sha256": "e1f195b6de0ad899b3ee96b3766092be27ae6b860562cc562368f8dcec03af75"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0043_business_security_login_events.sql",
+    "bytes": 969,
+    "sha256": "fa3b958f4fe8b5c8c2903c2a41acad68183dd2e60f724f286994a3d47b35f876"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0044_business_intelligence.sql",
+    "bytes": 8766,
+    "sha256": "79c2a09547a10cc0648635ccd2c7c48bc0e1ac9d2b593eba9ce0be9ba1be128a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0045_intelligence_ai_agent.sql",
+    "bytes": 823,
+    "sha256": "a1cf31fdcce944b1ade014b9d78a43a6197bb360d8b86e6e304360c46d1a297e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0046_intelligence_devices.sql",
+    "bytes": 719,
+    "sha256": "bfec9fdd011c1f51b01ee98a26c1697049aa664b80d9548cd53795d2e0a20551"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/migrations/0046_team_localized_profiles.sql",
+    "bytes": 538,
+    "sha256": "a85c257145fb69d630e97335abc73a88e1e9b40cba0b4e08a531aece5ad6328d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/package.json",
+    "bytes": 664,
+    "sha256": "ccd2d6e4651f212f3958681d6f06291f6f45d9a217b228d5beb5362ef136fba8"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/scripts/render-config.mjs",
+    "bytes": 11796,
+    "sha256": "3c0bcef87615106d7d69fb93b0bce950ec4a7abc9a4988f87c626fbd5c164928"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/al-baqi/baqi-1.jpg",
+    "bytes": 543489,
+    "sha256": "4b90560f6da2d0152654cbf4305c0b0346a8a747abc2ff511b83cf5c7b0f0058"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/al-baqi/baqi-2.jpg",
+    "bytes": 358327,
+    "sha256": "91e85842cf066a648eb87f99e90dddfcc059cb80b5030995de12bc5af1b999d9"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/al-baqi/baqi-3.jpg",
+    "bytes": 462098,
+    "sha256": "d3ad3b92fbb9ed99b5b93d40526ff4a8ac20f30cd81264964805e409d3cedf88"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/al-baqi/baqi-4.jpg",
+    "bytes": 404277,
+    "sha256": "c26cb485882cf6f56075c357c50265116290becebce16c82396210c346cf9543"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/al-baqi/baqi-5.jpg",
+    "bytes": 413665,
+    "sha256": "5263f0db63b4c5c9c41dc6cea03135747c7a2ce3887b7c9ed7ab0475629c0669"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/aliya-date-garden/date-garden-1.jpg",
+    "bytes": 734224,
+    "sha256": "09b11f657c7fcb7290ebd02db97a0cadcaeccd5a4386e7f4b728a860d138f2ef"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/aliya-date-garden/date-garden-2.jpg",
+    "bytes": 700365,
+    "sha256": "dd56cb015b57e8d2ec44e24d1ad3154805fd941197e82ad7ff18bcaa33a24511"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/aliya-date-garden/date-garden-3.jpg",
+    "bytes": 789083,
+    "sha256": "0eab3f99311ddf94c5544e67f2673e115fc306eded8c4399e34d62373e3e9f87"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/aliya-date-garden/date-garden-4.jpg",
+    "bytes": 535140,
+    "sha256": "6e53cc938a6c7fcd7e058c064e12452d2bb502b9595a18b601770755dba4cbf7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/aliya-date-garden/date-garden-5.jpg",
+    "bytes": 768544,
+    "sha256": "56b418cfed80aabfc0b16334c0d3631055bf057a08b61d10983ebbc86a4ed8a2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/arafat-jabal-rahmah/arafat-1.jpg",
+    "bytes": 660555,
+    "sha256": "ae4fdc6d43dded53000db87ef7455cbbde7fc7e6a19fcf6fa81688c32d940f89"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/arafat-jabal-rahmah/arafat-2.jpg",
+    "bytes": 908449,
+    "sha256": "6d6b14f327e3939a381bdd95d25d6d61704cd9e30ffc53ff21dca8808ebb2f86"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/arafat-jabal-rahmah/arafat-3.jpg",
+    "bytes": 523253,
+    "sha256": "e7112bdea4f6112aee444870a95516fe2eaa9dbb0b04f8ef77b37f15cfbf9bdd"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/arafat-jabal-rahmah/arafat-4.jpg",
+    "bytes": 485560,
+    "sha256": "39b394a78404ab2e64bdeef52e2b33bf77ad44f17b22fae3ba68bd48eafb2bf4"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/arafat-jabal-rahmah/arafat-5.jpg",
+    "bytes": 690125,
+    "sha256": "d71e8ccc52b098cd009a61e93b122c7adb97d04f3079e8e9843b155e68797071"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/jabal-thawr/thawr-1.jpg",
+    "bytes": 604345,
+    "sha256": "92f3c74adde523349e775a1b91550fabf13b3463c1c7631f6564b510fb9e9108"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/jabal-thawr/thawr-2.jpg",
+    "bytes": 803472,
+    "sha256": "08400b1f7250bd01685e6c06b387d26ed5cc9dbfdd7782688340289d0beb23ac"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/jabal-thawr/thawr-3.jpg",
+    "bytes": 840846,
+    "sha256": "b2a5ad7db98eb9786a75b0604792936d5f07714bac60546a04c5c012b84b3fe0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/jabal-thawr/thawr-4.jpg",
+    "bytes": 853942,
+    "sha256": "74ce29343c3a4bd6965f4e22c66f6e58d5c1600d29023f5b054888c7c7587abc"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/jabal-thawr/thawr-5.jpg",
+    "bytes": 711603,
+    "sha256": "10d7623188bdf5f57d2bd8cbb74ece5396d9d96226eac41355a56168eda6d2c9"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/jamarat-complex/jamarat-1.jpg",
+    "bytes": 924501,
+    "sha256": "b7a452f8ef26c46955fa35e785215626059f8fd3009b1cebde902c24cefa89f3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/jamarat-complex/jamarat-2.jpg",
+    "bytes": 839785,
+    "sha256": "88578bcd8d94d417689b93aa429f02e9caf59ce49179827fdf1493c5555e26d0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/jamarat-complex/jamarat-3.jpg",
+    "bytes": 563794,
+    "sha256": "e38ffccb62441a9891b33e07c1ef509189bcf8d2635d6405f20965455cb49d24"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/jamarat-complex/jamarat-4.jpg",
+    "bytes": 559966,
+    "sha256": "7365f3aa8f9f9ab86931488366947b85522375537661a7f55a4243fcc9075cb7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/jamarat-complex/jamarat-5.jpg",
+    "bytes": 493905,
+    "sha256": "de55d9906f5fc408d651a8e7538451f3405d6b986b19d9090cd790c0b4dd2393"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/masjid-al-haram/haram-1.jpg",
+    "bytes": 611107,
+    "sha256": "873d76f510ec9d7f6f5d94920051be27eaf5cf4738f4069398072c33e66dfe61"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/masjid-al-haram/haram-2.jpg",
+    "bytes": 671581,
+    "sha256": "60482b047ebfb2db89e87f6b54d3d46c59a198bf4704a25ce0afa4fadb0121a3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/masjid-al-haram/haram-3.jpg",
+    "bytes": 609626,
+    "sha256": "2b6b32993dc3db1ec2c90a5a688340cc75f57551f6b19ec109f80df622d572b3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/masjid-al-haram/haram-4.jpg",
+    "bytes": 483316,
+    "sha256": "9e2cd53dcfd7a69abedfbe10b3ab9985d57d56497a33e44ec3e40311303954a4"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/masjid-al-haram/haram-5.jpg",
+    "bytes": 849099,
+    "sha256": "241d6e8f7ef537d279a6590b2812a4027b485bb32a55843e44053f16ec55645a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/masjid-al-haram/haram-6.jpg",
+    "bytes": 587844,
+    "sha256": "9a8019a71e5b34db691832289f84d7c944c83ed5773969c6630817e5c297dd32"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/mina-holy-site/mina-1.jpg",
+    "bytes": 972484,
+    "sha256": "3c503b6919e7320807eb49a544695d533239a0927119d982035a3fed2dc60f33"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/mina-holy-site/mina-2.jpg",
+    "bytes": 702671,
+    "sha256": "0e1ddcd16abb360c5fd7797f0f1b0b4b32ff8b76b5593687243428d637e9d9c7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/mina-holy-site/mina-3.jpg",
+    "bytes": 552947,
+    "sha256": "4723fd5e87a2d016b38fadf7a2b52902db38ba267f3e5ddd70c54b0a1508157e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/mina-holy-site/mina-4.jpg",
+    "bytes": 515246,
+    "sha256": "848fb1a2426dbdfb86a7df359581ebde64d7ccb36ad09e224553f9a781c1fd77"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/mina-holy-site/mina-5.jpg",
+    "bytes": 600900,
+    "sha256": "38e31145fe1dc70cf62d9e661bcb4fcadeb50b0ec6f4653e83bafced46c68391"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/mount-uhud/uhud-1.jpg",
+    "bytes": 593258,
+    "sha256": "ba4016df4de50402217f56efc9b026647fd0c5b2f95788c6ca93b671739acd59"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/mount-uhud/uhud-2.jpg",
+    "bytes": 693278,
+    "sha256": "58d7b45f7913fb288cda6880c91ce9e19ee02bd99115fb217c389b193a397876"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/mount-uhud/uhud-3.jpg",
+    "bytes": 605233,
+    "sha256": "8acd340c283e57d229d19f872175f73cc5ebbd1f51d250a7e45ecf167c27a59b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/mount-uhud/uhud-4.jpg",
+    "bytes": 699578,
+    "sha256": "03ffb068e800ed58846accee2e7f7aed305bee8767303aa120a629260c993d5a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/mount-uhud/uhud-5.jpg",
+    "bytes": 570002,
+    "sha256": "ddb17639a4ea457406c61154594c28b38176633747fcc7d986d6bd0df9d3911e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/muzdalifah/muzdalifah-1.jpg",
+    "bytes": 524813,
+    "sha256": "01e528b5092682e0f2b6b7ad3462c621cdeca0002b28087b543615e11e87db9c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/muzdalifah/muzdalifah-2.jpg",
+    "bytes": 561986,
+    "sha256": "6bb4f9280edd3dab05ade74ba2151edbc2983f25194ccbf2b96271a4ab53a47c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/muzdalifah/muzdalifah-3.jpg",
+    "bytes": 713572,
+    "sha256": "2958679ff27b15cc9e61e2b533137513c392c45d4600eb958a6ed8b44fb60c96"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/muzdalifah/muzdalifah-4.jpg",
+    "bytes": 459896,
+    "sha256": "0715b0a27dda906a1797323128bdf753448c1ec0853cda57b876da08b5fa9500"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/muzdalifah/muzdalifah-5.jpg",
+    "bytes": 538114,
+    "sha256": "3a339eff28d3897b89e968f4170403fa136af630fef97b57fd6959714849cb98"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/qiblatayn-mosque/qiblatayn-1.jpg",
+    "bytes": 459066,
+    "sha256": "d6f591bb1476571e9e2509b64c066cfb9f42cc81ec1c5fe23239e261afd0b4ef"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/qiblatayn-mosque/qiblatayn-2.jpg",
+    "bytes": 744554,
+    "sha256": "ab2e0df40c252770ccbcc0b761227da84dfe2c018a106494f5fcdef62b7e6df0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/qiblatayn-mosque/qiblatayn-3.jpg",
+    "bytes": 433375,
+    "sha256": "0462be082d823e83cd89339ae67ff61d08747d80990ca16bec91008467e6af43"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/qiblatayn-mosque/qiblatayn-4.jpg",
+    "bytes": 508013,
+    "sha256": "65d041f767ecf390c79dc3805587c00aab9f8f740ef5bd4c293745d9e1142cbf"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/qiblatayn-mosque/qiblatayn-5.jpg",
+    "bytes": 475086,
+    "sha256": "cc6e7d3b2c7cf59005d35b870e8b8c5a516ce8e94a3147d7152d2d43306fdf10"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/quba-mosque/quba-1.jpg",
+    "bytes": 344449,
+    "sha256": "f3a1e6cacb2ee20c3a7dcac31fb2ffad68679507c7759b18f6330aa8759fd5ff"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/quba-mosque/quba-2.jpg",
+    "bytes": 423253,
+    "sha256": "cfb898a3f74ff43c61bd0ee58bc930d46b4d895081910c63cf6b95a884c2b205"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/quba-mosque/quba-3.jpg",
+    "bytes": 404411,
+    "sha256": "6f8ccf211d24f659fe129c473211ba7e5b46ab3921e1cbe570f407ff38c343cf"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/quba-mosque/quba-4.jpg",
+    "bytes": 661309,
+    "sha256": "36dfd295656bc271cb9d5881e7d6be105983bed7e8508ad1a77a795d2ec4db66"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/seed/ziyarats/quba-mosque/quba-5.jpg",
+    "bytes": 388196,
+    "sha256": "00d98d764b48b017b84e3f18060a2958741f5ab3ad5b5dce01e195d9aca2790d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/booking-foundation.js",
+    "bytes": 7536,
+    "sha256": "5a48e97933194999b901fbffc6484a63a22d8286e6e29f9fce26ff8f77f79633"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/booking-identity.js",
+    "bytes": 2562,
+    "sha256": "0cba8960fdceea41d702626d7b7d401dee741d950ecbef6c14f3fc1c4beecf3d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/care-identity.js",
+    "bytes": 4420,
+    "sha256": "258f097923b6eda33d6376c3bee21987c4f0230ecb37c5b3e869a6a56354b474"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/chat-incremental.js",
+    "bytes": 1803,
+    "sha256": "ee97039edc391a947f746dfa809ce8a9f7ea16e62b1e5b0541d37dc4006a7984"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/fcm.js",
+    "bytes": 6970,
+    "sha256": "574616f1e0033e3d9a8ae3efb42c9d7f217043beee984a4321132fa801a6623e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/hotel-price-source.js",
+    "bytes": 29437,
+    "sha256": "d30694a14271d1ebb2d3a0e7a8675ce3cd704401c0e256f19f3b17cbb6bc4282"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/hotel-price.js",
+    "bytes": 23623,
+    "sha256": "67abf18aee9f600048cfb717168d6a1005f80e3e05c5bb95828f8f135184f0e9"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/index.js",
+    "bytes": 647421,
+    "sha256": "830488ccaf3d536f8f985fd7e1f7cd714b98799f55d70d5bfe14a6c1615f1331"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/intelligence-agent.js",
+    "bytes": 12510,
+    "sha256": "9ea09c69bd3c3449a955c12d592952db0b20d2f17463a11c02bae8a123e070a7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/intelligence-business-auth.js",
+    "bytes": 2539,
+    "sha256": "102b4a5ffa0d4014d1043e25380d0c9f93d6081dbf401f0e23a8c2921a208164"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/intelligence-schema.js",
+    "bytes": 4434,
+    "sha256": "1917d314baf6b116c7e7c3f210ff179ecbe718e7a59bc9031af3f0bd925a8b8c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/intelligence.js",
+    "bytes": 28475,
+    "sha256": "8edf6a0c7ae4eaaee7afd8fa6c8498f12c0cde7924487d0031ef449548eefe47"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/kelvin-memory.js",
+    "bytes": 7010,
+    "sha256": "04a3d48172ccd3c8faea5cf0b84348cd71fbc847a8bd8f60ad5b16da46a1dadb"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/kelvin-strategy.js",
+    "bytes": 6848,
+    "sha256": "e7ff84fd546fea9668a1ecec591bfffd328357fa780d7aa952a5c51c8d753e07"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/kelvin-voice.js",
+    "bytes": 3714,
+    "sha256": "27f8dad817ceaf8b740ca09051c88e8129b00ffcbe220141f983fe5516a85904"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/kelvin.js",
+    "bytes": 16628,
+    "sha256": "04229fe8a436c1a126e437e9a785d439d2c0b3e6b1c3bb95745d0b569795d600"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/notification-sound.js",
+    "bytes": 3260,
+    "sha256": "4f3d7446be39d433bda5ffbb64b546071e17f150d1dcef1c4869bbaf0490f99a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/price-json.js",
+    "bytes": 20344,
+    "sha256": "efa6ca4536183ddcae067236b0683d26dd2ad2baf9bf673238b87ef0f986bce2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/price-monitor.js",
+    "bytes": 351,
+    "sha256": "d6acdc04215f2caf7dcd0c7af1f02b370f5baa7445b7048640e0ec5a914862ae"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/src/ziyarats.js",
+    "bytes": 27931,
+    "sha256": "8182c3f3feb8b3da1be44580b057eb97fcf67eeadacfa7f7157f4fef1599f487"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/booking-experience-v2-contract.test.mjs",
+    "bytes": 2567,
+    "sha256": "7890bf54fef0f8a129307bbd356e904c22d08e41864f9ab9f3c9e6e6b76cd0bb"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/booking-import-pricing-contract.test.mjs",
+    "bytes": 6446,
+    "sha256": "845173d318c8ed918b5192fca12aa5c18dcd03585dfecbf8e17cbb5ea7e3e524"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/booking-lifecycle-timers-contract.test.mjs",
+    "bytes": 2187,
+    "sha256": "5e34130f6b46e155cc8dbb49582125bbef9fc1251eae198fdd72aeab0d692019"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/business-chatgpt-hotel-live-access.test.mjs",
+    "bytes": 16815,
+    "sha256": "901a55b90b92e1cc2d1b3bfdff68ac4bb37c689aebc81d5409cadebcb98fe6c0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/business-flight-sync-contract.test.mjs",
+    "bytes": 1993,
+    "sha256": "2e3745557cd1f0b1dcb006ab14a0534874035cac834bce8cc4939311812bdb82"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/business-hotel-sync-ios-flow-contract.test.mjs",
+    "bytes": 3685,
+    "sha256": "33a46da3dd843585452d397070e0c10d066267e3551a8835101212c747b9a096"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/business-hotel-sync-runtime.test.mjs",
+    "bytes": 19815,
+    "sha256": "6f6c986f1e97e19ef554600de320114919555148c46ebd32d8810e52977d65be"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/business-security-relogin.test.mjs",
+    "bytes": 7613,
+    "sha256": "2b94c90b1f932ba7349fc8f9c915450c266bc5d35f47a7d2316a6c653e2d45ef"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/client-push-production-bundle-contract.test.mjs",
+    "bytes": 1435,
+    "sha256": "789f7465a808df2b182f7d175917df13e78bbb7b2f997f2fcb624aad93e5066d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/flight-sync-permanent-public-runtime.test.mjs",
+    "bytes": 12626,
+    "sha256": "c9bfad731cb5877e2b91146401be487c4d9801d1d7e03eb088649b93f7653f16"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/hotel-city-admin-contract.test.mjs",
+    "bytes": 1360,
+    "sha256": "13707f6de32109d72bf9f07c97e649e6f56c84e097557407fcf66abc09d89df0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/hotel-import-price-optional-contract.test.mjs",
+    "bytes": 980,
+    "sha256": "af3717256626db32bf7af05934bbc1cb0ee7e814436c374fe5a16d6412cc0b99"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/hotel-import-publish-gate-contract.test.mjs",
+    "bytes": 1517,
+    "sha256": "0ab17289bd8ee7de08fd47ece0b69087b9e591799a56786bf250c0bb628defb3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/hotel-importer-room-recovery-contract.test.mjs",
+    "bytes": 2356,
+    "sha256": "265a0688ce6c61c04387e0abfbe1c41bcb43816dbce29126683abc23541ce942"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/hotel-price-business-ui-contract.test.mjs",
+    "bytes": 911,
+    "sha256": "aecbc7dbe212b6672c6c2153ab390a3a58e2510fe5a10c702d49d9426341aa9c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/hotel-price-database.test.mjs",
+    "bytes": 12395,
+    "sha256": "63a4671913b9f164157e56168a451d55e7f662a6bcbd6ff3029484ac29430307"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/hotel-price-runtime-contract.test.mjs",
+    "bytes": 8044,
+    "sha256": "10f8a1b3046f79dbb5310a93719f158815dd4eb19f76cd0e77c74d4ec9df2853"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/hotel-price-source.test.mjs",
+    "bytes": 9434,
+    "sha256": "ca6e50bec30612fbb3b0d3dfa22c252fc59eb6c3b1c97c6ac11022036b12c65f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/hotel-price.test.mjs",
+    "bytes": 7532,
+    "sha256": "edc453fd2ffd8625234933e433125fae28b0e10dba8c393121110f4e1f26fa05"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/intelligence-agent.test.mjs",
+    "bytes": 4382,
+    "sha256": "81c95a6be255098bb83364814120900d0c80c6bd47a7bf700ad49cf98ad46961"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/intelligence-business-auth.test.mjs",
+    "bytes": 2715,
+    "sha256": "559a599413ff0910df3cd8cb13707423f83f681e40c56ef028347705e087c53c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/intelligence-diagnostics.test.mjs",
+    "bytes": 3164,
+    "sha256": "e30d65508f1f719aaa24271094ef596f22da136c0fe53e3e3fa16dbab1b1e69e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/intelligence.test.mjs",
+    "bytes": 10664,
+    "sha256": "350e78f6ed6041032a4388ffc4fd31ce6b5ec603aba0a545d42aa022931bb4c0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/payment-template-booking-manual-photo-contract.test.mjs",
+    "bytes": 3534,
+    "sha256": "d396b8a837d82fc248e657978e7e6e0773762ed465565e4d6e5768d6b4f0c0b4"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/price-monitor-chatgpt-bridge-contract.test.mjs",
+    "bytes": 5517,
+    "sha256": "2a1febf0a906b8896d09654b4507c3b8ebcf51b3d0a9f71904ec23f9730a7db9"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/primary-hotels-price-isolation.test.mjs",
+    "bytes": 8210,
+    "sha256": "9779a10f4154fe801b6fb7b7cb17bb5b1b240b621fb2dd331f2fec4925509b8b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/security-kyc-contract.test.mjs",
+    "bytes": 2937,
+    "sha256": "03a75e36abb3cc91a954dc5f602efdbea96f40290380bec115228bf72136288f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/server-owned-pricing-durability-contract.test.mjs",
+    "bytes": 1899,
+    "sha256": "57b3417a88c29836c9feb238427ed408241ce532e60493bd8ad307a97d4baa6f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/ziyarats-contract.test.mjs",
+    "bytes": 2914,
+    "sha256": "79205fa97c8fff0a99972ae5ba9c7d15b42700c758d3d9adcd983d8a9dff7ca2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/ziyarats-makkah-batch-contract.test.mjs",
+    "bytes": 2636,
+    "sha256": "73b0a045903f5314af9d39c77698f9f249982c512a96ff87bd11e703bbabf5d1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/ziyarats-medina-batch-contract.test.mjs",
+    "bytes": 1779,
+    "sha256": "2955b74350eb6511e67d6cc19e13f4e958527b5de11e65098c4a4631bfdfa57b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/tests/ziyarats-qiblatayn-seed-contract.test.mjs",
+    "bytes": 1770,
+    "sha256": "5afe20ccc2a887f339c61414c06d3e0fbf5fa9c4e3d9d8ed2b0d929c9706f503"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/HotelsWorker/wrangler.template.jsonc",
+    "bytes": 2054,
+    "sha256": "354f4a5bf5da237365b6e4fbbde15f747260bbe638f4f6c54ea43634f63370fd"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/.gitignore",
+    "bytes": 67,
+    "sha256": "9fe7f9e2f2a77a0f699e7a1400ee8f9d967f55ee2e8590d065603cfdf554e400"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/FCM_ANDROID_PRODUCTION.md",
+    "bytes": 4468,
+    "sha256": "eaf69b8f39e4b0e70b0b141d085b6343191ad3d169e70fc447d7118e128fcb3b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/FLIGHT_CATALOG_HARD_DELETE.md",
+    "bytes": 2467,
+    "sha256": "3a937180412ee3ccdcf53e78aa6d52ef05b70fbe2e189966e95c59fd92ce3f3d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/INSTALL/deploy-iumrah-backend.yml",
+    "bytes": 5609,
+    "sha256": "97d55ea18088e06519d7ecd93e2019fc2b42efd0e08de80d5dd3a320226fc9ae"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/MANUAL_ESTIMATE_V21.md",
+    "bytes": 909,
+    "sha256": "e16714e2eeaa83da6073b8b8810537a15454804a857ef2543eb1a6ddb3497d28"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/PRIVATE_CONFIGURATOR_V18.md",
+    "bytes": 1913,
+    "sha256": "ff8e66e29f7b44cbf7c0cc96ea45c6ff8a757da92bf54b6069c8757275378e32"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/README_RU.md",
+    "bytes": 8285,
+    "sha256": "ac77ce1ecba34f35311c4701601ec09a96c114baeeb00b0eea55e6c417661734"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/clean-launch.json",
+    "bytes": 339,
+    "sha256": "17dbbdc52d71fec8566022c33ae133f63c5b96bb612bfd4eed102ebdf4ac16dc"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core-bindings.example.json",
+    "bytes": 154,
+    "sha256": "66bf7c38825bcf1ef85e6fffe64e0895cf0015bdca925f21b044368624f1be6a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/apple/sign-in/route.js",
+    "bytes": 1654,
+    "sha256": "d747024d70d20183a0b4123b4750f95a4864e4b2632f11da557220360fe44745"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/dashboard/route.js",
+    "bytes": 4322,
+    "sha256": "913d2181891f6d802112fd42845505ac361b73191ee66a3b9e43123cef694cdc"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/google/sign-in/route.js",
+    "bytes": 1656,
+    "sha256": "5c6ed802e5251fb5216fcc85d0cc222507bb63158f8814232ae8445782ebbe9e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/login/route.js",
+    "bytes": 2190,
+    "sha256": "d13560b415aa4c6049ba1921e592b421b76d1ace88b4b14d89e501467dd9500c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/logout/route.js",
+    "bytes": 841,
+    "sha256": "e65871a1316d95d7d080cd8d9890a3f6d1b9c6cfad8d69c4d0b107dab84368b2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/public-card/route.js",
+    "bytes": 764,
+    "sha256": "f3342a186079bf6b3a00c0ad80fae3b766c982aa9479c6ec0e7fdd6294b0a84f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/public/[id]/route.js",
+    "bytes": 1063,
+    "sha256": "f9885ac665444a431fa012204b2dd225124ceee14493846686bec8108da5350c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/recovery/confirm/route.js",
+    "bytes": 953,
+    "sha256": "66700dfb10183a9d1a78cb4e35924fb6b5c075dbabfe9d3b85be9b95f632f723"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/recovery/start/route.js",
+    "bytes": 1112,
+    "sha256": "0c626bfe6dcffd7d1517811b0ec02d4d1ba9707ec65885c95c851a194131cebf"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/register/confirm/route.js",
+    "bytes": 1718,
+    "sha256": "69b7dedbd4ca2ea1959d72101fdd5a2917358f7fa7b86b6839e73a95a5e50e38"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/register/start/route.js",
+    "bytes": 1109,
+    "sha256": "1545ce10b08b58bbc3e4453787901c31fa2b8029d14914b7ca79bd07b761a8fa"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/account/session/route.js",
+    "bytes": 1174,
+    "sha256": "dfff60d8f034456dfea1dbaeadd69521009eed1561e4308f8068fa0cd8aa20cc"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/admin/bookings/[id]/documents/[documentId]/route.js",
+    "bytes": 2397,
+    "sha256": "b1cac335b9f0f7518865908eb267b3d0ce0ceb694f7c4f9bf121a53966b289b8"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/admin/bookings/[id]/route.js",
+    "bytes": 4847,
+    "sha256": "70750b208ee0980616e57c3c4873f00c9fc205217e0195a9c15824083168790c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/admin/bookings/route.js",
+    "bytes": 1786,
+    "sha256": "e40bebd6bb2d8306d9c759ae347aeee6753f890b0949092ac105acaa9bcc2109"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/admin/chats/[id]/route.js",
+    "bytes": 4152,
+    "sha256": "692d1221aceb4c87f6db577311715b902ab74ca76145695b94cc061f8ec2b7d6"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/admin/chats/route.js",
+    "bytes": 1272,
+    "sha256": "06bc2afc24d3e97da471c839c445ab61b96b13e4b01f044a55ab6e5b29749a73"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/airports/route.js",
+    "bytes": 845,
+    "sha256": "6271a988be1afb3c86185f658b994af7ef2706e7e161758966053d734f06c006"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/auth/staff/login/route.js",
+    "bytes": 1985,
+    "sha256": "c4513ff4f812ca73b0b4ea95a1ec19b5ec7d85d27e956c54f6cdcbce84aad364"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/auth/staff/logout/route.js",
+    "bytes": 672,
+    "sha256": "a5307006a526182e24ae82d7daa140e7d4ad443d02630ffb921e7b3bacc275a1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/auth/staff/session/route.js",
+    "bytes": 912,
+    "sha256": "4fb979e820ce7ce0994914ee2073bb8562379fddfe2724cd3eb333ce6de26357"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/bookings/[id]/route.js",
+    "bytes": 6144,
+    "sha256": "8ee50bfd2aa4046eb23c5e0bb0b8a12d29feea7bd0285383fe59677336eaa5b8"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/bookings/route.js",
+    "bytes": 24166,
+    "sha256": "199441307ba29349928ecfb6485e57840b24491a1e04b66aee54bec4e4d26c40"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/chat/[id]/route.js",
+    "bytes": 3120,
+    "sha256": "8628267dc868171059b914323a362baa0293acb7262db62107969e692b7f7f3a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/flights/data/route.js",
+    "bytes": 4042,
+    "sha256": "969272ff5a7173793671f6147d5720524d696f4f38fdda7f350eae9bdb150d46"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/generate/route.js",
+    "bytes": 517,
+    "sha256": "84c1687947bb9bfb9d68023ac3c8d12040d9cf57b5a658254a164cdae60b303a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/internal/telegram/retry/route.js",
+    "bytes": 2181,
+    "sha256": "666dc074cce55fd1df931c19bd7002d85ccdc7cbfa673a50800b4f91b4a22b7f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/reprice/route.js",
+    "bytes": 421,
+    "sha256": "05baae7546eb2af204148c269cc148cce39c00fa57e905cc83f91e8a82e67498"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/seo/catalog/route.js",
+    "bytes": 259,
+    "sha256": "3e58f2e37d626082c5d165d4a34cc3a03457378a1457605b7e21de0381269f23"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/seo/status/route.js",
+    "bytes": 441,
+    "sha256": "6b442e009742ad3aa7fe9f6e5ea5ab7d6fcba4e07f06849e6e06a806723778f7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/flight-choices/route.js",
+    "bytes": 6869,
+    "sha256": "678152b71a42db7e0649a46ab4de3fe8548dd08d3ae206056eed4589682e67ec"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/flight-recommendations/route.js",
+    "bytes": 2132,
+    "sha256": "974f7416eb86393cc24bc7af9f15624f3cfb10ea5e345b90233b75237dc7481d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/flight-resolve/route.js",
+    "bytes": 2533,
+    "sha256": "141e7f6297d2a7614b023cc06060da0d5380b255e8aae545093891c1ef872dfb"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/hotel-detail/route.js",
+    "bytes": 1042,
+    "sha256": "9fbd2df4db28227f0cd9792092a27a1c09c4890e34a421960c1fa152d722bc1c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/hotel-rooms/route.js",
+    "bytes": 1048,
+    "sha256": "982798a3706bf6b462f7e5f1a2223002e241f45b7f3330004df72f80f74e9b99"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/hotels/route.js",
+    "bytes": 2047,
+    "sha256": "82d9fb2b13a8fbf139c84b3bc9169662270466c17fa92144bf0c1e0662083c84"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/package-quote/route.js",
+    "bytes": 1148,
+    "sha256": "9caff23d77eb70e8aa556f19fe3e4762bb91a971555c26b3534d0adeefa09d08"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/packages/[id]/route.js",
+    "bytes": 1174,
+    "sha256": "3f1f282e2a11cba4e333e7eaa986365fa8ed35a7f3f5ffb89fc64e0e7220ed43"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/packages/route.js",
+    "bytes": 22159,
+    "sha256": "a718f4ea379602c1c97019957a647eb3e48a2024a6442cf413652905ebc8b78e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/packages/snapshot/route.js",
+    "bytes": 6296,
+    "sha256": "bf3e834895fd5b2f6f1bf185f546609818411e85583547fb1c32295b6fe68fb2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/primary-hotel/route.js",
+    "bytes": 1055,
+    "sha256": "aae089551fa84739fc52f4dc3eab71da90948ef4b836431098b16d20bbc6aa92"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/storefront/requote/route.js",
+    "bytes": 10856,
+    "sha256": "72dd6c1924f1d4f032a5feb135d917b9393cc9dd1eb3ddbb5f6f30832ac0eba7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/telegram/consent/attach/route.js",
+    "bytes": 5682,
+    "sha256": "edb335a522af07ecdd90742eb53952189be8f7c6a15d73ed4efeca15c6c8d793"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/telegram/consent/challenge/route.js",
+    "bytes": 1229,
+    "sha256": "a6cb9136c9b954baf212e7a7eec39479290e38b66cda3347fecdf70ea8d8b223"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/telegram/consent/verify/route.js",
+    "bytes": 2507,
+    "sha256": "bff147d15d49faa7acf613804458b7d81d95779d81f425840b1b2c4470df262d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/telegram/link/route.js",
+    "bytes": 137,
+    "sha256": "d5feb9bd4841681683ee342db857027eed8792391fce62b73b0729470310b321"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/app/api/telegram/webhook/route.js",
+    "bytes": 74,
+    "sha256": "182ffb5fa35ea3601ad8538fc8ac812c234cc5d7ff102efd270409b882a3a4a7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/data/airports.js",
+    "bytes": 955093,
+    "sha256": "cc79a4740c69323cafe92dc78c399e8a9e71151197e2de526f8e829e2103cc19"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/index.js",
+    "bytes": 1131,
+    "sha256": "a248bba65e7a7c54bfe96a24cfbcd5d8038d4255f389d3dbad7fc77981b57dd3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/airports/search.js",
+    "bytes": 3195,
+    "sha256": "d7015bf1c84a0aa2d0daeea766bb783e3aab267d39df30af80cb19bdab32e3b7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/booking-grants.js",
+    "bytes": 1191,
+    "sha256": "0f7906c035bcc0d313834e99631990fcfb38103b790e47ddeaf921e21a4ca378"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/booking-notifications.js",
+    "bytes": 9828,
+    "sha256": "e2b26a9012b81b837d9537e127c353b299f1b9deaf69bb356a0298a0bf1877d4"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/booking-store.js",
+    "bytes": 5853,
+    "sha256": "c696d72f60fa3f428ad59f8a46c492bf5284920e2a3a66fcc5c3958c986d32bf"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/business-manual-booking.js",
+    "bytes": 17614,
+    "sha256": "b100aceaacb2e0d3ce385bf72deaea741a2349639a45cd6510155b2373dca394"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/business-offer-native.js",
+    "bytes": 6175,
+    "sha256": "824233aa79be47c2e82b22e92feba2ccd2313d0c0477513023b9e128eefbd028"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/business-offer-page.js",
+    "bytes": 14645,
+    "sha256": "7c1d2f6fa6efa9cc9016179701efa089437c50426c91856f959344cf2bdc8178"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/business-offers.js",
+    "bytes": 23114,
+    "sha256": "9601e1d1faceeffd9116d28d67006a9da40afdfc94a7d8dbe938dd27f6889ea8"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/business-trip-details.js",
+    "bytes": 8218,
+    "sha256": "7ca2dab36ab5f09b80b3f715ad687264505ddba3a3ec7e164cbe27b2a4b299d3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/chat-store.js",
+    "bytes": 6904,
+    "sha256": "7164d7a210b8e49a3cc1e895abaf7676f3b6d2057e0b7ce6152d7e36e4fa76ee"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/client-saved-packages.js",
+    "bytes": 8472,
+    "sha256": "3dce36adaf4c8dbe3e8dbf2224c8ff9d818b60693b61db45cdec900cd11a0fa7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/domain.js",
+    "bytes": 2427,
+    "sha256": "f6a8219dfa81ab880a53cd8862a12008a7e7eda5ca20a89a3b83929cac004106"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/flights/validity.js",
+    "bytes": 5878,
+    "sha256": "9fe639ebd928b3ca15cd31beb36c8dfbb655833e8b8c09b3ee809a413be48e02"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/iumrah-account.js",
+    "bytes": 2633,
+    "sha256": "21461e8aa5453025926abb08435c4182b1f0bb4fc862baa232cd3753e3883547"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/package-lifecycle.js",
+    "bytes": 11001,
+    "sha256": "57bdf84318c7e597d3bf76602644ab3f427aefeb640fc9632b0c28c3fa9748a9"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/package-share-image.js",
+    "bytes": 86448,
+    "sha256": "2eae24f40f8c5249e12f37725f208bf08a73a40ff75b38c8861a5941d7225bf3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/seo/catalog.js",
+    "bytes": 3158,
+    "sha256": "d481de9bd45cf7c4026cb9eaf57351422352ace4bae3b7ac2be43638c5e16e00"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/seo/store.js",
+    "bytes": 4374,
+    "sha256": "af1945c44eca3acae2190b7ad57ef65f66015dd5d8db42368e2e47599332a4c2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/staff-auth.js",
+    "bytes": 6835,
+    "sha256": "7432c278e9df5912e6ebf23623d90cbf07cf99d3bd8d36dc770cae883b90ff78"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/staff-recovery.js",
+    "bytes": 9843,
+    "sha256": "8ab5ae22c49e658a01969485c99978d0f9d6a390b72a5b3b36d94c8b6151d213"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/storefront-cache.js",
+    "bytes": 18632,
+    "sha256": "4402c21a6e77676be1f7820fd35441bd2b9798705c0574d09da4cdad56934d75"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/storefront-date-policy.js",
+    "bytes": 2413,
+    "sha256": "f3cd30fdf7306c60f5dc5e2100e2bbf6495d59334cff942f4a7daa54fce863c0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/storefront-packages.js",
+    "bytes": 66103,
+    "sha256": "b66fa1397e06f1f76aebe0cfdeef7e6cb33b05b1d8e88216c8448632f1ff688f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/storefront-validity.js",
+    "bytes": 1994,
+    "sha256": "f312c6ae50aac522efabb5590e85b0dfcee10f2a40f4dbc7576662b33723bd02"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/telegram-booking.js",
+    "bytes": 13735,
+    "sha256": "a2d11f4104a448709c386ac0893fce94d112caedcc58edd167b4447eca17005d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/telegram-native.js",
+    "bytes": 14201,
+    "sha256": "426213c37a89732d977cd3e1321ef1b36e67467c3a915dfe26fc4de463aa0842"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/lib/web-package.js",
+    "bytes": 26188,
+    "sha256": "dc494d29bfe9921e4465affc1a2bc2284ea1ad4d13713a17e9eee7fb1f2698f1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/routes.js",
+    "bytes": 9853,
+    "sha256": "9d1c8f27b79c806c5ff5e95338a5c2658849209bd198e05679dbf7566566c03e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/runtime.js",
+    "bytes": 2029,
+    "sha256": "11ddd573a0c6409cc4de7a1025f7e387335f7f0adcc6536ce81282f1d0178d3f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/care-kelvin.js",
+    "bytes": 15360,
+    "sha256": "1129192b6f1a67473f252f9799aadac99cc8be8c17ff210b7cfd62b2b668c777"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/care.js",
+    "bytes": 23255,
+    "sha256": "e2499f3bf69493e82fc55fb2205b834281e77517a62e2e213dff423928eaeced"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/concierge.js",
+    "bytes": 22229,
+    "sha256": "10afd271c46059c34561ac28f29ea6d4db2a8fb64526ac461c4979910a5e53c5"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/mini-assets.js",
+    "bytes": 1040,
+    "sha256": "8f6defd5fbb7de6373ce233c879c368e154e6ba399cb95c1cd5bbd31f7e79fed"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/mini-bot.js",
+    "bytes": 103841,
+    "sha256": "3c73caec7edc68517db9a6cc35a4dd050d8d8a1a2a74c9bbf643dab95f3cfd4c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/mini-v7.js",
+    "bytes": 123134,
+    "sha256": "0da8227da2895d8b3aaf11887aec6f82fec292a23da55118dfc88559d8544369"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/status-assets.js",
+    "bytes": 756,
+    "sha256": "d2dab7cd6321a2df14fa50f0342cf3435e0de30232291b317814a6a8d308cf2e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/storage.js",
+    "bytes": 3806,
+    "sha256": "cca2ac92cccd00d7fa2a0ef23c9585bcff0e3e2fa20ac5cce5e5052d3a3349c3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/storefront-ui.js",
+    "bytes": 40634,
+    "sha256": "816b954fb710e206eaef3392b8ff0069664e643ac9dea7eb9059cdf6cc2bd554"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/storefront.js",
+    "bytes": 15230,
+    "sha256": "ef9b733553fcac066d03181097d740f500e74af9978c9085b747dcc7644146d2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/core/telegram/support-assets.js",
+    "bytes": 564,
+    "sha256": "325e3692207056231b121e6af09e15892a02b26612bb009cb32995179e993f59"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/integrations/iumrah-web-analytics.js",
+    "bytes": 4312,
+    "sha256": "65537b4bb1bc84f46e85f34003a0812e6431935b0c67d26385c48ec0f2bc58cd"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/migrations/0001_package_compatibility_additive.sql",
+    "bytes": 12981,
+    "sha256": "0b135067af5492c843c0430b87d8eddd569c7645a40933cac0fd005bfe4567f8"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/migrations/0002_booking_public_shares.sql",
+    "bytes": 610,
+    "sha256": "a9d9dc4e1b12089339689a866e25faa48a387c87c34cb7776defd694023a5262"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/package.json",
+    "bytes": 64,
+    "sha256": "3aa2e343f3dfd18d792c9cffc0c5050700398e87908ee60e4c4112b8e393a73e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/schema-reference/0007_pending_package_pricing_reports.sql",
+    "bytes": 527,
+    "sha256": "4d03ce79bde94b9b7233a43b7bed3fc52bae7efb3b863f1f6c1a7e1a53d5413f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/schema-reference/0008_devsms_phone_verification.sql",
+    "bytes": 4208,
+    "sha256": "b5a95a64c606a92ad6ceec7a62eba5c235d956a34d344545a74efc966c726ab2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/schema-reference/0008_phone_login_challenges.sql",
+    "bytes": 165,
+    "sha256": "9b167ec4ff8a61216faa36170696347a8992e552674355e458cf4347576cf426"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/schema-reference/0010_nuitee_hotel_cache.sql",
+    "bytes": 330,
+    "sha256": "0e2483cd9247a6ca879c81df75634d80c21fe6f90cd4543d3422343cd8652227"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/admin-auth.ts",
+    "bytes": 1612,
+    "sha256": "a8a3d9e95d6d084eef488946276d824f042eed7991e9727e03e2d1b6fff811a1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/admin.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/aviasales-data.ts",
+    "bytes": 15157,
+    "sha256": "c0659ab7ad65add2adf744e9f1922e234f06e32de4c97c5534665ab8cca1018f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-contact-verification.ts",
+    "bytes": 9854,
+    "sha256": "df5c65b09e27fb4436efaa88fe8eca26ad666b4efa063df5e170e75a1130d957"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-control.ts",
+    "bytes": 32479,
+    "sha256": "710586d871c6379f1201c8a41c80645f21a8774177e240c4e16e12b0b9911113"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-email-avatar.ts",
+    "bytes": 282584,
+    "sha256": "c1cd7a99a6e0a1b2acd6814fa6e1ab99e1c292f707b33179db209dcf3267831f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-email-logo.ts",
+    "bytes": 18276,
+    "sha256": "1c0f7acbe693f229829e07fe22e8340da0f0dbb652bb55963b6ea835a6b67e69"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-email-verification.ts",
+    "bytes": 11147,
+    "sha256": "13adffcfa3f28742fa401e7610152134929fbd4fb86f4dc74005634c1d2167da"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-email.ts",
+    "bytes": 48216,
+    "sha256": "d9cf5ec9f3fca824b08b1ff0f852e01b18ef69f658df7901898a103ae4f841c5"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-gateway.ts",
+    "bytes": 15580,
+    "sha256": "83e10502462d36ec355f87cc92324cdfbe717dad89694eba23e48b4f2ceda766"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-grants.ts",
+    "bytes": 1286,
+    "sha256": "3eac38dc620ff7206d0723d8fce9355346cc9db7f6ba079307b11be88d5a2baf"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-recovery.ts",
+    "bytes": 4307,
+    "sha256": "485b3ba41f9b37d52407ea812744666fb286245c228046f7fbb0027faf6419f2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-share.ts",
+    "bytes": 16172,
+    "sha256": "a51404b432e3c3956851200a4479d462da4535826baaea8cb0048849f941b5d7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/booking-sms.ts",
+    "bytes": 9172,
+    "sha256": "bf014a591d7038a21d10d5f5e7de4283cda8e0f89fc6c279b25b8a588fcbc32f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/care-requests.ts",
+    "bytes": 14347,
+    "sha256": "500f55d121c611da5147f5ac3338ab784fe458263bd3959e2e00cfeac4aee687"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/client-account-security.ts",
+    "bytes": 145505,
+    "sha256": "04a51ede234ab2eb790973925fb94a9740aa86e14916a9440600bbd7fc585c77"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/curated-flights.ts",
+    "bytes": 39182,
+    "sha256": "66a10ace5a2105e9ea88fa36e0694aaa9bfae01133b6c003b6bf075627840ee5"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/d1.ts",
+    "bytes": 413,
+    "sha256": "919fdd0f7aa7abb53cf9cadbfb1eadfe8033e5dbc16e99d7d8c61c1f60a38df5"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/env.ts",
+    "bytes": 1344,
+    "sha256": "77577974e35741f2f514a0f6f69aba869a1e260dca8ceacdb8a75d36daaf5e86"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/flight-cache.ts",
+    "bytes": 16350,
+    "sha256": "51c956e1567b5441beaf030c4207b64b32168d7136d3f36b716e10b32c65c88a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/flight-detail.ts",
+    "bytes": 10487,
+    "sha256": "90526ff960f8c4816fd1bfe37f18b7df47da4f2f43670ed72cca35b22fddc1a2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/flight-expiration.mjs",
+    "bytes": 6803,
+    "sha256": "0705ac94e6c165a19323547a2a92f0e4e812c4fe05c38d9cd5b13ee4d0e9a3ac"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/flight-options.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/fx.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/generator-components.ts",
+    "bytes": 5336,
+    "sha256": "77aba6cbbe2b89d5434e1d00c3a321cfed2456be5a1993e882dde42dc3b221ce"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/hotel-costs.ts",
+    "bytes": 3159,
+    "sha256": "cee8007d092e8f2531743c1cf9ebbc655f38962e8fafbe006d9ae0728101129f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/hotel-fallback.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/hotel-localization.ts",
+    "bytes": 10582,
+    "sha256": "7d1889e496c07d75641d8571e94f2938feafcb8a18f069dc1d3028f0036794c2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/hotel-pricing-sources.ts",
+    "bytes": 2142,
+    "sha256": "818ff4ebcb782e987d13c014bd777993701e6abe9d1916d26d9b96bb963aafb2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/ignav-flights.ts",
+    "bytes": 38511,
+    "sha256": "eb421b37d0cddba9acdf367bd4941f6479e04507a6bcb885d875be200cc27c24"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/index.ts",
+    "bytes": 18986,
+    "sha256": "8cbc21a22fb08c2b45b85abcb952a10dc8cb60481ca4abb9ea40b1419d78ffc1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/itinerary-planner.ts",
+    "bytes": 32413,
+    "sha256": "ed987413ea495a70cc86c8b3578a4a11c476fc0fa643acf5f5ed02cd7c10097e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/nuitee-hotels.ts",
+    "bytes": 54985,
+    "sha256": "2c794922ba5dbc961dfbf5e2e7d525cfb42004d150b3fc93791c22c09fec14fc"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/package-schedule.ts",
+    "bytes": 1763,
+    "sha256": "5f07b15640b4c64a6b95e6b250592cc3e4a7aa60d06edd9cd6dd783c4e0afa0a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/package-search.ts",
+    "bytes": 54591,
+    "sha256": "200a4f58d7bcdf395365974c30cb2bd7eac72091288af3838348ef4f878e28bc"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/pricing.ts",
+    "bytes": 16313,
+    "sha256": "e25cecb5ab3096a812df027df5a0574e46a6d40fba858077835341e448e48a2b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/primary-hotels.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/public-identity.ts",
+    "bytes": 10828,
+    "sha256": "0c8b779a3a3ce60af5379afd41cf66feafe587edf78a7ce836be5bbca5e86ff6"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/quote-audit.ts",
+    "bytes": 3842,
+    "sha256": "43ad10da6b30a905baff2052902c75ca4f7c10094af879ab2a68722c4caf9a02"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/referral-rewards.ts",
+    "bytes": 12064,
+    "sha256": "558e2af006ea52a4aa4e92944f458db6b875fb3903993467417cdab3d8b12341"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/room-approval.ts",
+    "bytes": 3260,
+    "sha256": "9b84fed51a2a63616ac8bac1860f1bf541826c4aaaac5236d29d92a683004f0f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/room-categories.ts",
+    "bytes": 4874,
+    "sha256": "9ed21a2a21d3a639a768a00985099878b09164dfe7d6c7120599ce3f4738b020"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/server-flight-bots.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/smart-configurator.ts",
+    "bytes": 8616,
+    "sha256": "f3a275d4cee59d739a2e549154d703160910faea1a633cfb37f0b6bdacdd0f39"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/storefront.ts",
+    "bytes": 15821,
+    "sha256": "474ce48964e63549a742078a1b2f81a5806e92316aefa390eef55ec6c5187782"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/telegram-bridge.ts",
+    "bytes": 1160,
+    "sha256": "4561931d068ca8ed5d3f1d0f88448e013f13a909c0abc4ab009e22cd1019eac7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/trip-summary-pricing.d.mts",
+    "bytes": 1028,
+    "sha256": "e73c65fa2c3ef948ce4c817be37c38fe6c9ac37fca9f95d6fc7561193c054392"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/trip-summary-pricing.mjs",
+    "bytes": 6934,
+    "sha256": "b80d555390bfce8a22b7ba78e883822421a3b3c580ae6e4d7f80b534ff6d7272"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/types.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/wallet-pass-assets.ts",
+    "bytes": 210669,
+    "sha256": "9c19c76d8bd230fc343619953ed2594f667e6d2b27271a203386b9bea0fc0672"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/src/wallet-pass.ts",
+    "bytes": 15364,
+    "sha256": "866512e98585a71133dbb3831132d0b96043816d6d529ac7025f9653fccaae04"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/booking-email-design.runtime.mjs",
+    "bytes": 4623,
+    "sha256": "3168bc6c99c77a1453166843e0375516f023eeed9513606158493301a60d9ff7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/booking-recovery.runtime.mjs",
+    "bytes": 3539,
+    "sha256": "4c37c13aa26d19600aa34c30e3c379af58003b7f6379b0465ccb5ea566e6ecc0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/configurator-booking.runtime.mjs",
+    "bytes": 35547,
+    "sha256": "3e02c071df90ed4a8fb7f27b532fd8811323da85ccca821ab86b509f8200ac6c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/flight-detail.runtime.mjs",
+    "bytes": 10258,
+    "sha256": "5ce98af8a6b6a9e6490512beb2e5c33b1a8637be4532fb15384823f0873b7e72"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/guest-booking-email.runtime.mjs",
+    "bytes": 5896,
+    "sha256": "42c8ecd2f477151d77ef112de1af01cf086fd417c4808370c5260330e46c02ad"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/guest-booking-sms.runtime.mjs",
+    "bytes": 6658,
+    "sha256": "8421ed92bbe8ecab89de354de51758d8f4e748f3b87c631d302cf41ed5eb6cdf"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/home-direct-flights.runtime.mjs",
+    "bytes": 3354,
+    "sha256": "c594604b73208c47b806bdfcc7725305b2b591dfe6606d66fe3ed5a557b39756"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/hotel-localization.runtime.mjs",
+    "bytes": 7619,
+    "sha256": "5c1c4c2b92f9c9636f2997ea4f271609d1878b0c94fa376aeb729009c71aede1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/manual-estimate.runtime.mjs",
+    "bytes": 9317,
+    "sha256": "e03ba85b8d81e4b03ad84ffe0fe25ab09a02ba55973622282c1fc7edcf22c126"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/nuitee-occupancy.runtime.mjs",
+    "bytes": 2242,
+    "sha256": "ab4db4eff20300bac05c01bccc519f080eaf320b5c33c3fdd02835c3bd40327b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/nuitee-resilience.runtime.mjs",
+    "bytes": 22839,
+    "sha256": "8cbefc01228b78bd9c9670186f10ecf785a28cbe51b40049732a0c567242022d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/package-schedule.runtime.mjs",
+    "bytes": 2351,
+    "sha256": "352d18fe90c33f7c0aeb3fb19b592015de4a8c8087c45e4f845ae075a572dedf"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/private-booking-quote.runtime.mjs",
+    "bytes": 10499,
+    "sha256": "1887b8b38f4875b6f4903d5cb8bc6478be8688236e2a9102b5ef343e98ab710b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/published-flight-backup.runtime.mjs",
+    "bytes": 6649,
+    "sha256": "18b0f5521d759f03834cc09da124b347303b1678bb0213f4a1f1d1c032485b11"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/referral-rewards.runtime.mjs",
+    "bytes": 7764,
+    "sha256": "5df952a9682220a7810761cd86a1eebc6f935865979e1917b3fb029f7f4deedc"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/runtime-production.runtime.mjs",
+    "bytes": 45360,
+    "sha256": "0ec9ffe260e694fcca5a485967bc18df7a5aaffa3841218093bf23be265e054f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/smart-configurator.runtime.mjs",
+    "bytes": 4303,
+    "sha256": "4caa7bb056a745404803ecbcf6b5d4afe792c756f73dd71cc469b09b05ba6254"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/test/telegram-native-bridge.runtime.mjs",
+    "bytes": 1475,
+    "sha256": "f10bc35cb1f8d300eefa2f7d72bb1248895ef5c479229148be2ea0e0f042d57b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package-engine/tsconfig.json",
+    "bytes": 312,
+    "sha256": "671d7dca5339661c2545767760bd83ac3fb0858bb2d623d9e4992cc7b0ff207d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/package.json",
+    "bytes": 1061,
+    "sha256": "7b569e3e61b606c4e78efb21040f53e9c528b141c32d851fa8d8097e40c2fb71"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/schema/bootstrap-v21.json",
+    "bytes": 297277,
+    "sha256": "81762d17f0083bceae599155e2515c64e3bff92c436d348fb62c95bf861d6693"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/schema/bootstrap-v9.json",
+    "bytes": 240722,
+    "sha256": "3e6ad9cdec5eab29f0af1a476f8e3f2b8248714423114451bbe18e2e0de65313"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/apply-flights-migrations.mjs",
+    "bytes": 1340,
+    "sha256": "7ef8730d087009b1a08c8f218ce7e46e8b6b06218dee02a646adbc09e1a2cce0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/apply-package-schema.mjs",
+    "bytes": 5680,
+    "sha256": "66fc98a6f4d3770fc555984e2ad9f834b3f0ef16e7097f581a9cbd5293db15df"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/check-deployed.mjs",
+    "bytes": 8321,
+    "sha256": "b85d05a49c84e53cacfaa58e5c545ce4793c772eb150b384d40915fe79cf0e3c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/clean-launch.mjs",
+    "bytes": 12031,
+    "sha256": "9774eaa47df0e6f63b8aeb3568db96a0239e91bd1186b634fb7d11ba7557f785"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/curated-recovery-schema.sql",
+    "bytes": 1050,
+    "sha256": "27e3977123fb2e26abaa143546a616c87cdeb32d0681016997e4a58c9362f519"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/diagnose-flights.mjs",
+    "bytes": 3186,
+    "sha256": "844d964b2fc19d7fb5ae345a1f3895f758fd8dd7d7c37b7deceae95b63322eb7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/discover-bindings.mjs",
+    "bytes": 6275,
+    "sha256": "830fb5c198d8080673c9ecec61f33f5bdd64306513457dff9523a5b8c8766df8"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/preflight.mjs",
+    "bytes": 3767,
+    "sha256": "74b9a56e27952672f22ecbb4ecebd84fa4a05e3dd5b25c7d9dd34931caf41758"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/recover-curated-flights.mjs",
+    "bytes": 6335,
+    "sha256": "c2f256eaa7fc545d90af6d77eab82d9186426130a21cf33e9f981b1536b49f75"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/release-smoke.mjs",
+    "bytes": 7076,
+    "sha256": "a189b9d027d880e94db68227b61b584e3b38fc33027c8fad6912324d4838f853"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/render-config.mjs",
+    "bytes": 5427,
+    "sha256": "d08c4ae2eb2ec79be227123127012c7d35dda5d8e62c6c45d97e7ac12104d9a8"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/resource-fingerprint.mjs",
+    "bytes": 380,
+    "sha256": "95f98451577cde6710b03e4f44b24c8e5b22291fa36429489fae32be0a5cfedf"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/scripts/test-package-module.sh",
+    "bytes": 305,
+    "sha256": "8ae08724101b26f722dddf98d42dee1abb57313c4e898d9f3ae835aeae95b6ad"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/advisor-catalog.js",
+    "bytes": 196147,
+    "sha256": "781eb9226cf24f3989c561205c832ad558cbd7d46f57d06177aa72e09a7c8d67"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/advisor-provider.js",
+    "bytes": 2021,
+    "sha256": "55249643392874720b574b1c60eeacdd399a879741df637a23f8fac5a2561841"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/cutover.js",
+    "bytes": 5820,
+    "sha256": "83c2b5c5ecb1e61a18fd4b780b4c97cfada08999ec8cefaf05caed77042988c9"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/index.js",
+    "bytes": 1729,
+    "sha256": "d6862539bbfd8d478b3071c7423737f7ac951c36d30a22f237449c8b0b2218c7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/admin-auth.ts",
+    "bytes": 1516,
+    "sha256": "368c661a856521ec6e0e1f64af0bfc68ae0d83a450d78522c755ac86d8e9b514"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/admin.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/aviasales-data.ts",
+    "bytes": 15157,
+    "sha256": "c0659ab7ad65add2adf744e9f1922e234f06e32de4c97c5534665ab8cca1018f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/booking-contact-verification.ts",
+    "bytes": 8879,
+    "sha256": "95c464da66c51ef069e357a5ac3642a903f9ff187e8dcfe0e407d41e6736a86e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/booking-control.ts",
+    "bytes": 29248,
+    "sha256": "d4bb50e475fe7456d9e8c1b19bd100d81e65f290920a1f48f6c5cc73d0a82f65"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/booking-email-avatar.ts",
+    "bytes": 282584,
+    "sha256": "c1cd7a99a6e0a1b2acd6814fa6e1ab99e1c292f707b33179db209dcf3267831f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/booking-email-logo.ts",
+    "bytes": 18276,
+    "sha256": "1c0f7acbe693f229829e07fe22e8340da0f0dbb652bb55963b6ea835a6b67e69"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/booking-email-verification.ts",
+    "bytes": 10576,
+    "sha256": "7ae517ade1c714e28c46e5caf354c6462ebd043209f5660d17c7b18f532d5966"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/booking-email.ts",
+    "bytes": 42499,
+    "sha256": "ca9f38078c7ef94fe44bcec8219b61f1ac98eb26ab5c0b6230fb2e6dedf2bbf1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/booking-gateway.ts",
+    "bytes": 10226,
+    "sha256": "a57555dba15560184f1cac2bb9e8da17d64279000f657446cc6488d319c62a00"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/care-requests.ts",
+    "bytes": 12948,
+    "sha256": "0d8fa8d828554334e447efb769480e52221fa01dfc29e3f88bce7846980a1bbb"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/client-account-security.ts",
+    "bytes": 138908,
+    "sha256": "7411bbef4c82d53940c156d6a34ada2863c4474e34cba8c3a3d109947c0879c9"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/curated-flights.ts",
+    "bytes": 39182,
+    "sha256": "66a10ace5a2105e9ea88fa36e0694aaa9bfae01133b6c003b6bf075627840ee5"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/d1.ts",
+    "bytes": 413,
+    "sha256": "919fdd0f7aa7abb53cf9cadbfb1eadfe8033e5dbc16e99d7d8c61c1f60a38df5"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/env.ts",
+    "bytes": 1023,
+    "sha256": "a8a313148fceb904816e69108b5e338d3f1bccb05de269f5623af73b467c9a2c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/flight-cache.ts",
+    "bytes": 16350,
+    "sha256": "51c956e1567b5441beaf030c4207b64b32168d7136d3f36b716e10b32c65c88a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/flight-expiration.mjs",
+    "bytes": 6803,
+    "sha256": "0705ac94e6c165a19323547a2a92f0e4e812c4fe05c38d9cd5b13ee4d0e9a3ac"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/flight-options.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/fx.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/generator-components.ts",
+    "bytes": 5336,
+    "sha256": "77aba6cbbe2b89d5434e1d00c3a321cfed2456be5a1993e882dde42dc3b221ce"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/hotel-costs.ts",
+    "bytes": 3159,
+    "sha256": "cee8007d092e8f2531743c1cf9ebbc655f38962e8fafbe006d9ae0728101129f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/hotel-fallback.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/hotel-localization.ts",
+    "bytes": 3335,
+    "sha256": "0db265b191f3f7f491b08ca1626a4f444cfd1cbe639f7d8ce037c8516d6130de"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/hotel-pricing-sources.ts",
+    "bytes": 2142,
+    "sha256": "818ff4ebcb782e987d13c014bd777993701e6abe9d1916d26d9b96bb963aafb2"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/ignav-flights.ts",
+    "bytes": 38511,
+    "sha256": "eb421b37d0cddba9acdf367bd4941f6479e04507a6bcb885d875be200cc27c24"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/index.ts",
+    "bytes": 17397,
+    "sha256": "823d7aa1a627465722f793db808275430f8a5ef1109e60b872e5614d72053e15"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/itinerary-planner.ts",
+    "bytes": 32378,
+    "sha256": "130c8aa8886804d0fb268e9e8967cb6575a4b7b42c6e4bafeebc5b51f9a704d1"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/nuitee-hotels.ts",
+    "bytes": 29538,
+    "sha256": "9bec95c5633efbbda73e61cc503ef0547e5a2f237423004aed16af3be6903f40"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/package-search.ts",
+    "bytes": 38705,
+    "sha256": "5568b452585f5c340301248f44cae91d739b7c3b15d3171f545a9ba013b1cf35"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/pricing.ts",
+    "bytes": 13129,
+    "sha256": "52b778357e481f3300e8d13521c35310900ed7f557864de9dc738138dd15693f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/primary-hotels.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/public-identity.ts",
+    "bytes": 10828,
+    "sha256": "0c8b779a3a3ce60af5379afd41cf66feafe587edf78a7ce836be5bbca5e86ff6"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/quote-audit.ts",
+    "bytes": 3842,
+    "sha256": "43ad10da6b30a905baff2052902c75ca4f7c10094af879ab2a68722c4caf9a02"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/room-categories.ts",
+    "bytes": 4874,
+    "sha256": "9ed21a2a21d3a639a768a00985099878b09164dfe7d6c7120599ce3f4738b020"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/server-flight-bots.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/storefront.ts",
+    "bytes": 14062,
+    "sha256": "d4b351fe543fa68ced292e93dd01f24965a4fbdf1acfa42a936c996ed953593a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/telegram-bridge.ts",
+    "bytes": 190,
+    "sha256": "09a66318ee4cded753a7b771500e21d54b163f8717da88b3638709948e64c14f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/tsconfig.json",
+    "bytes": 238,
+    "sha256": "f4cf2463ab3be60f97a1df0e27f52e93c8f895e8a72221d5b98048079729fa4a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/types.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/wallet-pass-assets.ts",
+    "bytes": 210669,
+    "sha256": "9c19c76d8bd230fc343619953ed2594f667e6d2b27271a203386b9bea0fc0672"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/package-engine/wallet-pass.ts",
+    "bytes": 15364,
+    "sha256": "866512e98585a71133dbb3831132d0b96043816d6d529ac7025f9653fccaae04"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/public-services.js",
+    "bytes": 4695,
+    "sha256": "3290be9e71199ccc69e7eba90b70f3be71d32fd0b31c2a474f49f4f2e23b8a00"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/src/router.js",
+    "bytes": 14281,
+    "sha256": "cee89cacce08756070e0cab53bbee3eb279d02ad7e06288370e80a1f8e7c856a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/mini-asset/care-chat-avatar.png",
+    "bytes": 289070,
+    "sha256": "be70bdc531b69690b272187f892bc3373b668c16112e28c74803b2c0233edb9e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/mini-asset/care-mark.png",
+    "bytes": 279628,
+    "sha256": "649c315d1808a28b35810886e085dc6cf2267601fe3a069bcc1a12643bf7d0ec"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/mini-asset/care-price-support.jpg",
+    "bytes": 253376,
+    "sha256": "b42eb31ee1a9d3568dbf3d7136105447398ca59c28ef6bad45a74a44b34e130a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/mini-asset/care-showcase.jpg",
+    "bytes": 253376,
+    "sha256": "b42eb31ee1a9d3568dbf3d7136105447398ca59c28ef6bad45a74a44b34e130a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/mini-asset/care-team-hero.jpg",
+    "bytes": 253376,
+    "sha256": "b42eb31ee1a9d3568dbf3d7136105447398ca59c28ef6bad45a74a44b34e130a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/mini-asset/cupertino-icons.ttf",
+    "bytes": 257628,
+    "sha256": "67c44fe9183b002e79dde7f6977e2988661c9a3e4a3c5fce968787efdbed823c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/mini-asset/esim-logo.png",
+    "bytes": 45454,
+    "sha256": "2ae0b393d0709b6ec2ba1c69a6595c45a78385f94ca21d3b19bc6f2815435d8f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/mini-asset/wordmark-dark.png",
+    "bytes": 26042,
+    "sha256": "40e8e7d143ef8957715ea3a29c801e565cd87a838f739f645209c64862088d97"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/mini-asset/wordmark-light.png",
+    "bytes": 25667,
+    "sha256": "1e63a7ac107ff64f1ab025615a2c1013202e593e014c7bf6dac29ca17864457a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/status-image/checking.webp",
+    "bytes": 79858,
+    "sha256": "a487fcc0d04e326d4ce42808a38165ce461dd8530d99e98a5ea38167bb4b685f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/status-image/completed.webp",
+    "bytes": 82840,
+    "sha256": "49d9104e23fa958b11e0fbfd32a840f7db4f6c0172d1b22f001d17be85a38f1d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/status-image/docs.webp",
+    "bytes": 91638,
+    "sha256": "5be97e60f386ae5bbc80531c024cc725228fcef544b62920ad5ebf6ff591ee82"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/status-image/in_trip.webp",
+    "bytes": 96066,
+    "sha256": "48435d2f4ac6532e8276591856bbe711802d7e29353780d41b46044ea718c3a6"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/status-image/new.webp",
+    "bytes": 83750,
+    "sha256": "796b28f9e8c4848c8b0792508c63172b1a818a21809971157f9bdc517c17d39c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/status-image/paid.webp",
+    "bytes": 85748,
+    "sha256": "81150cbf33d3c2aac5b6217f477b60486464233815c24773810139e117fbdf47"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/status-image/payment_pending.webp",
+    "bytes": 84026,
+    "sha256": "923f1fa4770ed1aa2f637554c52ca5097394eb608efd664753964c816a20eefd"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/support-image/booking_not_linked.png",
+    "bytes": 949826,
+    "sha256": "3577ba14b9170e581915fb06b1d147a2f13c625eddbe945060774a845de0b806"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/support-image/call.jpg",
+    "bytes": 225577,
+    "sha256": "6192596aae61f8a1aaa91f2865d2068cf3bf9f67cca53e0ab903159f382aa00e"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/support-image/care.png",
+    "bytes": 912516,
+    "sha256": "d38b372634b90f1fa2448fb9266e139b7cf68b3191d7cd04a1a28fd9409c455f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/support-image/sync_error.png",
+    "bytes": 949826,
+    "sha256": "3577ba14b9170e581915fb06b1d147a2f13c625eddbe945060774a845de0b806"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/telegram-assets/telegram/support-image/telegram.jpg",
+    "bytes": 226558,
+    "sha256": "3fd69af8ed53e016fa9c75c6c6a0c7fbc14e7eeaf6053642c754aa7d75d50319"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/booking-foundation-v3.test.mjs",
+    "bytes": 16609,
+    "sha256": "013d2a8ab41cf2a22bb22f22e95a5d83f0f29f72cd6f4267a5f98ed5c041e272"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/booking-identity.test.mjs",
+    "bytes": 3765,
+    "sha256": "858ce684ebf63e052f940964ecf0700eb47c1575d2b021f712cc3aca0164cad3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/booking-operations-v3.test.mjs",
+    "bytes": 21413,
+    "sha256": "aa61832eb7e89acb89a64669cd8bdb34984bd8533636f8486b4aa92eda5c46a4"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/business-client-wiring.test.mjs",
+    "bytes": 5200,
+    "sha256": "9d47b963addc4f9f6483b7df237f9e1c8fd8d5fb9024da0524ce48c95920ac59"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/business-configurator-v2.test.mjs",
+    "bytes": 1137,
+    "sha256": "d339878e04116f96db12309f9bfa763dcc8d40e126e9b52dbe8d70e5fd316eab"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/business-trip-details.test.mjs",
+    "bytes": 3891,
+    "sha256": "1c30f806bc83ea2928e9fb9801a91c9b318ba9c013c15dcb66a1a73e69437030"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/care-identity.test.mjs",
+    "bytes": 22637,
+    "sha256": "51f8ebe52ca5542b245bfebba5adb4fb77b0092bac0fd929213e5c97302aac3c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/chat-incremental.test.mjs",
+    "bytes": 2584,
+    "sha256": "738abc5460a4808ffaef17e94b24658d33368cbe80f6c6c0b360dd98f4ea8183"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/check-deployed.test.mjs",
+    "bytes": 5415,
+    "sha256": "79abe1a97e15c81569163dddee3203b432b8ace882ff0a0e239f39285c21c4f7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/clean-launch.test.mjs",
+    "bytes": 12009,
+    "sha256": "2d5ccd96936ff92015e956bf65ebd7195dc7f89b1ca6893c97a185aac273a76a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/concierge.test.mjs",
+    "bytes": 2919,
+    "sha256": "e93db48962556da21cb5d11808f2c15bc8ff61c0fd4bb7c5402f16c56250b980"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/config.test.mjs",
+    "bytes": 1872,
+    "sha256": "536cc610cabb632be8a8137bab62efe9744edfbea17e7bda35d83802999df3b3"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/core-runtime.test.mjs",
+    "bytes": 30283,
+    "sha256": "996c864df4534adefd480518869e6208b679c696c2779110bd20e5b98b991548"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/curated-recovery.test.mjs",
+    "bytes": 2316,
+    "sha256": "08cdf9a8f66e0051292c18a0e5a74d92e74b80b9713538d74ab28f190634f01d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/deploy-regression.test.mjs",
+    "bytes": 2826,
+    "sha256": "b636674d2fefb5b775abc2b8478a246d2d5da2c38d13d9d2b1cfa98acce4174f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/discover-bindings.test.mjs",
+    "bytes": 3760,
+    "sha256": "9ff6060aeb03a77833e93fbb7ac88aea46b127209ea2063e0cac5c66c62d3dc6"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/fcm-transport.test.mjs",
+    "bytes": 4917,
+    "sha256": "6a427bd2f3c28c174b4f51f5da9aec3087bb86651fe0dfce0b4c20ca475c23d5"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/flight-hard-delete.test.mjs",
+    "bytes": 6951,
+    "sha256": "67e6be348abd95befb35d819c0e75889b5c4effe040a719f6f482e52ddb59df6"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/guide-catalog.test.mjs",
+    "bytes": 7371,
+    "sha256": "c9b94799030103235fc0283bcc95b8991589f3eff320af835251495bf1d36708"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/kelvin-bridge-router.test.mjs",
+    "bytes": 7846,
+    "sha256": "57865b34aa2bb98bbb61c059d3d17a5d342b1a4d41bfdb1655c4dffd499b7dcb"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/kelvin-care.test.mjs",
+    "bytes": 13227,
+    "sha256": "076ace78fc2421590125f8e3ebe68941848946032cb96fe46ae0c5f0e73239c0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/kelvin-http-fixture.mjs",
+    "bytes": 1309,
+    "sha256": "c83b7352ccddf97571e4f25f254490b7527e7829064ac216fecd9c925a01640b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/kelvin-strategy.test.mjs",
+    "bytes": 10511,
+    "sha256": "3e719efab5467163a445d2d191935c4c3b773dbc066117003fee265c15b65e3f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/kelvin-voice.test.mjs",
+    "bytes": 4801,
+    "sha256": "baed81a2fbdac559d86180830247f50fcae2d1498d82656c8d0e4f399e537e1d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/kelvin.test.mjs",
+    "bytes": 8743,
+    "sha256": "2ee89a5b183ff00ccf5a302cdd8832d1335dea254193212479ea1ac1ff3a143b"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/notification-sound.test.mjs",
+    "bytes": 4231,
+    "sha256": "7a41791c9692942eb6d45bd52d73e5bb04ef4fa00f733bf8a7c50beb78bbe110"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/package-compatibility.test.mjs",
+    "bytes": 26115,
+    "sha256": "0222fc9647a08c656fd7a47af3647c1daa74875d961d1ac0a34591535bc40065"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/package-cutover.test.mjs",
+    "bytes": 5298,
+    "sha256": "cafa977b2197a338052279477bb20518ebf408cea6ee4b4a6f214c2c5876077c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/preflight.test.mjs",
+    "bytes": 2206,
+    "sha256": "a47ac049056d537dc9d6ed3887a6b987f27bd78dd0ebb1877c1f86e5287329fa"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/public-services.test.mjs",
+    "bytes": 6944,
+    "sha256": "ffe1bcd146e12d740bae55aa29ad2960daa1f16c1a3f1381e1a58339018d357a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/public-trip-shares.test.mjs",
+    "bytes": 11964,
+    "sha256": "22cb2d4a29d3d625c293c4c01c08e80f10b534602b5045fced21626ca5d90ead"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/release-smoke.test.mjs",
+    "bytes": 3944,
+    "sha256": "ad467683339fe7384169299b0c585bf0fc5b8bd2c9b43574e1886adde968b755"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/router.test.mjs",
+    "bytes": 4771,
+    "sha256": "2d11795f4d9e5d4e5019a65e4722cf992d436041831efafe956dd70bfbceb26d"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/schema-bootstrap.test.mjs",
+    "bytes": 5399,
+    "sha256": "8f8c3d8a6231f0c7b77978cb7f8f5b0599ba59f59f51f2bb9a6a998e4290eea7"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/staff-recovery.test.mjs",
+    "bytes": 10645,
+    "sha256": "15cff4956a84eebb7a05d29be90fc3d7c22d014d0ea7c2eb2cd7cf91a18ffb11"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/swift-routing/main.swift",
+    "bytes": 1034,
+    "sha256": "bc55594ece97936cf2963a377b8810b58c0cc85f17a4855fd5a0662aefa85a9c"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/telegram-care.test.mjs",
+    "bytes": 6397,
+    "sha256": "a6f41317ec947929bd0ec09d449d586e839fa921fd5ede57b0331237a901ecd0"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/telegram-native.test.mjs",
+    "bytes": 17043,
+    "sha256": "afa0d2987e7aa929a1971b407941de01575193c91bc3f7d0062274cd8dc2596a"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/telegram-storefront.test.mjs",
+    "bytes": 9423,
+    "sha256": "2651f854bde0ffda0c658114b268b16b374bf331d6505507c653f3024d77260f"
+  },
+  {
+    "role": "canonical-business",
+    "path": "Backend/IumrahBackend/tests/trip-summary-v2.test.mjs",
+    "bytes": 4900,
+    "sha256": "b7dda98441171b2e443723fdc8ef6e6560c9f92a63f245b64b06a89840339f3f"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/README.md",
+    "bytes": 4674,
+    "sha256": "2e37dc60299fb229ae3694c18e4d15d28e54f7e5f5ee70ea77cfa7cefba08f74"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/migrations/0001_primary_hotels.sql",
+    "bytes": 243,
+    "sha256": "280a1f4581e9477774996fd67108fcdb54c93c059f51cf4bde3389b11102ca12"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/migrations/0006_package_primary_hotels.sql",
+    "bytes": 11314,
+    "sha256": "8146a7a8ae616dd4213dc3e7aa90fce0caaeef11f4c09bd1c12a7f9198ba7957"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/migrations/0007_pending_package_pricing_reports.sql",
+    "bytes": 527,
+    "sha256": "4d03ce79bde94b9b7233a43b7bed3fc52bae7efb3b863f1f6c1a7e1a53d5413f"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/migrations/0008_devsms_phone_verification.sql",
+    "bytes": 4208,
+    "sha256": "b5a95a64c606a92ad6ceec7a62eba5c235d956a34d344545a74efc966c726ab2"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/migrations/0008_phone_login_challenges.sql",
+    "bytes": 165,
+    "sha256": "9b167ec4ff8a61216faa36170696347a8992e552674355e458cf4347576cf426"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/migrations/0010_nuitee_hotel_cache.sql",
+    "bytes": 330,
+    "sha256": "0e2483cd9247a6ca879c81df75634d80c21fe6f90cd4543d3422343cd8652227"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/package.json",
+    "bytes": 347,
+    "sha256": "37de6286dc2eee90a3c2ebcd7bbce9da55643faf60a7b4080e221b2f93989e1b"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/scripts/render-config.mjs",
+    "bytes": 4452,
+    "sha256": "5a05d444cf38d63b477223ad0e885c2b66429d7eaec6494aa7a2ed3ab2917df3"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/scripts/runtime-tests.sh",
+    "bytes": 744,
+    "sha256": "6c454f01b122289483ed7f9e9863eb80fe000a3f2c01f07547f0e6b0ee861430"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/scripts/test-all.sh",
+    "bytes": 436,
+    "sha256": "e0eaad439aab5c604fd93e6464cbf8bde8c817238af6ea68e3f366bec7b3b572"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/admin-auth.ts",
+    "bytes": 1516,
+    "sha256": "368c661a856521ec6e0e1f64af0bfc68ae0d83a450d78522c755ac86d8e9b514"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/admin.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/aviasales-data.ts",
+    "bytes": 15157,
+    "sha256": "c0659ab7ad65add2adf744e9f1922e234f06e32de4c97c5534665ab8cca1018f"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/booking-contact-verification.ts",
+    "bytes": 8879,
+    "sha256": "95c464da66c51ef069e357a5ac3642a903f9ff187e8dcfe0e407d41e6736a86e"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/booking-control.ts",
+    "bytes": 29248,
+    "sha256": "d4bb50e475fe7456d9e8c1b19bd100d81e65f290920a1f48f6c5cc73d0a82f65"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/booking-email-avatar.ts",
+    "bytes": 282584,
+    "sha256": "c1cd7a99a6e0a1b2acd6814fa6e1ab99e1c292f707b33179db209dcf3267831f"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/booking-email-logo.ts",
+    "bytes": 18276,
+    "sha256": "1c0f7acbe693f229829e07fe22e8340da0f0dbb652bb55963b6ea835a6b67e69"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/booking-email-verification.ts",
+    "bytes": 10576,
+    "sha256": "7ae517ade1c714e28c46e5caf354c6462ebd043209f5660d17c7b18f532d5966"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/booking-email.ts",
+    "bytes": 42499,
+    "sha256": "ca9f38078c7ef94fe44bcec8219b61f1ac98eb26ab5c0b6230fb2e6dedf2bbf1"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/booking-gateway.ts",
+    "bytes": 10226,
+    "sha256": "a57555dba15560184f1cac2bb9e8da17d64279000f657446cc6488d319c62a00"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/booking-share.ts",
+    "bytes": 11488,
+    "sha256": "dc79500e0bae90911aa0bb5150669e1bbb0ab2cde9073282ef5dd646443b93b4"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/care-requests.ts",
+    "bytes": 12948,
+    "sha256": "0d8fa8d828554334e447efb769480e52221fa01dfc29e3f88bce7846980a1bbb"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/client-account-security.ts",
+    "bytes": 138908,
+    "sha256": "7411bbef4c82d53940c156d6a34ada2863c4474e34cba8c3a3d109947c0879c9"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/curated-flights.ts",
+    "bytes": 31929,
+    "sha256": "7665c4faa600adf91ca1f10069723d987262d6957dbe17c00e98d7dbcd80ae11"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/d1.ts",
+    "bytes": 413,
+    "sha256": "919fdd0f7aa7abb53cf9cadbfb1eadfe8033e5dbc16e99d7d8c61c1f60a38df5"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/env.ts",
+    "bytes": 1104,
+    "sha256": "dac8c6081d133d5e7f76c3204b5ec27a57b137aa2fe06a8586c54fcf75a26753"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/flight-cache.ts",
+    "bytes": 16154,
+    "sha256": "f5ec27fc9e1a1dcd0a7ed6e2f015b564ffa4693ca497142795007abea701d3b9"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/flight-detail.ts",
+    "bytes": 5505,
+    "sha256": "919baf140a66190fd2d25095211941c8da4ba27ddc82182582adf2073c7084db"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/flight-options.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/fx.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/generator-components.ts",
+    "bytes": 5336,
+    "sha256": "77aba6cbbe2b89d5434e1d00c3a321cfed2456be5a1993e882dde42dc3b221ce"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/hotel-costs.ts",
+    "bytes": 3159,
+    "sha256": "cee8007d092e8f2531743c1cf9ebbc655f38962e8fafbe006d9ae0728101129f"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/hotel-fallback.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/hotel-localization.ts",
+    "bytes": 10582,
+    "sha256": "7d1889e496c07d75641d8571e94f2938feafcb8a18f069dc1d3028f0036794c2"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/hotel-pricing-sources.ts",
+    "bytes": 2142,
+    "sha256": "818ff4ebcb782e987d13c014bd777993701e6abe9d1916d26d9b96bb963aafb2"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/ignav-flights.ts",
+    "bytes": 38267,
+    "sha256": "224d663a23fc11e0cb6ea8fcea1a4371d72a41ac6fc9f4a9c66b98ad3ca882e8"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/index.ts",
+    "bytes": 17093,
+    "sha256": "3f1c5f7b0889bfb15efb5e8efd849e9a76cf66b4cee6381c8cce93c903b56e7e"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/itinerary-planner.ts",
+    "bytes": 32378,
+    "sha256": "130c8aa8886804d0fb268e9e8967cb6575a4b7b42c6e4bafeebc5b51f9a704d1"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/nuitee-hotels.ts",
+    "bytes": 34335,
+    "sha256": "0f53be0bde9e14e2350dfe1456a0418342274811de441bb4961b287053ac1e1a"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/package-schedule.ts",
+    "bytes": 1763,
+    "sha256": "5f07b15640b4c64a6b95e6b250592cc3e4a7aa60d06edd9cd6dd783c4e0afa0a"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/package-search.ts",
+    "bytes": 41747,
+    "sha256": "50b23730b438165cec43e88c1441685eaa0586b174edad5d5eaf5f812b875b6c"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/pricing.ts",
+    "bytes": 14766,
+    "sha256": "5f95100176cb9cc71c7bea79595e0f35480264ff3b25127ef0907779e1d424e5"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/primary-hotels.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/public-identity.ts",
+    "bytes": 10828,
+    "sha256": "202ac2e0ba594ba1412af7bb84c74f5d5482ada059e041ebbe7c91c867b04a35"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/quote-audit.ts",
+    "bytes": 3842,
+    "sha256": "43ad10da6b30a905baff2052902c75ca4f7c10094af879ab2a68722c4caf9a02"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/room-categories.ts",
+    "bytes": 4874,
+    "sha256": "9ed21a2a21d3a639a768a00985099878b09164dfe7d6c7120599ce3f4738b020"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/server-flight-bots.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/storefront.ts",
+    "bytes": 13903,
+    "sha256": "7c914e920d5460ec118eccac8c05f7881f7c787eab815a598d68e50dc9e298d3"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/telegram-bridge.ts",
+    "bytes": 6071,
+    "sha256": "1e595550a79133e674773dfb37aa5edd06574a43c7efb3edc352f9bc0329ff3b"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/types.ts",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/wallet-pass-assets.ts",
+    "bytes": 210669,
+    "sha256": "9c19c76d8bd230fc343619953ed2594f667e6d2b27271a203386b9bea0fc0672"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/src/wallet-pass.ts",
+    "bytes": 15364,
+    "sha256": "ba27893c7bb1287afd08d87b0fbd4ad291354cfc8cbf2400a6424413077d7d4c"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/aviasales-data-contract.test.mjs",
+    "bytes": 3617,
+    "sha256": "072a337388cf90b710515a1910b4adaf8cb64eef736964db3c5e84a2ab874a03"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/booking-email-design.runtime.mjs",
+    "bytes": 4623,
+    "sha256": "3168bc6c99c77a1453166843e0375516f023eeed9513606158493301a60d9ff7"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/booking-lifecycle-client-contract.test.mjs",
+    "bytes": 2025,
+    "sha256": "4010defd8046724750198060f14369b0155a991cc3cd7a60d550825f040c7ad1"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/booking-share.test.mjs",
+    "bytes": 8468,
+    "sha256": "94f72623683203045accaa85af75c27116f3118d0ed13bdb0ae3405ea0157978"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/booking-status-fulfillment-client-contract.test.mjs",
+    "bytes": 2837,
+    "sha256": "85b2a2990395c966d590898a52b8850924b36e159b8a764b00069b9857035e3e"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/bookings-stack-overflow-client-contract.test.mjs",
+    "bytes": 3239,
+    "sha256": "17bc226337767da9b2367811645b7c62a2253a8d1713648d9bbbeaa0295c7174"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/client-account-security-contract.test.mjs",
+    "bytes": 11274,
+    "sha256": "9d57c64ccbb4f09e47ace5bcbdaa695c74075c29ef4416d0880cc7dc1864b971"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/client-booking-journey-ui-v9-contract.test.mjs",
+    "bytes": 5329,
+    "sha256": "0ad1486e8e479eb6bf9b5a76ebd93372a4cd89522aeff0b33cee8693c845657e"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/client-booking-polish-v11-contract.test.mjs",
+    "bytes": 4381,
+    "sha256": "d312b41e5dba56351ee3a502c9d5d05853053bc7a8f9c87dfb1bdb3eb94024ec"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/client-build-regression-v10-contract.test.mjs",
+    "bytes": 1517,
+    "sha256": "75a0161cd50e64d72db89468e3c5da085ae5f80151c649e7d4770d5256928d1d"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/client-hotel-flight-package-contract.test.mjs",
+    "bytes": 5388,
+    "sha256": "f37a24f9fc77d4ccd5b81fc60c1627e4986deb97c4f81658a2cd5b73516f0405"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/client-hotels-push-transfer-v14-contract.test.mjs",
+    "bytes": 3135,
+    "sha256": "19a12fd3d6b425919f3a4c14eba75aae4ac1e91dfcc2bec1d2da5b906adf0bd0"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/configurator-booking.runtime.mjs",
+    "bytes": 24011,
+    "sha256": "50c1476bb16f751d4847e3314ce536ad58beafa0d4f5c0b56fb06b70ca59c568"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/curated-flight-contract.test.mjs",
+    "bytes": 4082,
+    "sha256": "7ca3ef7ef4dd09582b5312dd53bd6926ea26697dbbcc53911254a7b650367f7d"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/devsms-phone-verification-contract.test.mjs",
+    "bytes": 2889,
+    "sha256": "f416f1f68863eab6b5d6ba0fa30e86616b72c451236bfb779e1f3a0e127c54ba"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/final-package-tier-comparison-contract.test.mjs",
+    "bytes": 4562,
+    "sha256": "839c0da80573deb25a630f7f25928165207050cb611e9f1a7842b3cc1e8d595d"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/fixtures/qanot-hh573.html",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/fixtures/uzbekistan-hy335.html",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/flight-detail.runtime.mjs",
+    "bytes": 3106,
+    "sha256": "9fb78b562b0e4b774dbc000f2bf950aa3ff7491d6ecf68a03cfd979dc1c67843"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/fx-contract.test.mjs",
+    "bytes": 1015,
+    "sha256": "d4d004c566d77cb133e525b690ef361936d90efe9c7a9c44abd4ac943f97f157"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/generator-production-pricing.test.mjs",
+    "bytes": 5546,
+    "sha256": "93ce91f2fca651b5d8ba2ecb6a9c85a691e0948fd423bd729dc42ad52b7883bc"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/gift-card-security-contract.test.mjs",
+    "bytes": 2590,
+    "sha256": "46b431f03c1356265586330b2c1a7739d934c2c4a94962f50f1a865f6526da55"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/guest-booking-confirmation-contract.test.mjs",
+    "bytes": 3924,
+    "sha256": "b273c245ce85a97d4c035d60e6388cfa8733d1230bdb17d60255c4b8880d37a9"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/guest-booking-email.runtime.mjs",
+    "bytes": 5528,
+    "sha256": "c27413fc05c83173dabf19f6061a9c4116a161728c316eb1142fd0003f330ba0"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/guest-booking-sms.runtime.mjs",
+    "bytes": 6658,
+    "sha256": "8421ed92bbe8ecab89de354de51758d8f4e748f3b87c631d302cf41ed5eb6cdf"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/hotel-fallback.test.mjs",
+    "bytes": 493,
+    "sha256": "a6ff93aa2fdd24597e9b7c4dd7e85c2da3b26a3c1bff8a1f1259faa161124dee"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/hotel-localization.runtime.mjs",
+    "bytes": 7619,
+    "sha256": "5c1c4c2b92f9c9636f2997ea4f271609d1878b0c94fa376aeb729009c71aede1"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/ios-account-wallet-auth-regression.test.mjs",
+    "bytes": 4545,
+    "sha256": "bf5a8f6c0892e55311dfcb3ef8bb1523cfac94de36f3c9064cef5ef3d3e0e96e"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/itinerary-planner-contract.test.mjs",
+    "bytes": 2597,
+    "sha256": "e2e989be559858715f0fce1cde9cdfb8dd5f8ff524a318c3a5c4e0f952e5ddc1"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/live-hotel-pricing.test.mjs",
+    "bytes": 1436,
+    "sha256": "edd69abb26f28ba887d510aacc816d8e5a20d026372625bf95260a7041db6495"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/locale-arabic-rtl-contract.test.mjs",
+    "bytes": 2160,
+    "sha256": "79a2d82656f28511e0b79b8ca5d7de9f2db1f177c32ba5ad9805b17c297908ec"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/locale-six-language-contract.test.mjs",
+    "bytes": 4759,
+    "sha256": "309f9f026c6a13f40f4081a0672da8780be93910a0e0292aac6de510000455e6"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/nuitee-hotels-v1-contract.test.mjs",
+    "bytes": 2538,
+    "sha256": "3d9966db5378fcaf8d505eb9294b9495c2a131dd7a17e5d8f19b8d2e70d7b95a"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/nuitee-occupancy.runtime.mjs",
+    "bytes": 2242,
+    "sha256": "ab4db4eff20300bac05c01bccc519f080eaf320b5c33c3fdd02835c3bd40327b"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/nuitee-resilience.runtime.mjs",
+    "bytes": 5693,
+    "sha256": "0cbe6044b90074bbc83b3ff78d877c658fc2f6f6b3bcb9e30a3ef61a0f4af63c"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/official-flight-provider-contract.test.mjs",
+    "bytes": 3923,
+    "sha256": "0ec15402fa5728d41febbb01ccac515eba76f4a93e4bccead2232b4aa865ed44"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/package-schedule.runtime.mjs",
+    "bytes": 2111,
+    "sha256": "12b9681e55409b135c8a53a9f2b7226bf0c2d8646d1a4e27afa83eef989cad53"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/passwordless-entry-contract.test.mjs",
+    "bytes": 4338,
+    "sha256": "3fc1bbe24993b60c717032f902cfb8f8bff783656e34daf26b322232c745d8cf"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/phone-login-devsms-contract.test.mjs",
+    "bytes": 1973,
+    "sha256": "fe01fab9a3eecfaf2c86f810ce2666780f3e35a59989fc258c10527e08447de0"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/pricing-report-durability.test.mjs",
+    "bytes": 2237,
+    "sha256": "d7dacdb2043d416a6fd1fb6872c9729e069eb364eb653a5cb5540bd5ea783c22"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/pricing.test.mjs",
+    "bytes": 1121,
+    "sha256": "59b4519633ddda38eba6e15373530c34ddc8e7e9a047802a2ef201c6d1fc50c5"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/primary-hotel-resolution.test.mjs",
+    "bytes": 1754,
+    "sha256": "80744f0c0fe1e77f409c5245fa58a9808257517abe2b1c5ed44e47d1df4372ca"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/public-identity-contract.test.mjs",
+    "bytes": 1265,
+    "sha256": "50439b0f5e5dfe4f08e9175c1ad5c3b012306cc8ad9a3250867fae0106037019"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/room-categories-contract.test.mjs",
+    "bytes": 980,
+    "sha256": "4f5ca8d6cafb2ba87451fcc2d71b9a7ea4c00b7410fda47ac873384f5f7e2e8a"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/runtime-production.runtime.mjs",
+    "bytes": 45360,
+    "sha256": "0ec9ffe260e694fcca5a485967bc18df7a5aaffa3841218093bf23be265e054f"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/storefront-flight-board-contract.test.mjs",
+    "bytes": 2345,
+    "sha256": "c1554ea58645a91d2a2e53b7b86141d20c933bf498ea6df3bd05911699f1c080"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/storefront-package-booking-contract.test.mjs",
+    "bytes": 6535,
+    "sha256": "10bd9fe23703813dc3fccbf2a90e5527ccaf35e0e72cbefb43e1dddd08a71cc1"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/telegram-booking-integration-contract.test.mjs",
+    "bytes": 2626,
+    "sha256": "3a0c34b37e708c7f56b05e096cdaed92b238507f7168c531a1ecef7472fc7523"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/ui-header-discovery-nov08-contract.test.mjs",
+    "bytes": 6169,
+    "sha256": "66096348aaa05c20668598dd4c37a55a2db0cdc75cf8b8c1ba58ab4226635414"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/test/wallet-pass-contract.test.mjs",
+    "bytes": 1896,
+    "sha256": "09bff54bd084965104ab42a9cfcce4395cadcd67e6dfae34b355208376c95699"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/tsconfig.json",
+    "bytes": 245,
+    "sha256": "21c215e0dc68818034618a825398a03e5633527deb777b0489bac2f09338ed19"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/wrangler.template.jsonc",
+    "bytes": 1845,
+    "sha256": "8291cd27030d0a4b61528c5014c7aadbd79c1ab5e8161cf84609e3d3cba64ef2"
+  },
+  {
+    "role": "ios-legacy",
+    "path": "Backend/PackageEngine/wrangler.toml",
+    "bytes": 519,
+    "sha256": "596dccb60990286a8de20541c08b97f1fa151b1c47fdab558bd5c42d0c302e6b"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/scripts/runtime-tests.sh",
+    "bytes": 883,
+    "sha256": "7b6f0214621e372649caf4c4b27e0c6d3e2b5771f5b75f43190ffb36cca7cad9"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/src/airport-board.ts",
+    "bytes": 11900,
+    "sha256": "c35ee309c63dca4e3f9d7322b29ca843ed67c53467e1480a359ad6427df4b4a5"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/src/env.ts",
+    "bytes": 1743,
+    "sha256": "4e8bf3bcf255eab5c5931b11cffd2fb43a6bde163d3947152ced13d38299e0f3"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/src/family-circle.ts",
+    "bytes": 37739,
+    "sha256": "5d11323cd1ff3f9cece9b8565fec1862c7f0ff856810c924344b3156a5da8e63"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/src/flight-detail.ts",
+    "bytes": 12618,
+    "sha256": "17d431773578fd4d8dc2118f4e8338ed45b2b934b6bb3897760bfa6e40e418e9"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/src/flight-intelligence.ts",
+    "bytes": 1408,
+    "sha256": "32153a9792cc98857e4830e639fa2b0cdf76ee39326ed001ecf8f286b15581ad"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/src/flight-live-activity.ts",
+    "bytes": 11465,
+    "sha256": "b012424bc5f705f79cfd0e02702fff9a02a2127cb68dcf5b6f195fba9d0fe168"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/src/flight-monitor.ts",
+    "bytes": 6213,
+    "sha256": "2341bfeb6fed3367ec7383e393f76d3fd74168ad3c18e484e3ae7237860df465"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/src/index.ts",
+    "bytes": 19150,
+    "sha256": "841b26c4c4ecd6e35f9a478d0bd8898bf79947dd882db060c68cc895315ccc6d"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/src/journey-notifications.ts",
+    "bytes": 13909,
+    "sha256": "fe6cc66560844b565f8db579766d4b1ccc6b02951c1bd8aa7a283040fe28163b"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/test/airport-board.runtime.mjs",
+    "bytes": 9652,
+    "sha256": "d0488918d347c4e665f5f5840100ad77290d1e45ee873ec580ebbf071168352d"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/test/family-circle.runtime.mjs",
+    "bytes": 22354,
+    "sha256": "9e92c1ee68b3007dafdba9273363797b8750d25514b3e2d5d1a76a297667f709"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/test/flight-detail.runtime.mjs",
+    "bytes": 11866,
+    "sha256": "d0df093ea85bb93d896a06a9c010862067788a9a499dce36ce7f9881cff7da18"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/test/flight-live-activity.runtime.mjs",
+    "bytes": 7807,
+    "sha256": "a6b1115f9f713a93372f61a5e0dc2550479f4613a8d279a60cab389354f5623c"
+  },
+  {
+    "role": "journey-additions",
+    "path": "Backend/PackageEngine/test/journey-notifications.runtime.mjs",
+    "bytes": 7867,
+    "sha256": "ba8f323327a2669e10027dc4c8e087449f45d0a0bea7e2859d9e3ceec0c6e630"
+  }
+]

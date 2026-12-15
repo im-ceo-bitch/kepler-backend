@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Execute actual Stage 05–06 Rust SQL on synthetic Business schema. Not Rust execution."""
+import re, sqlite3, unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+SQL={}
+for f in ['hotel_http.rs','package_http.rs']:
+    SQL.update(dict(re.findall(r'pub const (\w+)\s*:\s*&str\s*=\s*"([^"]+)";', (ROOT/'src'/f).read_text())))
+class Hotels(unittest.TestCase):
+    def setUp(self):
+        self.db=sqlite3.connect(':memory:');self.db.row_factory=sqlite3.Row;self.addCleanup(self.db.close)
+        self.db.executescript((ROOT/'tests/fixtures/hotel-catalog-schema.sql').read_text())
+        for id,city,stars,rating,status in [('a','Mecca',5,8,'published'),('b','Makkah',5,9,'published'),('c','Medina',4,9,'published'),('draft','Makkah',5,10,'draft'),('empty','Makkah',5,10,'published')]:
+            self.db.execute('INSERT INTO hotels(id,slug,name,city,stars,rating,status) VALUES(?,?,?,?,?,?,?)',(id,id,id,city,stars,rating,status))
+        for id,rate in [('a',100),('b',120),('c',80),('draft',1)]:self.db.execute('INSERT INTO hotel_price_cache(hotel_id,nightly_price_usd,provider,status) VALUES(?,?,?,?)',(id,rate,'expedia','stale'))
+        self.db.execute("INSERT INTO hotel_price_overrides(hotel_id,nightly_price_usd) VALUES('a',90)")
+        self.db.execute("INSERT INTO hotel_room_categories(id,hotel_id,category,display_name,max_guests,bed_configuration,position) VALUES('a:DOUBLE','a','DOUBLE','Double Room',2,'1 King Bed',1),('b:DOUBLE','b','DOUBLE','Double Room',2,'1 King Bed',1)")
+        self.db.execute("INSERT INTO hotel_rooms(id,hotel_id,name) VALUES('legacy-a','a','Legacy Room')")
+        self.db.execute("INSERT INTO primary_hotels(city,star_category,position,hotel_id) VALUES('Mecca',5,1,'a'),('Al Medina',4,1,'c')")
+        self.db.execute("INSERT INTO hotel_sources(id,hotel_id,provider,source_url) VALUES('s1','a','booking','https://example.invalid/a'),('s2','a','expedia','https://example.invalid/b'),('s3','b','booking','https://example.invalid/c'),('s4','a','other','https://example.invalid/d')")
+    def query(self,key,*args):return self.db.execute(SQL[key],args).fetchall()
+    def test_price_precedence(self):r=self.query('COST','a')[0];self.assertEqual((r['cached_nightly_usd'],r['override_nightly_usd']),(100,90))
+    def test_cache_stale_retained(self):r=self.query('COST','b')[0];self.assertEqual((r['status'],r['cached_nightly_usd']),('stale',120))
+    def test_hidden(self):self.assertFalse(self.query('COST','draft'));self.assertFalse(self.query('PUBLISHED','draft'))
+    def test_unknown(self):self.assertFalse(self.query('COST','unknown'))
+    def test_no_price(self):self.assertIsNone(self.query('COST','empty')[0]['cached_nightly_usd'])
+    def test_room_match(self):self.assertEqual(self.query('CATEGORY_MATCH','a:DOUBLE','a')[0]['id'],'a:DOUBLE')
+    def test_cross_hotel(self):self.assertFalse(self.query('CATEGORY_MATCH','b:DOUBLE','a'));self.assertFalse(self.query('LEGACY_MATCH','legacy-a','b'))
+    def test_inactive(self):self.db.execute("UPDATE hotel_room_categories SET active=0 WHERE hotel_id='a'");self.assertFalse(self.query('CATEGORY_MATCH','a:DOUBLE','a'));self.assertFalse(self.query('CATEGORIES','a'))
+    def test_legacy(self):self.assertEqual(self.query('LEGACY_MATCH','legacy-a','a')[0]['id'],'legacy-a')
+    def test_sources(self):self.assertEqual({r['provider'] for r in self.query('SOURCES','a')},{'booking','expedia'});self.assertEqual(len(self.query('SOURCES','b')),1)
+    def test_primary_alias(self):self.assertEqual(self.query('PRIMARY','Makkah',5)[0]['hotel_id'],'a');self.assertEqual(self.query('PRIMARY','Madinah',4)[0]['hotel_id'],'c')
+    def test_fallback_rating(self):self.assertEqual(self.query('FALLBACK','Makkah',5)[0]['id'],'b')
+    def test_fallback_no_price(self):self.db.execute("DELETE FROM hotel_price_cache WHERE hotel_id='b'");self.assertEqual(self.query('FALLBACK','Makkah',5)[0]['id'],'a')
+    def test_primary_without_price(self):self.db.execute("DELETE FROM hotel_price_cache WHERE hotel_id='a'");self.db.execute("DELETE FROM hotel_price_overrides WHERE hotel_id='a'");self.assertFalse(self.query('PRIMARY','Makkah',5))
+    def test_catalog(self):self.assertEqual({r['id'] for r in self.query('CATALOG','Makkah')},{'a','b','empty'});self.assertEqual({r['id'] for r in self.query('CATALOG','Madinah')},{'c'});self.assertEqual(len(self.query('CATALOG','')),4)
+    def test_sql_injection_literal(self):self.assertFalse(self.query('COST',"a' OR 1=1 --"))
+class Calendar(unittest.TestCase):
+    def setUp(self):
+        self.db=sqlite3.connect(':memory:');self.addCleanup(self.db.close);self.db.executescript((ROOT/'tests/fixtures/flight-schema.sql').read_text())
+        for key,pax,currency,expiry,price in [('ok','a2-c0-s0-l0','USD','2099-01-02',300),('otherpax','a1-c0-s0-l0','USD','2099-01-02',1),('othercurrency','a2-c0-s0-l0','EUR','2099-01-02',2),('expired','a2-c0-s0-l0','USD','2098-12-31',3)]:
+            self.db.execute('INSERT INTO flight_calendar_fares VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(key,'TAS','JED',None,None,pax,'economy','2099-01-02',None,price*2,price,currency,'2099-01-01','2099-01-01',expiry))
+    def q(self,date='2099-01-02',today='2099-01-01'):return self.db.execute(SQL['ONE_WAY'],('TAS','JED','a2-c0-s0-l0',date,today)).fetchall()
+    def test_valid(self):self.assertEqual(self.q()[0][0],300)
+    def test_past(self):self.assertFalse(self.q(today='2099-01-03'))
+    def test_wrong_date(self):self.assertFalse(self.q(date='2099-01-03'))
+if __name__=='__main__':unittest.main()

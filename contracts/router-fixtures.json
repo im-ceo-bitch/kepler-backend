@@ -1,0 +1,849 @@
+[
+  {
+    "path": "/",
+    "route": "root",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/.well-known/",
+    "route": "missing",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/.well-known/apple-app-site-association",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/.well-known/oauth-authorization-server",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/.well-known/oauth-protected-resource",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/__iumrah/cutover",
+    "route": "cutover",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/__iumrah/health",
+    "route": "health",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/apple/sign-in",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/dashboard",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/google/sign-in",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/login",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/logout",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/public-card",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/public/sample",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/recovery/confirm",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/recovery/start",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/register/confirm",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/register/start",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/account/session",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/accounting",
+    "route": "missing",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/bookings",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/bookings/sample",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/bookings/sample/documents/sample",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/chats",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/chats/sample",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/hotels",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/hotels/catalog",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/hotels/chats",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": true,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/hotels/kelvin/pair",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/hotels/operations",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": true,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/hotels/push",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": true,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/hotels/security",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": true,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/hotels/telegram-care",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": true,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/offers",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/package",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/package/booking",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/package/care-requests",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/admin/ziyarats",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/airports",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/auth/staff",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/auth/staff/login",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/auth/staff/logout",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/auth/staff/session",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/bookings",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/bookings/sample",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/catalog/hotels",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/catalog/hotels/%63lient",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": true,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/catalog/hotels/%ZZ",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": true,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/catalog/hotels/client",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": true,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/catalog/hotels/intelligence/events",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/catalog/ziyarats",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/chat",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/chat/sample",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/flight-hub",
+    "route": "flights",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/flight-hubx",
+    "route": "missing",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/flights/data",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/generate",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/internal/kelvin",
+    "route": "kelvin",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/internal/kelvin/heartbeat",
+    "route": "kelvin",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/internal/telegram",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/internal/telegram/retry",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/offers",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/airports/board",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/booking",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/booking-contact",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/booking/IUM-2026-ABCDEFG",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/booking/IUM-2026-ABCDEFG/share",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": true
+  },
+  {
+    "path": "/api/package/care-requests",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/client/account",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/flights/detail",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/public/id",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/quote",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/quote/commit/IUM-2026-ABCDEFG",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/shares/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": true
+  },
+  {
+    "path": "/api/package/shares/short",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/smart/plan",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/package/storefront/quote",
+    "route": "packages",
+    "pendingCorePackage": true,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/packageevil",
+    "route": "missing",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/reprice",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/seo",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/seo/catalog",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/seo/status",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/services",
+    "route": "services",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/flight-choices",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/flight-recommendations",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/flight-resolve",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/hotel-detail",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/hotel-rooms",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/hotels",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/package-quote",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/packages",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/packages/sample",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/packages/snapshot",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/primary-hotel",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/storefront/requote",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/telegram",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/telegram/consent/attach",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/telegram/consent/challenge",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/telegram/consent/verify",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/telegram/link",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/api/telegram/webhook",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/booking/sample",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/booking/sample/extra",
+    "route": "missing",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/flights-feed",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/flights-feed/example",
+    "route": "hotels",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/h/sample",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/health",
+    "route": "flights",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/hotel/sample",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/offer",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/ref/sample",
+    "route": "packages",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/telegram/mini",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/telegram/mini-asset/example",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/telegram/mini/subpage",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/telegram/other",
+    "route": "missing",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/telegram/status-image/example",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/telegram/support-image/example",
+    "route": "core",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/unknown",
+    "route": "missing",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  },
+  {
+    "path": "/v1",
+    "route": "flights",
+    "pendingCorePackage": false,
+    "pendingHotelOperation": false,
+    "publicTripShare": false
+  }
+]

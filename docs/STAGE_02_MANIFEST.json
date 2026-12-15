@@ -1,0 +1,119 @@
+{
+  "stage": "02",
+  "baseline_archive_sha256": "dd3809d86d6146cb9152e743b3b6a11849f2884559ffe286763a6ca5c814b1d8",
+  "files": {
+    ".github/workflows/apply-backend-update.yml": {
+      "sha256": "4a0ffb68f0b9e67200a3bc689124860741ff15143d8fa6c4777072340c33be27",
+      "bytes": 2163
+    },
+    ".github/workflows/backend-ci.yml": {
+      "sha256": "4dc113888fa1642d9336e58103a680f9939d713be24b7699517b4892755ec6cc",
+      "bytes": 1140
+    },
+    ".github/workflows/deploy-iumrah-backend.yml": {
+      "sha256": "677cf0dedff2ab6f71325bee53f10bc64a6e188c06a4a596f1efe6f1c3f1c6c5",
+      "bytes": 2805
+    },
+    ".gitignore": {
+      "sha256": "b4f320213b4dac38bd6189bc333d6d7a1f14cd62a9d70ddd969c7fc24ace9690",
+      "bytes": 158
+    },
+    "Cargo.toml": {
+      "sha256": "ef67fecaad4863ad9e3bae1f84f8eb2384f3d4dee35618c87ac9c1def921ecf9",
+      "bytes": 440
+    },
+    "README.md": {
+      "sha256": "bce491472a77e81c9c50a784b5f99b7e9ab071822b2c909a112c2a3aed29e4c1",
+      "bytes": 7753
+    },
+    "STAGE": {
+      "sha256": "d2e084143fcb04ffc0e548123e1f62fc19c5d73906b36e7771a085079cbf4d3c",
+      "bytes": 3
+    },
+    "contracts/baseline-test-results.json": {
+      "sha256": "05a848187e73b0091dd22f7af9d35bc2392533e49800140bc611be4f8daeddcb",
+      "bytes": 721
+    },
+    "contracts/production-binding-contract.json": {
+      "sha256": "6c18661429ebd7d7ee2d9e60c3c559291478735c3402c91aa7f27be13dae46ff",
+      "bytes": 727
+    },
+    "contracts/router-fixtures.json": {
+      "sha256": "6b254f6a9db44555bf90ab4744d5c549b85c056d79133f5b0c1de0aaf92036dd",
+      "bytes": 20298
+    },
+    "contracts/source-archives.json": {
+      "sha256": "ba01538d45f3ac505cfc8719c3e71c9aad812ffbf1b83280d15359421941c510",
+      "bytes": 771
+    },
+    "contracts/source-files.json": {
+      "sha256": "a1ee502c53d645c21f086a1ef36959db36463108cace9d462824171f8200f03d",
+      "bytes": 141839
+    },
+    "crates/routing/Cargo.toml": {
+      "sha256": "94bb95d7a985f02dc2c245935a5a9bb55767b2cc1321b7e352781412cb60b372",
+      "bytes": 199
+    },
+    "crates/routing/src/lib.rs": {
+      "sha256": "314fbc9fbc5f6e7d62a6e98418a86e4ac8bc7877fc6b4cde489267300e50dcbf",
+      "bytes": 5104
+    },
+    "crates/routing/tests/parity.rs": {
+      "sha256": "b30d2e6fe0cc5d45083303278c03f538ac9dfad7ee2466e4c82328948614d8fb",
+      "bytes": 1654
+    },
+    "docs/MASTER_PLAN_RU.md": {
+      "sha256": "c985fa571e37ab9fad30cead6203c28e7c9d9a54a406cbc8b5c152763bfba24c",
+      "bytes": 4499
+    },
+    "docs/STAGE_01_BASELINE_RU.md": {
+      "sha256": "66a461f0d58592b2878981e1cc4d1e776696da617b5b6ef73834c2baa75619af",
+      "bytes": 2950
+    },
+    "docs/STAGE_02_REPORT_RU.md": {
+      "sha256": "ed9c461a1345140464500950bd018c44f0787e9c052fc31810bd92dc55ccb057",
+      "bytes": 6241
+    },
+    "scripts/apply_update.py": {
+      "sha256": "08d1f1a79e0a190e606f0eef46722288765ab5a447b13e0ebf476f94f748184b",
+      "bytes": 4964
+    },
+    "scripts/check_preview.py": {
+      "sha256": "8d2063505d1d225903c9f8b06aa657ccbbc369f90f0a9c7d9f88079a3785cb49",
+      "bytes": 1065
+    },
+    "scripts/check_route_source.py": {
+      "sha256": "ac83f8421604443ebbec42ce6a219314518d419c7cc5f780358b18219b6fc82a",
+      "bytes": 2911
+    },
+    "scripts/quality_gate.sh": {
+      "sha256": "22f416744e96c1169e2111682385a4163b270483e44f058d334e23ff4bd15e02",
+      "bytes": 1053
+    },
+    "scripts/smoke_worker.py": {
+      "sha256": "2301d384d52e230aa00bc0ab9e4c7af55bbc74ec0b417a729ea7980266c20bf7",
+      "bytes": 3710
+    },
+    "scripts/test_update.py": {
+      "sha256": "a6794a95c20c02f70d856251d3bef452122135a7353e270b1ecf24b7888f2f53",
+      "bytes": 4256
+    },
+    "scripts/verify-source.py": {
+      "sha256": "7f1111ccdcff5978269f27cbea34396e7ca8b452a7ec33bda234212f69ab3a9f",
+      "bytes": 1025
+    },
+    "src/bindings.rs": {
+      "sha256": "dcb5e8a7afe33422dbaa6948f2da62ea413520e73421d4fb88286f645162ccd6",
+      "bytes": 1556
+    },
+    "src/lib.rs": {
+      "sha256": "f175b7bae891847f51cd7c35815ab660932e31b417d6b6e37693d0a4fccabc12",
+      "bytes": 3600
+    },
+    "wrangler.json": {
+      "sha256": "056a33c554e015eed11b12a9373ca7d5b3d4551ff8abc970e37a3cb816e643e8",
+      "bytes": 252
+    }
+  },
+  "rust_compile": "not_run"
+}

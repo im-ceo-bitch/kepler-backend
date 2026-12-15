@@ -1,0 +1,58 @@
+{
+  "source": [
+    "Backend/IumrahBackend/package-engine/src/index.ts",
+    "Backend/FlightHubWorker/src/index.js"
+  ],
+  "state": "candidate-not-accepted",
+  "routes": [
+    {
+      "path": "/api/package/flights/detail",
+      "method": "GET",
+      "state": "fixture-only; live transport gated"
+    },
+    {
+      "path": "/api/package/flights/recommendations",
+      "method": "GET",
+      "state": "fixture-only"
+    },
+    {
+      "path": "/api/package/flights/search",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/flights/data",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/flights/calendar",
+      "state": "fixture-only; Rust HTTP and domain code uncompiled",
+      "method": "GET"
+    },
+    {
+      "path": "/api/package/flights/recommendations/resolve",
+      "state": "fixture-only; Rust HTTP and domain code uncompiled",
+      "method": "POST"
+    },
+    {
+      "path": "/api/package/storefront/flights",
+      "state": "fixture-only; Rust HTTP and domain code uncompiled",
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/package/flights/curated",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/flight-hub",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/v1",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/airports/board",
+      "state": "not-migrated"
+    }
+  ]
+}

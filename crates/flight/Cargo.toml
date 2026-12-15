@@ -1,0 +1,8 @@
+[package]
+name = "kepler-flight"
+version = "0.4.0"
+edition = "2021"
+publish = false
+[dependencies]
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }

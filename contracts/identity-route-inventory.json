@@ -1,0 +1,189 @@
+{
+  "source": "Backend/IumrahBackend/package-engine/src/client-account-security.ts",
+  "scope": "literal account paths only; dynamic routes and other source namespaces require further audit",
+  "routes": [
+    {
+      "path": "/api/package/client/account/activate",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/activate/email/confirm",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/activate/email/start",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/activate/sms/confirm",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/activate/sms/start",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/apple/link",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/apple/sign-in",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/apple/unlink",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/booking-session",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/email/confirm",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/email/start",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/friends",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/google/link",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/google/sign-in",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/google/unlink",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/login",
+      "state": "fixture-only"
+    },
+    {
+      "path": "/api/package/client/account/login/email/confirm",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/login/email/start",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/login/sms/confirm",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/login/sms/start",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/logout",
+      "state": "fixture-only"
+    },
+    {
+      "path": "/api/package/client/account/password/recovery/confirm",
+      "state": "fixture-only"
+    },
+    {
+      "path": "/api/package/client/account/password/recovery/start",
+      "state": "transport-coded; live delivery disabled"
+    },
+    {
+      "path": "/api/package/client/account/phone/confirm",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/phone/start",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/phone/status",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/public-card",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/register/email/confirm",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/register/email/start",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/register/sms/confirm",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/register/sms/start",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/security",
+      "state": "fixture-only"
+    },
+    {
+      "path": "/api/package/client/account/security/authorize/apple",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/security/authorize/google",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/security/authorize/password",
+      "state": "fixture-only"
+    },
+    {
+      "path": "/api/package/client/account/security/claim-primary",
+      "state": "fixture-only"
+    },
+    {
+      "path": "/api/package/client/account/security/password/change",
+      "state": "fixture-only"
+    },
+    {
+      "path": "/api/package/client/account/security/phone/confirm",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/security/phone/start",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/security/recovery/confirm",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/security/recovery/start",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/security/register",
+      "state": "not-migrated"
+    },
+    {
+      "path": "/api/package/client/account/session",
+      "state": "fixture-only"
+    },
+    {
+      "path": "/api/package/client/account/wallet-pass",
+      "state": "not-migrated"
+    }
+  ],
+  "dynamic_routes": [
+    {
+      "path": "/api/package/client/account/security/sessions/:sessionID",
+      "method": "DELETE",
+      "state": "fixture-only"
+    }
+  ]
+}

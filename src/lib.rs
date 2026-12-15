@@ -1,0 +1,178 @@
+//! Stages 05–06 candidate: isolated hotel and package migration.
+pub mod bindings;
+#[cfg(target_arch = "wasm32")]
+pub mod storage;
+#[cfg(target_arch = "wasm32")]
+mod identity_http;
+#[cfg(target_arch = "wasm32")]
+mod login;
+#[cfg(target_arch = "wasm32")]
+mod security_http;
+#[cfg(target_arch = "wasm32")]
+mod credential_http;
+#[cfg(target_arch = "wasm32")]
+mod recovery_http;
+#[cfg(target_arch = "wasm32")]
+mod flight_http;
+#[cfg(target_arch = "wasm32")]
+mod flight_catalog_http;
+#[cfg(target_arch = "wasm32")]
+mod aero_provider;
+#[cfg(target_arch = "wasm32")]
+mod hotel_http;
+#[cfg(target_arch = "wasm32")]
+mod package_http;
+
+use kepler_routing::{classify, Route};
+use serde_json::{json, Value};
+
+pub const STAGE: u8 = 6;
+pub const PRODUCTION_READY: bool = false;
+
+#[derive(Debug, PartialEq)]
+pub struct Reply {
+    pub status: u16,
+    pub body: Value,
+}
+
+fn reply(status: u16, body: Value) -> Reply {
+    Reply { status, body }
+}
+
+/// Foundation routes. Identity routes use an explicit isolated fixture dispatcher.
+pub fn handle(method: &str, path: &str) -> Reply {
+    if !matches!(method, "GET" | "HEAD") {
+        return reply(405, json!({"ok":false,"error":"METHOD_NOT_ALLOWED"}));
+    }
+    if path == "/__kepler/health" {
+        return reply(
+            200,
+            json!({"ok":true,"service":"kepler-backend-preview","language":"rust",
+                "stage":STAGE,"productionReady":PRODUCTION_READY,"kind":"hotel-package-preview","stageAccepted":false}),
+        );
+    }
+    match classify(path) {
+        Route::Root => reply(
+            200,
+            json!({"ok":true,"service":"iumrah-backend","apiVersion":1,"preview":true,
+                "productionReady":PRODUCTION_READY}),
+        ),
+        Route::Health | Route::Cutover => reply(
+            503,
+            json!({"ok":false,"error":"MIGRATION_INCOMPLETE","productionReady":PRODUCTION_READY}),
+        ),
+        Route::Missing => reply(404, json!({"ok":false,"error":"NOT_FOUND"})),
+        _ => reply(503, json!({"ok":false,"error":"MODULE_NOT_MIGRATED"})),
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+mod edge {
+    use super::handle;
+    use worker::{event, Context, Env, Method, Request, Response, Result};
+    use kepler_identity::IdentityRoute;
+
+    #[event(fetch)]
+    pub async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
+        let method = req.method().to_string();
+        let path = req.path();
+        let reply = handle(&method, &path);
+        let mut response = if path == "/api/package/client/account/login" {
+            match super::login::login(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"IDENTITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::recovery_http::is_path(&path) {
+            match super::recovery_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::credential_http::is_path(&path) {
+            match super::credential_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::security_http::is_path(&path) {
+            match super::security_http::dispatch(&req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::hotel_http::is_path(&path) {
+            match super::hotel_http::dispatch(&req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"HOTEL_PREVIEW_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::package_http::is_path(&path) {
+            match super::package_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"PACKAGE_PREVIEW_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::flight_catalog_http::is_path(&path) {
+            match super::flight_catalog_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"FLIGHT_CATALOG_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if path == "/api/package/flights/detail" {
+            match super::flight_http::detail(&req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"detail":null,"reason":"request_failed"}))?.with_status(503),
+            }
+        } else if path == "/api/package/flights/recommendations" {
+            match super::flight_http::recommendations(&req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"FLIGHT_CATALOG_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if let Some(route) = IdentityRoute::resolve(&path) {
+            match super::identity_http::dispatch(route, &req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"IDENTITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if req.method() == Method::Head {
+            Response::empty()?.with_status(reply.status)
+        } else {
+            Response::from_json(&reply.body)?.with_status(reply.status)
+        };
+        let status = response.status_code();
+        let headers = response.headers_mut();
+        headers.set("content-type", "application/json; charset=utf-8")?;
+        headers.set("cache-control", "no-store")?;
+        headers.set("x-content-type-options", "nosniff")?;
+        headers.set("x-robots-tag", "noindex, nofollow")?;
+        headers.set("x-kepler-environment", "preview")?;
+        if status == 405 && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) {
+            headers.set("allow", "GET, HEAD")?;
+        }
+        Ok(response)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn preview_is_not_production() {
+        let r = handle("GET", "/__kepler/health");
+        assert_eq!(r.status, 200);
+        assert_eq!(r.body["productionReady"].as_bool(), Some(false));
+        assert_eq!(handle("GET", "/__iumrah/health").status, 503);
+        assert_eq!(handle("GET", "/__iumrah/cutover").status, 503);
+    }
+
+    #[test]
+    fn no_business_operation_can_execute() {
+        for path in ["/api/bookings", "/api/package/quote", "/api/admin/hotels", "/v1"] {
+            assert_eq!(handle("GET", path).status, 503);
+            for method in ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"] {
+                assert_eq!(handle(method, path).status, 405);
+            }
+        }
+    }
+
+    #[test]
+    fn unknown_routes_remain_unknown() {
+        assert_eq!(handle("GET", "/api/accounting").status, 404);
+        assert_eq!(handle("HEAD", "/").status, 200);
+        assert_eq!(handle("POST", "/").status, 405);
+    }
+}

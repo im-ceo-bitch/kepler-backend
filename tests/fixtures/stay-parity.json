@@ -1,0 +1,2882 @@
+[
+  {
+    "name": "JED-false-balanced-00-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 6,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-false-balanced-00-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-balanced-00-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-balanced-08-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 6,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-false-balanced-08-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-balanced-08-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-balanced-17-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-balanced-17-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 7,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": "2027-01-17T13:15:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-balanced-17-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-hotelFirst-00-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 6,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-false-hotelFirst-00-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-hotelFirst-00-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-hotelFirst-08-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 6,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-false-hotelFirst-08-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-hotelFirst-08-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-hotelFirst-17-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-hotelFirst-17-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 7,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": "2027-01-17T13:15:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-false-hotelFirst-17-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-true-balanced-00-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 4,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-13",
+      "madinahCheckIn": "2027-01-13",
+      "madinahCheckOut": "2027-01-15",
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-true-balanced-00-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 8,
+      "totalDays": 9,
+      "makkahNights": 6,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": "2027-01-17T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-true-balanced-00-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-true-balanced-08-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 4,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-13",
+      "madinahCheckIn": "2027-01-13",
+      "madinahCheckOut": "2027-01-15",
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-true-balanced-08-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 8,
+      "totalDays": 9,
+      "makkahNights": 6,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": "2027-01-17T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-true-balanced-08-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-true-balanced-17-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 4,
+      "madinahNights": 1,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-14",
+      "madinahCheckIn": "2027-01-14",
+      "madinahCheckOut": "2027-01-15",
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-true-balanced-17-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": "2027-01-17T14:20:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-true-balanced-17-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-true-hotelFirst-00-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 4,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-13",
+      "madinahCheckIn": "2027-01-13",
+      "madinahCheckOut": "2027-01-15",
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-true-hotelFirst-00-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 8,
+      "totalDays": 9,
+      "makkahNights": 6,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": "2027-01-17T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-true-hotelFirst-00-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T03:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-true-hotelFirst-08-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 4,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-13",
+      "madinahCheckIn": "2027-01-13",
+      "madinahCheckOut": "2027-01-15",
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-true-hotelFirst-08-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 8,
+      "totalDays": 9,
+      "makkahNights": 6,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": "2027-01-17T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "JED-true-hotelFirst-08-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T11:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-true-hotelFirst-17-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 3,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-13",
+      "madinahCheckIn": "2027-01-13",
+      "madinahCheckOut": "2027-01-15",
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-true-hotelFirst-17-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": "2027-01-17T14:20:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "JED-true-hotelFirst-17-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Makkah",
+      "lastCity": "Madinah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-15",
+      "madinahCheckOut": "2027-01-17",
+      "hotelReadyAt": "2027-01-10T20:45:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-balanced-00-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 6,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-false-balanced-00-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-balanced-00-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-balanced-08-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 6,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-false-balanced-08-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-balanced-08-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-balanced-17-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-balanced-17-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 7,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": "2027-01-17T14:20:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-balanced-17-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-hotelFirst-00-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 6,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-false-hotelFirst-00-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-hotelFirst-00-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-hotelFirst-08-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 6,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-09",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-false-hotelFirst-08-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-hotelFirst-08-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-hotelFirst-17-15",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T14:20:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-hotelFirst-17-17",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 7,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": "2027-01-17T14:20:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-false-hotelFirst-17-25",
+    "input": {
+      "includeMadinah": false,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 0,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Madinah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 5,
+      "madinahNights": 0,
+      "makkahCheckIn": "2027-01-10",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": null,
+      "madinahCheckOut": null,
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-true-balanced-00-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 4,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-11",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-09",
+      "madinahCheckOut": "2027-01-11",
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-true-balanced-00-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 8,
+      "totalDays": 9,
+      "makkahNights": 6,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-11",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-09",
+      "madinahCheckOut": "2027-01-11",
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": "2027-01-17T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-true-balanced-00-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-12",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-10",
+      "madinahCheckOut": "2027-01-12",
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-true-balanced-08-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 4,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-11",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-09",
+      "madinahCheckOut": "2027-01-11",
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-true-balanced-08-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 8,
+      "totalDays": 9,
+      "makkahNights": 6,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-11",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-09",
+      "madinahCheckOut": "2027-01-11",
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": "2027-01-17T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-true-balanced-08-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-12",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-10",
+      "madinahCheckOut": "2027-01-12",
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-true-balanced-17-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 4,
+      "madinahNights": 1,
+      "makkahCheckIn": "2027-01-11",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-10",
+      "madinahCheckOut": "2027-01-11",
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-true-balanced-17-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-12",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-10",
+      "madinahCheckOut": "2027-01-12",
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": "2027-01-17T13:15:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-true-balanced-17-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "balanced",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-12",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-10",
+      "madinahCheckOut": "2027-01-12",
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-true-hotelFirst-00-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 4,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-11",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-09",
+      "madinahCheckOut": "2027-01-11",
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-true-hotelFirst-00-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 8,
+      "totalDays": 9,
+      "makkahNights": 6,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-11",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-09",
+      "madinahCheckOut": "2027-01-11",
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": "2027-01-17T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-true-hotelFirst-00-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T00:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-12",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-10",
+      "madinahCheckOut": "2027-01-12",
+      "hotelReadyAt": "2027-01-10T02:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-true-hotelFirst-08-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 6,
+      "totalDays": 7,
+      "makkahNights": 4,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-11",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-09",
+      "madinahCheckOut": "2027-01-11",
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-true-hotelFirst-08-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 8,
+      "totalDays": 9,
+      "makkahNights": 6,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-11",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-09",
+      "madinahCheckOut": "2027-01-11",
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": "2027-01-17T13:15:00+03:00",
+      "earlyArrivalNight": true
+    }
+  },
+  {
+    "name": "MED-true-hotelFirst-08-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T08:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-12",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-10",
+      "madinahCheckOut": "2027-01-12",
+      "hotelReadyAt": "2027-01-10T10:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-true-hotelFirst-17-15",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-15T18:00:00+03:00",
+          "arrivalAt": "2027-01-15T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 5,
+      "totalDays": 6,
+      "makkahNights": 3,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-12",
+      "makkahCheckOut": "2027-01-15",
+      "madinahCheckIn": "2027-01-10",
+      "madinahCheckOut": "2027-01-12",
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": "2027-01-15T13:15:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-true-hotelFirst-17-17",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-17T18:00:00+03:00",
+          "arrivalAt": "2027-01-17T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "verifiedFlightTimes",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-12",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-10",
+      "madinahCheckOut": "2027-01-12",
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": "2027-01-17T13:15:00+03:00",
+      "earlyArrivalNight": false
+    }
+  },
+  {
+    "name": "MED-true-hotelFirst-17-25",
+    "input": {
+      "includeMadinah": true,
+      "requestedMakkahNights": 5,
+      "requestedMadinahNights": 2,
+      "stayPolicy": "hotelFirst",
+      "schedule": {
+        "outbound": {
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-09T20:00:00+05:00",
+          "arrivalAt": "2027-01-10T17:00:00+03:00"
+        },
+        "inbound": {
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-25T18:00:00+03:00",
+          "arrivalAt": "2027-01-25T23:00:00+05:00"
+        }
+      }
+    },
+    "expected": {
+      "timezone": "Asia/Riyadh",
+      "source": "requestedNightsFallback",
+      "firstCity": "Madinah",
+      "lastCity": "Makkah",
+      "totalNights": 7,
+      "totalDays": 8,
+      "makkahNights": 5,
+      "madinahNights": 2,
+      "makkahCheckIn": "2027-01-12",
+      "makkahCheckOut": "2027-01-17",
+      "madinahCheckIn": "2027-01-10",
+      "madinahCheckOut": "2027-01-12",
+      "hotelReadyAt": "2027-01-10T19:40:00+03:00",
+      "leaveHotelAt": null,
+      "earlyArrivalNight": false
+    }
+  }
+]

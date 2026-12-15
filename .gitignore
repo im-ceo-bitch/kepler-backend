@@ -1,0 +1,17 @@
+/target/
+/build/
+/.wrangler/
+/node_modules/
+/.env
+/.env.*
+/.dev.vars
+/.dev.vars.*
+__pycache__/
+*.pyc
+*.pem
+*.key
+*.p12
+*.log
+/wrangler.preview.generated.json
+
+/.kepler-fixture.generated.json

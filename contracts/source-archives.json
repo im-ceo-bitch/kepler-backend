@@ -1,0 +1,23 @@
+[
+  {
+    "role": "canonical-business",
+    "filename": "lattice-mobile-main.zip",
+    "sha256": "f2e62d711f679c68c5a0a070f47f47263ee228aed731853f9c1620e37fecd7a3",
+    "backend_prefix": "lattice-mobile-main/Backend/",
+    "backend_file_count": 542
+  },
+  {
+    "role": "ios-legacy",
+    "filename": "kepler-ios-main 2.zip",
+    "sha256": "e6cfc19efafd7dccbee4ebbfdede5f4d346f844bbae83fdcce8d6e126fd196a1",
+    "backend_prefix": "kepler-ios-main/Backend/",
+    "backend_file_count": 106
+  },
+  {
+    "role": "journey-additions",
+    "filename": "iumrah-beta-update-20261215-intelligent-journey-block-14-completion.zip",
+    "sha256": "e09f62135d23f70ff3104216989e332b102a4fe669437725f2bf485a26b8039d",
+    "backend_prefix": "Backend/",
+    "backend_file_count": 15
+  }
+]

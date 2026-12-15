@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "command": "npm run check",
+  "node": "v22.16.0",
+  "typescript": "Version 5.8.3",
+  "suites": [
+    {
+      "name": "Unified backend",
+      "passed": 271,
+      "failed": 0
+    },
+    {
+      "name": "FlightHubWorker",
+      "passed": 40,
+      "failed": 0
+    },
+    {
+      "name": "Canonical Package Engine runtime",
+      "passed": 149,
+      "failed": 0
+    },
+    {
+      "name": "CoreMigration Python",
+      "passed": 20,
+      "failed": 0
+    }
+  ],
+  "total_passed": 480,
+  "note": "Original complete Business snapshot extracted with client files. Initial incomplete extraction failed six client-wiring checks; complete source rerun succeeded. No production calls or deployments."
+}
