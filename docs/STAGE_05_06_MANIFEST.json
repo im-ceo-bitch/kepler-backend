@@ -44,7 +44,8 @@
     "tests/fixtures/pricing-parity.json",
     "tests/fixtures/quote-seal.json",
     "tests/fixtures/smart-parity.json",
-    "tests/fixtures/stay-parity.json"
+    "tests/fixtures/stay-parity.json",
+    "docs/STAGE_06_BUILD_FIX_02.md"
   ],
   "sha256": {
     ".gitignore": "7a3423c04898e4efa8fea9df3ec19c1f04e09f3d34d1931bf3c204c04f6b9617",
@@ -68,7 +69,7 @@
     "crates/identity/src/lib.rs": "5aeaa395bf8e7369f07f5cfb5f72defe905b77bf2dc607f5ceeaec369b841857",
     "crates/identity/tests/legacy_vectors.rs": "61f32c14dd9435ae1716591878eca31041ba8bcf00a1d5050f496ddf0762ab10",
     "crates/package/Cargo.toml": "d1b3df8e3e41b109d49acf947770084e7d7d28372447ac72df41d3cf8e280810",
-    "crates/package/src/lib.rs": "ca13d632f6083f204ede6cfaf76dfc9b99dd44392f9f7816a11d211197cea55c",
+    "crates/package/src/lib.rs": "e96a9a85e77f36c66caa7070b0019f09d3c606396bccc4a2cdc29c9e88d7457e",
     "crates/pricing/Cargo.toml": "51df7a7e6df8338ce0c6310b0a104e0953e499c62847020e4c5aa3db251bb806",
     "crates/pricing/src/lib.rs": "6ab320b972639055b84b87243d8647204af822346c376ccfcb9cac761b0163c4",
     "crates/pricing/src/seal.rs": "08c27d6b3caf6043538674cf096179a76d9a906a048ea54d1c157b75a853f8d3",
@@ -87,6 +88,7 @@
     "docs/STAGE_04_REPORT_RU.md": "3494a6d4b80d6920eeffb1941c6340ac1713faa6a6b1e234477192fffd1557cf",
     "docs/STAGE_05_06_REPORT.md": "20171e52ed65478d529ca0851bba7c7cf6bc1d04446d7ba64b7f1e093cd7436b",
     "docs/STAGE_06_BUILD_FIX_01.md": "38664a0b7925187bc9c316fb41004fcc7345ad1eed92f377e54863d02ce62dd6",
+    "docs/STAGE_06_BUILD_FIX_02.md": "5ca3f7f1064525c9c430a5c8bd7e8a166dd0e72b92ae96e47d2c8a7afa452728",
     "scripts/apply_update.py": "08d1f1a79e0a190e606f0eef46722288765ab5a447b13e0ebf476f94f748184b",
     "scripts/check_preview.py": "cdcbd55778c35502a03aebb4bfa0fc5bedd29559013aa6ac32f533bcfa14e95e",
     "scripts/check_route_source.py": "ac83f8421604443ebbec42ce6a219314518d419c7cc5f780358b18219b6fc82a",
@@ -141,5 +143,11 @@
     "rust_regression_added": 1,
     "rust_compile": "not-run",
     "production_deployment": "not-run"
+  },
+  "build_fix_02": {
+    "source_log": "logs_134073785936.zip",
+    "error": "E0277",
+    "smart_fixture_arrays_verified": 24,
+    "rust_compile": "not-run"
   }
 }
