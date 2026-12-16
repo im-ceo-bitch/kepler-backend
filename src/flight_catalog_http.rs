@@ -3,6 +3,16 @@ use kepler_flight::{CalendarQuery,calendar_response,resolve_selection,storefront
 use serde_json::{json,Value};
 use wasm_bindgen::JsValue;
 use worker::{Env,Request,Response,Result};
+pub const CLEAN_SEARCH: &str = "DELETE FROM flight_search_cache WHERE fresh_until <= ?1 OR outbound_date < ?2";
+pub const CLEAN_CALENDAR: &str = "DELETE FROM flight_calendar_fares WHERE delete_after < ?1 OR outbound_date < ?1";
+pub const CLEAN_LOCKS: &str = "DELETE FROM flight_search_locks WHERE expires_at <= ?1";
+async fn cleanup_cache(db:&worker::D1Database,now:&str)->Result<()> {
+ let today=&now[..10];
+ db.prepare(CLEAN_SEARCH).bind(&[s(now),s(today)])?.run().await?;
+ db.prepare(CLEAN_CALENDAR).bind(&[s(today)])?.run().await?;
+ db.prepare(CLEAN_LOCKS).bind(&[s(now)])?.run().await?;
+ Ok(())
+}
 pub const CALENDAR_CACHE: &str = "SELECT outbound_date,inbound_date,min_total_fare,min_per_traveler_fare,currency,observed_at FROM flight_calendar_fares WHERE outbound_origin=?1 AND outbound_destination=?2 AND COALESCE(inbound_origin,'')=COALESCE(?3,'') AND COALESCE(inbound_destination,'')=COALESCE(?4,'') AND passenger_signature=?5 AND cabin_class=?6 AND outbound_date BETWEEN ?7 AND ?8 AND (?9 IS NULL OR outbound_date=?9) AND delete_after>=?10 AND outbound_date>=?10 ORDER BY outbound_date ASC,min_per_traveler_fare ASC";
 pub const CALENDAR_CURATED: &str = "SELECT outbound_date,inbound_date,per_traveler_fare*?1 AS min_total_fare,per_traveler_fare AS min_per_traveler_fare,currency,observed_at,itinerary_json,outbound_origin,inbound_origin FROM curated_flight_offers WHERE published=1 AND journey_role='complete' AND outbound_origin=?2 AND outbound_destination=?3 AND COALESCE(inbound_origin,'')=COALESCE(?4,'') AND COALESCE(inbound_destination,'')=COALESCE(?5,'') AND cabin_class=?6 AND outbound_date BETWEEN ?7 AND ?8 AND (?9 IS NULL OR outbound_date=?9) ORDER BY outbound_date ASC,per_traveler_fare ASC";
 pub const STOREFRONT: &str = "SELECT * FROM curated_flight_offers WHERE published=1 AND outbound_date>=?1 AND ((inbound_origin IS NULL AND (outbound_destination IN ('MED','JED') OR outbound_origin IN ('MED','JED'))) OR (inbound_origin IS NOT NULL AND outbound_destination IN ('MED','JED') AND inbound_origin IN ('MED','JED'))) ORDER BY priority ASC,outbound_date ASC,per_traveler_fare ASC,id ASC LIMIT ?2";
@@ -23,6 +33,8 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
   return Response::from_json(&storefront_board(&rows,&origin,ms,&now,all));
  }
  if calendar{
+  // Legacy calendar refresh is best effort; migration-provisioned tables are used.
+  let _ = cleanup_cache(&db,&now).await;
   let params=req.url()?.query_pairs().map(|(k,v)|(k.into_owned(),v.into_owned())).collect();let Some(q)=CalendarQuery::parse(&params)else{return err(400,"INVALID_CALENDAR_QUERY")};
   let o=s(&q.outbound_origin);let d=s(&q.outbound_destination);let i=opt(q.inbound_origin.as_deref());let j=opt(q.inbound_destination.as_deref());let cabin=s(&q.cabin);let from=s(&q.from);let to=s(&q.to);let selected=opt(q.selected.as_deref());
   let cache=db.prepare(CALENDAR_CACHE).bind(&[o.clone(),d.clone(),i.clone(),j.clone(),s(&q.signature),cabin.clone(),from.clone(),to.clone(),selected.clone(),s(&now[..10])])?.all().await?.results::<Value>()?;

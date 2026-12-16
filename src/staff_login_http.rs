@@ -7,7 +7,7 @@ use worker::{Env,Request,Response,Result};
 const STATE:&str="SELECT credential_version,password_salt,password_hash FROM staff_recovery_state WHERE id=1";
 #[derive(Deserialize,PartialEq,Eq)]struct State{credential_version:u64,password_salt:Option<String>,password_hash:Option<String>}
 fn err(status:u16,error:&str)->Result<Response>{Ok(Response::from_json(&json!({"error":error}))?.with_status(status))}
-fn setting(env:&Env,key:&str)->String{
+pub(crate) fn setting(env:&Env,key:&str)->String{
  let raw=env.secret(key).ok().map(|v|v.to_string()).or_else(||env.var(key).ok().map(|v|v.to_string())).unwrap_or_default();
  let value=raw.trim();if value.len()>1&&((value.starts_with('"')&&value.ends_with('"'))||(value.starts_with('\'')&&value.ends_with('\''))){value[1..value.len()-1].trim().to_owned()}else{value.to_owned()}
 }

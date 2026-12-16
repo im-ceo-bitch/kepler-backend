@@ -42,7 +42,8 @@
     },
     {
       "path": "/api/package/client/account/booking-session",
-      "state": "not-migrated"
+      "state": "Rust candidate; booking contact proof, existing owner rules and bound session; local SQL; WASM/HTTP pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/email/confirm",
@@ -109,15 +110,18 @@
     },
     {
       "path": "/api/package/client/account/phone/confirm",
-      "state": "not-migrated"
+      "state": "Rust candidate: booking grant, SMS verification; preview mutation limited to unestablished accounts; WASM/HTTP pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/phone/start",
-      "state": "not-migrated"
+      "state": "Rust candidate: booking grant, SMS verification; preview mutation limited to unestablished accounts; WASM/HTTP pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/phone/status",
-      "state": "not-migrated"
+      "state": "Rust candidate: booking grant, SMS verification; preview mutation limited to unestablished accounts; WASM/HTTP pending",
+      "method": "GET"
     },
     {
       "path": "/api/package/client/account/public-card",
@@ -213,6 +217,21 @@
       "path": "/api/auth/staff/login",
       "method": "POST",
       "state": "Rust candidate: signed legacy cookie and recovered password version; WASM/HTTP pending"
+    },
+    {
+      "path": "/api/auth/staff/recovery/start",
+      "method": "POST",
+      "state": "Rust candidate: owner-only staff recovery, original OTP/rate/credential version semantics; preview no delivery; SQL passed, WASM/HTTP pending"
+    },
+    {
+      "path": "/api/auth/staff/recovery/confirm",
+      "method": "POST",
+      "state": "Rust candidate: owner-only staff recovery, original OTP/rate/credential version semantics; preview no delivery; SQL passed, WASM/HTTP pending"
+    },
+    {
+      "path": "/api/package/public/id/:iumrahID",
+      "method": "GET",
+      "state": "Rust candidate: signed public projection from canonical Business resolver, local SQL and source oracle fixtures; WASM/HTTP pending"
     }
   ]
 }

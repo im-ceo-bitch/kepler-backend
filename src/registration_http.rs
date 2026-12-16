@@ -71,7 +71,7 @@ async fn provisional(db:&D1Database,q:&Queries,normalized:&str,display:&str,firs
  if rows.len()==1{let id=rows[0].id;if sms{db.prepare(SMS_NAMES).bind(&[n(id),s(first),s(last),s(&name),s(display),s(now)])?.run().await?;}return Ok(id);}
  db.prepare(q.new).bind(&[s(display),s(first),s(last),s(&name),s(now)])?.first::<Id>(None).await?.map(|v|v.id).ok_or_else(||worker::Error::RustError("ACCOUNT_CREATION_FAILED".into()))
 }
-async fn booking_owner(req:&Request,env:&Env,db:&D1Database,booking:&str)->Result<std::result::Result<u64,(u16,&'static str)>>{
+pub(crate) async fn booking_owner(req:&Request,env:&Env,db:&D1Database,booking:&str)->Result<std::result::Result<u64,(u16,&'static str)>>{
  let token=clean(&req.headers().get("x-booking-token")?.unwrap_or_default(),180);
  if booking.is_empty()||!(24..=128).contains(&token.encode_utf16().count()){return Ok(Err((401,"BOOKING_PROOF_INVALID")));}
  let Ok(bookings)=env.d1("BOOKINGS_DB")else{return Ok(Err((503,"BOOKINGS_DB_NOT_CONFIGURED")))};

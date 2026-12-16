@@ -1,4 +1,5 @@
 //! Legacy-compatible identity primitives. No user secrets in source or logs.
+pub mod public_card;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};
@@ -29,6 +30,15 @@ fn mac(secret: &str, message: &str) -> Option<HmacSha256> {
     let mut mac = HmacSha256::new_from_slice(secret.as_bytes()).ok()?;
     mac.update(message.as_bytes());
     Some(mac)
+}
+/// Legacy staff recovery challenge and salt are 24 random bytes encoded as hex.
+pub fn random_staff_hex() -> Option<String> {
+    let mut bytes=[0u8;24]; getrandom::getrandom(&mut bytes).ok()?;
+    Some(bytes.iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join(""))
+}
+pub fn staff_recovery_digest(secret:&str,address:&str,challenge:&str,code:&str)->Option<String>{
+    let bytes=mac(secret,&format!("staff-recovery-v1:{address}:{challenge}:{code}"))?.finalize().into_bytes();
+    Some(bytes.iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join(""))
 }
 pub fn recovered_staff_password_digest(password: &str, salt: &str, secret: &str) -> Option<String> {
     if salt.is_empty() || salt.len() > 256 || !(12..=128).contains(&password.encode_utf16().count()) { return None; }

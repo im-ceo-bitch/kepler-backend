@@ -1,0 +1,266 @@
+[
+  {
+    "row": {
+      "booking_id": "legacy",
+      "booking_number": 7,
+      "status": "paid",
+      "updated_at": "2026-01-01"
+    },
+    "payload": {
+      "booking": {
+        "input": {
+          "originCode": "TAS",
+          "arrivalAirportCode": "JED",
+          "startDate": "2026-01-02"
+        },
+        "selectionDetails": {
+          "flight": {
+            "airline": "Airline",
+            "returnOrigin": "MED",
+            "outboundDepartureTime": "10:00"
+          },
+          "makkahHotel": {
+            "name": "Hotel"
+          }
+        },
+        "secret": "private"
+      }
+    },
+    "person": {
+      "id": 123456,
+      "first_name": "Test",
+      "last_name": "Pilgrim",
+      "display_name": ""
+    },
+    "expected": {
+      "ok": true,
+      "identity": {
+        "iumrahID": "00123456",
+        "displayName": "Test Pilgrim",
+        "verified": true
+      },
+      "trips": [
+        {
+          "bookingID": "legacy",
+          "bookingDisplayNumber": "#0007",
+          "status": "booking_confirmed",
+          "startDate": "2026-01-02",
+          "endDate": null,
+          "updatedAt": "2026-01-01",
+          "completedAt": null,
+          "route": {
+            "origin": "TAS",
+            "destination": "JED",
+            "returnOrigin": "MED",
+            "returnDestination": "TAS"
+          },
+          "flight": {
+            "airline": "Airline",
+            "summary": "Airline",
+            "outboundAt": "10:00",
+            "outboundArrivalAt": null,
+            "inboundAt": null,
+            "inboundArrivalAt": null
+          },
+          "hotels": {
+            "makkah": "Hotel",
+            "madinah": null
+          }
+        }
+      ]
+    }
+  },
+  {
+    "row": {
+      "booking_id": "modern",
+      "booking_number": "123",
+      "status": "completed",
+      "updated_at": "2026-01-01",
+      "end_date": "2026-01-08"
+    },
+    "payload": {
+      "generatorTrace": {
+        "outbound": {
+          "origin": "SKD",
+          "destination": "JED",
+          "airline": "New",
+          "departureAt": "08:00",
+          "arrivalAt": "12:00"
+        },
+        "inbound": {
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "13:00",
+          "arrivalAt": "17:00"
+        },
+        "madinahHotel": {
+          "hotelName": "Trace Hotel"
+        }
+      },
+      "selectionDetails": {
+        "flight": {
+          "airline": "Old"
+        }
+      },
+      "hotelNames": {
+        "makkah": "First"
+      },
+      "hotelSelection": {
+        "hotelName": "Second"
+      }
+    },
+    "person": {
+      "id": 123456,
+      "first_name": "Test",
+      "last_name": "Pilgrim",
+      "display_name": ""
+    },
+    "expected": {
+      "ok": true,
+      "identity": {
+        "iumrahID": "00123456",
+        "displayName": "Test Pilgrim",
+        "verified": true
+      },
+      "trips": [
+        {
+          "bookingID": "modern",
+          "bookingDisplayNumber": "#0123",
+          "status": "completed",
+          "startDate": null,
+          "endDate": "2026-01-08",
+          "updatedAt": "2026-01-01",
+          "completedAt": "2026-01-01",
+          "route": {
+            "origin": "SKD",
+            "destination": "JED",
+            "returnOrigin": "MED",
+            "returnDestination": "TAS"
+          },
+          "flight": {
+            "airline": "New",
+            "summary": "New",
+            "outboundAt": "08:00",
+            "outboundArrivalAt": "12:00",
+            "inboundAt": "13:00",
+            "inboundArrivalAt": "17:00"
+          },
+          "hotels": {
+            "makkah": "First",
+            "madinah": "Trace Hotel"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "row": {
+      "booking_id": "empty",
+      "status": "new"
+    },
+    "payload": {},
+    "person": {
+      "id": 123456,
+      "first_name": "Test",
+      "last_name": "Pilgrim",
+      "display_name": ""
+    },
+    "expected": {
+      "ok": true,
+      "identity": {
+        "iumrahID": "00123456",
+        "displayName": "Test Pilgrim",
+        "verified": true
+      },
+      "trips": [
+        {
+          "bookingID": "empty",
+          "bookingDisplayNumber": null,
+          "status": "availability_check",
+          "startDate": null,
+          "endDate": null,
+          "updatedAt": null,
+          "completedAt": null,
+          "route": {
+            "origin": null,
+            "destination": null,
+            "returnOrigin": null,
+            "returnDestination": null
+          },
+          "flight": {
+            "airline": null,
+            "summary": null,
+            "outboundAt": null,
+            "outboundArrivalAt": null,
+            "inboundAt": null,
+            "inboundArrivalAt": null
+          },
+          "hotels": {
+            "makkah": null,
+            "madinah": null
+          }
+        }
+      ]
+    }
+  },
+  {
+    "row": {
+      "booking_id": "other",
+      "status": "documents_ready",
+      "booking_number": 0
+    },
+    "payload": {
+      "flight": "Summary",
+      "route": {
+        "originCode": "TAS",
+        "returnOrigin": "MED"
+      },
+      "madinahHotelSelection": {
+        "hotelName": "Selection Hotel"
+      }
+    },
+    "person": {
+      "id": 123456,
+      "first_name": "Test",
+      "last_name": "Pilgrim",
+      "display_name": ""
+    },
+    "expected": {
+      "ok": true,
+      "identity": {
+        "iumrahID": "00123456",
+        "displayName": "Test Pilgrim",
+        "verified": true
+      },
+      "trips": [
+        {
+          "bookingID": "other",
+          "bookingDisplayNumber": null,
+          "status": "ready_to_travel",
+          "startDate": null,
+          "endDate": null,
+          "updatedAt": null,
+          "completedAt": null,
+          "route": {
+            "origin": "TAS",
+            "destination": null,
+            "returnOrigin": "MED",
+            "returnDestination": "TAS"
+          },
+          "flight": {
+            "airline": "Summary",
+            "summary": "Summary",
+            "outboundAt": null,
+            "outboundArrivalAt": null,
+            "inboundAt": null,
+            "inboundArrivalAt": null
+          },
+          "hotels": {
+            "makkah": null,
+            "madinah": "Selection Hotel"
+          }
+        }
+      ]
+    }
+  }
+]

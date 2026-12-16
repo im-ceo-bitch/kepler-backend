@@ -30,4 +30,31 @@ class FlightSQL(unittest.TestCase):
                 with sqlite3.connect(path,timeout=10) as db: return db.execute(SQL['QUOTA_RESERVE'],('2026-12-15',5,'primary',1000)).fetchone() is not None
             with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool: results=list(pool.map(reserve,range(32)))
             self.assertEqual(sum(results),5)
+HUB=dict(re.findall(r'pub const (\w+): &str =\s*"([^"]+)";', (ROOT/'src/flight_hub_http.rs').read_text()))
+class FlightHubSQL(unittest.TestCase):
+    def setUp(self):
+        self.db=sqlite3.connect(':memory:');self.db.executescript((ROOT/'tests/fixtures/flight-hub-schema.sql').read_text());self.addCleanup(self.db.close)
+        self.day=self.db.execute("SELECT date('now','+5 hours','+1 day')").fetchone()[0];self.now=self.db.execute("SELECT strftime('%Y-%m-%dT%H:%M:%fZ','now')").fetchone()[0]
+        self.key='HY|HY335|TAS|JED|'+self.day
+        for f,o,d,key in [('f','TAS','JED',self.key),('segment','TAS','DOH','HY|HY123|TAS|DOH|'+self.day)]:
+            self.db.execute('INSERT INTO flights(id,flight_key,airline_code,flight_number,origin,destination,departure_date,departure_at,arrival_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',(f,key,'HY','HY335',o,d,self.day,self.day+'T01:00:00Z',self.day+'T06:00:00Z',self.now,self.now))
+        self.db.execute('INSERT INTO flight_offers(id,flight_id,provider,amount_minor,currency,price_scope,checked_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)',('offer','f','ignav',10000,'USD','api_observed_not_bookable',self.now,self.now,self.now))
+        self.db.execute('INSERT INTO price_history(id,offer_id,amount_minor,currency,observed_at,provider) VALUES(?,?,?,?,?,?)',('h','offer',9000,'USD',self.now,'ignav'))
+    def sql(self,k,*a):return self.db.execute(HUB[k],a).fetchall()
+    def test_public_window_and_itinerary_routes(self):
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flights f WHERE '+HUB['FLIGHT_WHERE']).fetchone(),(2,));self.assertEqual(self.db.execute('SELECT id FROM flight_itineraries WHERE '+HUB['ITINERARY_WHERE']).fetchall(),[('direct:f',)])
+    def test_offer_and_previous_price(self):
+        row=self.sql('FLIGHT_OFFERS','f')[0];self.assertEqual(row[2],10000);self.assertEqual(row[-1],9000);self.assertEqual(self.sql('FLIGHT_OFFERS','segment'),[])
+    def test_itinerary_detail(self):
+        self.assertEqual(self.sql('SEGMENTS','direct:f')[0][:2],(0,'through'));self.assertEqual(len(self.sql('ITINERARY_OFFERS','direct:f')),1);self.assertEqual(self.sql('BUNDLES','direct:f'),[])
+    def test_counts_and_status(self):
+        self.assertEqual(self.sql('COUNTS')[0],(2,1,0,0,1));self.assertEqual(self.sql('TRACKED'),[('HY',2)]);self.assertEqual(self.sql('SEARCH_RUNS'),[]);self.assertEqual(self.sql('LAST_RUNS'),[])
+    def test_history_scoped(self):
+        self.assertEqual(self.sql('HISTORY_FLIGHT',self.key)[0][0],'f');self.assertEqual(len(self.sql('HISTORY_OFFERS','f')),1);self.assertEqual(len(self.sql('HISTORY_OBSERVATIONS','f')),1);self.assertEqual(self.sql('HISTORY_EVENTS','f'),[]);self.assertEqual(self.sql('HISTORY_ATTEMPTS',self.key),[]);self.assertEqual(self.sql('HISTORY_OBSERVATIONS','segment'),[])
+    def test_discoveries_expired_linked_other_source(self):
+        for key,source,expiry,linked in [('active','aviasales_data','2099-01-01',None),('old','aviasales_data','2000-01-01',None),('linked','aviasales_data','2099-01-01','direct:f'),('other','ignav_discovery','2099-01-01',None)]:
+            self.db.execute('INSERT INTO flight_discovery_cache(source,discovery_key,origin,destination,departure_date,observed_at,expires_at,linked_itinerary_id) VALUES(?,?,?,?,?,?,?,?)',(source,key,'TAS','JED',self.day,self.now,expiry,linked))
+        data=self.db.execute(HUB['DISCOVERY_SELECT']+' WHERE '+HUB['DISCOVERY_WHERE']).fetchall();self.assertEqual([r[0] for r in data],['active'])
+    def test_pagination_bound_parameters(self):
+        w=HUB['FLIGHT_WHERE']+' AND f.origin=?';self.assertEqual(self.db.execute('SELECT f.id FROM flights f WHERE '+w+' ORDER BY f.departure_date,f.departure_at,f.flight_key LIMIT ? OFFSET ?',('TAS',1,1)).fetchall().__len__(),1);self.assertEqual(self.db.execute('SELECT f.id FROM flights f WHERE '+w,("' OR 1=1 --",)).fetchall(),[])
 if __name__=='__main__':unittest.main(verbosity=2)

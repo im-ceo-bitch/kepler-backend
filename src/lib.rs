@@ -15,9 +15,17 @@ mod otp_login_http;
 #[cfg(target_arch = "wasm32")]
 mod registration_http;
 #[cfg(target_arch = "wasm32")]
+mod booking_phone_http;
+#[cfg(target_arch = "wasm32")]
+mod booking_session_http;
+#[cfg(target_arch = "wasm32")]
 mod primary_recovery_http;
 #[cfg(target_arch = "wasm32")]
 mod staff_login_http;
+#[cfg(target_arch = "wasm32")]
+mod staff_recovery_http;
+#[cfg(target_arch = "wasm32")]
+mod public_identity_http;
 #[cfg(target_arch = "wasm32")]
 mod security_http;
 #[cfg(target_arch = "wasm32")]
@@ -36,6 +44,8 @@ mod flight_search_http;
 mod aviasales_http;
 #[cfg(target_arch = "wasm32")]
 mod flight_catalog_http;
+#[cfg(target_arch = "wasm32")]
+mod flight_hub_http;
 #[cfg(target_arch = "wasm32")]
 mod aero_provider;
 #[cfg(target_arch = "wasm32")]
@@ -112,8 +122,28 @@ mod edge {
                 Ok(response) => response,
                 Err(_) => Response::from_json(&serde_json::json!({"error":"IDENTITY_STORAGE_UNAVAILABLE"}))?.with_status(503),
             }
+        } else if super::staff_recovery_http::is_path(&path) {
+            match super::staff_recovery_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"STAFF_RECOVERY_DB_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::public_identity_http::is_path(&path) {
+            match super::public_identity_http::dispatch(&req, &env).await {
+                Ok(response) => response,
+                Err(_) => { let mut r=Response::from_json(&serde_json::json!({"ok":false,"error":"IDENTITY_UNAVAILABLE"}))?.with_status(503);r.headers_mut().set("referrer-policy","no-referrer")?;r },
+            }
         } else if super::primary_recovery_http::is_path(&path) {
             match super::primary_recovery_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if path == "/api/package/client/account/booking-session" {
+            match super::booking_session_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::booking_phone_http::is_path(&path) {
+            match super::booking_phone_http::dispatch(req, &env).await {
                 Ok(response) => response,
                 Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
             }
@@ -177,6 +207,11 @@ mod edge {
                 Ok(response) => response,
                 Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"FLIGHT_CATALOG_UNAVAILABLE"}))?.with_status(503),
             }
+         } else if super::flight_hub_http::is_path(&path) {
+            match super::flight_hub_http::dispatch(&req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"SERVER_ERROR"}))?.with_status(500),
+            }
         } else if super::flight_catalog_http::is_path(&path) {
             match super::flight_catalog_http::dispatch(req, &env).await {
                 Ok(response) => response,
@@ -211,7 +246,7 @@ mod edge {
         headers.set("x-content-type-options", "nosniff")?;
         headers.set("x-robots-tag", "noindex, nofollow")?;
         headers.set("x-kepler-environment", "preview")?;
-        if status == 405 && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::account_links_http::is_path(&path) && !super::aviasales_http::is_path(&path) && path != "/api/package/flights/search" && !super::device_registration_http::is_path(&path) && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && path != "/api/auth/staff/login" && !super::primary_recovery_http::is_path(&path) && !super::registration_http::is_path(&path) && !super::otp_login_http::is_path(&path) && !super::contact_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) {
+        if status == 405 && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::account_links_http::is_path(&path) && !super::aviasales_http::is_path(&path) && path != "/api/package/flights/search" && !super::device_registration_http::is_path(&path) && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_hub_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && path != "/api/auth/staff/login" && !super::staff_recovery_http::is_path(&path) && !super::public_identity_http::is_path(&path) && !super::primary_recovery_http::is_path(&path) && path != "/api/package/client/account/booking-session" && !super::booking_phone_http::is_path(&path) && !super::registration_http::is_path(&path) && !super::otp_login_http::is_path(&path) && !super::contact_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) {
             headers.set("allow", "GET, HEAD")?;
         }
         Ok(response)

@@ -54,6 +54,41 @@
     {
       "path": "/api/package/airports/board",
       "state": "not-migrated"
+    },
+    {
+      "path": "/health",
+      "method": "GET",
+      "state": "Rust candidate; public read-only projection on canonical FLIGHTS_DB; preview fixtures only; WASM/HTTP pending"
+    },
+    {
+      "path": "/v1/public/status",
+      "method": "GET",
+      "state": "Rust candidate; public read-only projection on canonical FLIGHTS_DB; preview fixtures only; WASM/HTTP pending"
+    },
+    {
+      "path": "/v1/public/flights",
+      "method": "GET",
+      "state": "Rust candidate; public read-only projection on canonical FLIGHTS_DB; preview fixtures only; WASM/HTTP pending"
+    },
+    {
+      "path": "/v1/public/itineraries",
+      "method": "GET",
+      "state": "Rust candidate; public read-only projection on canonical FLIGHTS_DB; preview fixtures only; WASM/HTTP pending"
+    },
+    {
+      "path": "/v1/public/itineraries/:id",
+      "method": "GET",
+      "state": "Rust candidate; public read-only projection on canonical FLIGHTS_DB; preview fixtures only; WASM/HTTP pending"
+    },
+    {
+      "path": "/v1/public/discoveries",
+      "method": "GET",
+      "state": "Rust candidate; public read-only projection on canonical FLIGHTS_DB; preview fixtures only; WASM/HTTP pending"
+    },
+    {
+      "path": "/v1/public/price-history",
+      "method": "GET",
+      "state": "Rust candidate; public read-only projection on canonical FLIGHTS_DB; preview fixtures only; WASM/HTTP pending"
     }
   ]
 }

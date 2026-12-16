@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 SQL=dict(re.findall(r'pub const (\w+): &str = "([^"]+)";', (ROOT/'src/flight_search_http.rs').read_text()))
+SQL.update(dict(re.findall(r'pub const (\w+): &str = "([^"]+)";', (ROOT/'src/flight_catalog_http.rs').read_text())))
 T0='2026-12-16T08:00:00.000Z'
 T1='2026-12-16T08:00:35.000Z'
 T2='2026-12-16T08:01:10.000Z'
@@ -65,4 +66,10 @@ class Cache(unittest.TestCase):
             with self.db:
                 self.cache();self.calendar();self.db.execute('INSERT INTO flight_calendar_fares(calendar_key) VALUES(?)',('bad',))
         self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flight_search_cache').fetchone(),(0,));self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flight_calendar_fares').fetchone(),(0,))
+    def test_cleanup_search_expiry(self):
+        self.cache();self.execute('CLEAN_SEARCH',T2,'2026-12-16');self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flight_search_cache').fetchone(),(1,));self.execute('CLEAN_SEARCH',T3,'2026-12-16');self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flight_search_cache').fetchone(),(0,))
+    def test_cleanup_departed(self):
+        self.cache();self.calendar();self.execute('CLEAN_SEARCH',T0,'2099-01-03');self.execute('CLEAN_CALENDAR','2099-01-03');self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flight_search_cache').fetchone(),(0,));self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flight_calendar_fares').fetchone(),(0,))
+    def test_cleanup_calendar_and_locks_boundaries(self):
+        self.calendar();self.acquire();self.execute('CLEAN_CALENDAR','2099-01-02');self.execute('CLEAN_LOCKS',T0);self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flight_calendar_fares').fetchone(),(1,));self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flight_search_locks').fetchone(),(1,));self.execute('CLEAN_LOCKS',T1);self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flight_search_locks').fetchone(),(0,));self.execute('CLEAN_CALENDAR','2099-01-03');self.assertEqual(self.db.execute('SELECT COUNT(*) FROM flight_calendar_fares').fetchone(),(0,))
 if __name__=='__main__':unittest.main()

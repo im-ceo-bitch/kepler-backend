@@ -3,6 +3,7 @@
 pub mod search_cache;
 pub mod aviasales;
 pub mod ignav;
+pub mod hub_public;
 use chrono::{DateTime, NaiveDate, NaiveDateTime, TimeDelta};
 use serde_json::{json, Map, Value};
 
