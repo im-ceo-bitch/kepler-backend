@@ -37,7 +37,12 @@ async fn deliver(env:&Env,to:&str,code:&str,locale:&str)->Result<bool>{
     let controller=worker::AbortController::default();let signal=controller.signal();
     let fetch = Fetch::Request(req);
     let work=Box::pin(fetch.send_with_signal(&signal));let timeout=Box::pin(worker::Delay::from(std::time::Duration::from_secs(8)));
-    match futures_util::future::select(work,timeout).await{futures_util::future::Either::Left((res,_))=>Ok((200..300).contains(&res?.status_code())),futures_util::future::Either::Right((_,pending))=>{controller.abort();drop(pending);Ok(false)}}
+    // Drop the select temporary before the Fetch and AbortSignal it borrows.
+    let outcome = match futures_util::future::select(work,timeout).await {
+        futures_util::future::Either::Left((res,_))=>Ok((200..300).contains(&res?.status_code())),
+        futures_util::future::Either::Right((_,pending))=>{controller.abort();drop(pending);Ok(false)}
+    };
+    outcome
 }
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     let start=req.path().ends_with("/start");if req.method().to_string()!="POST"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}

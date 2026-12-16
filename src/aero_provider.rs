@@ -43,10 +43,13 @@ async fn fetch_provider(q:&DetailQuery,c:&Credential,timeout:u64)->Result<Provid
         Ok(ProviderReply{status,headers,payload})
     });
     let timer=Box::pin(Delay::from(Duration::from_millis(timeout)));
-    match select(work,timer).await {
+    // Keep the select temporary inside a statement so the pending future is
+    // dropped before its borrowed AbortSignal (Rust 2021, E0597).
+    let outcome = match select(work,timer).await {
         Either::Left((result,_))=>result,
         Either::Right((_,pending))=>{controller.abort();drop(pending);Err(worker::Error::RustError("provider timeout".into()))}
-    }
+    };
+    outcome
 }
 /// No credential values, provider URLs or errors are logged or returned.
 /// D1 ledger names/keys match the unified legacy engine, to prevent duplicate budgets.
