@@ -11,21 +11,26 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: kepler-backend-update-main
-  cancel-in-progress: false
-
+# Serialize extraction/publishing; deployment has the same mutation lock at job level.
+# Read latest main when the job starts, not a stale push event snapshot.
 jobs:
-  prepare:
+  apply:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: kepler-backend-main-mutation
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: main
+          fetch-depth: 1
           persist-credentials: false
-      - name: Validate ZIP and prepare atomic Git patch
+      - name: Validate and stage ZIP updates (no compiler, no uploaded code executed)
         shell: bash
         run: |
           set -euo pipefail
@@ -34,15 +39,11 @@ jobs:
           from pathlib import Path
 
           root = Path.cwd().resolve()
-          archives = sorted(p for p in root.iterdir() if re.fullmatch(
-              r'kepler-backend-(?:stage|update)-[A-Za-z0-9._-]+\.zip', p.name))
-          if len(archives) != 1:
-              raise SystemExit('Upload exactly one Kepler Backend ZIP; found ' + str(len(archives)))
-          archive = archives[0]
           MAX_TOTAL = 128 * 1024 * 1024
           MAX_FILE = 32 * 1024 * 1024
-          if archive.is_symlink() or not archive.is_file() or archive.stat().st_size > MAX_TOTAL:
-              raise SystemExit('Invalid ZIP file')
+          PROTECTED = {'scripts/apply_update.py', 'scripts/test_update.py',
+                       'scripts/quality_gate.sh', 'scripts/release_foundation.py', 'scripts/check_preview.py',
+                       'wrangler.json', 'wrangler.toml', 'wrangler.jsonc', 'rust-toolchain.toml'}
 
           def sha(data):
               return hashlib.sha256(data).hexdigest()
@@ -85,166 +86,179 @@ jobs:
                   raise ValueError('Invalid STAGE: ' + str(text))
               return int(text)
 
-          with zipfile.ZipFile(archive) as z:
-              entries = z.infolist()
-              if not entries or len(entries) > 5000:
-                  raise ValueError('Invalid ZIP member count')
-              files, seen, total = {}, set(), 0
-              for info in entries:
-                  name = info.filename.rstrip('/') if info.is_dir() else info.filename
-                  safe_path(name)
-                  mode = stat.S_IFMT(info.external_attr >> 16)
-                  if info.flag_bits & 1 or mode not in (0, stat.S_IFDIR if info.is_dir() else stat.S_IFREG):
-                      raise ValueError('Encrypted or non-regular ZIP entry: ' + name)
-                  if name.casefold() in seen:
-                      raise ValueError('Duplicate ZIP path: ' + name)
-                  seen.add(name.casefold())
-                  if info.is_dir():
-                      continue
-                  total += info.file_size
-                  if total > MAX_TOTAL or info.file_size > MAX_FILE:
-                      raise ValueError('ZIP exceeds extraction limit')
-                  files[name] = z.read(info)  # also validates CRC
-              folded = {n.casefold() for n in files}
-              for name in files:
-                  parts = name.split('/')
-                  if any('/'.join(parts[:i]).casefold() in folded for i in range(1, len(parts))):
-                      raise ValueError('File/directory collision: ' + name)
+          def validate_archive(archive):
+              if archive.is_symlink() or not archive.is_file() or archive.stat().st_size > MAX_TOTAL:
+                  raise ValueError('Invalid ZIP file')
+              with zipfile.ZipFile(archive) as z:
+                  entries = z.infolist()
+                  if not entries or len(entries) > 5000:
+                      raise ValueError('Invalid ZIP member count')
+                  files, seen, total = {}, set(), 0
+                  for info in entries:
+                      name = info.filename.rstrip('/') if info.is_dir() else info.filename
+                      safe_path(name)
+                      mode = stat.S_IFMT(info.external_attr >> 16)
+                      if info.flag_bits & 1 or mode not in (0, stat.S_IFDIR if info.is_dir() else stat.S_IFREG):
+                          raise ValueError('Encrypted or non-regular ZIP entry: ' + name)
+                      if name.casefold() in seen:
+                          raise ValueError('Duplicate ZIP path: ' + name)
+                      seen.add(name.casefold())
+                      if info.is_dir():
+                          continue
+                      total += info.file_size
+                      if total > MAX_TOTAL or info.file_size > MAX_FILE:
+                          raise ValueError('ZIP exceeds extraction limit')
+                      files[name] = z.read(info)  # also validates CRC
+                  folded = {n.casefold() for n in files}
+                  for name in files:
+                      parts = name.split('/')
+                      if any('/'.join(parts[:i]).casefold() in folded for i in range(1, len(parts))):
+                          raise ValueError('File/directory collision: ' + name)
 
-          current = stage_number((root / 'STAGE').read_text().strip()) if (root / 'STAGE').exists() else 0
-          if 'update-manifest.json' in files:
-              m = json.loads(files.pop('update-manifest.json'))
-              if set(m) != {'schema', 'base_stage', 'target_stage', 'files'} or m['schema'] != 1:
-                  raise ValueError('Unsupported delta manifest')
-              if stage_number(m['base_stage']) != current:
-                  raise ValueError('Delta base STAGE does not match repository')
-              target = stage_number(m['target_stage'])
-              if not isinstance(m['files'], dict) or set(m['files']) != set(files) or not files:
-                  raise ValueError('Delta manifest membership mismatch')
-              for name, data in files.items():
-                  if name.startswith('.github/') or not allowed(name):
-                      raise ValueError('Protected delta path: ' + name)
-                  record = m['files'][name]
+              current = stage_number((root / 'STAGE').read_text().strip()) if (root / 'STAGE').exists() else 0
+              if 'update-manifest.json' in files:
+                  m = json.loads(files.pop('update-manifest.json'))
+                  if set(m) != {'schema', 'base_stage', 'target_stage', 'files'} or m['schema'] != 1:
+                      raise ValueError('Unsupported delta manifest')
+                  if stage_number(m['base_stage']) != current:
+                      raise ValueError('Delta base STAGE does not match repository')
+                  target = stage_number(m['target_stage'])
+                  if target > current + 1:
+                      raise ValueError('Delta cannot skip a stage')
+                  if not isinstance(m['files'], dict) or set(m['files']) != set(files) or not files:
+                      raise ValueError('Delta manifest membership mismatch')
+                  for name, data in files.items():
+                      if name in PROTECTED or name.startswith('.github/') or not allowed(name):
+                          raise ValueError('Protected delta path: ' + name)
+                      record = m['files'][name]
+                      dest = destination(name)
+                      before = sha(dest.read_bytes()) if dest.exists() else None
+                      if record != {'before': before, 'after': sha(data)}:
+                          raise ValueError('Delta hash mismatch: ' + name)
+                  if 'STAGE' in files and stage_number(files['STAGE'].decode().strip()) != target:
+                      raise ValueError('Conflicting delta STAGE')
+                  files['STAGE'] = f'{target:02d}\n'.encode()
+              else:
+                  if len(archives) != 1:
+                      raise ValueError('A cumulative snapshot must be uploaded alone')
+                  if 'Cargo.toml' not in files or 'STAGE' not in files:
+                      raise ValueError('Full snapshot must contain Cargo.toml and STAGE in ZIP root')
+                  target = stage_number(files['STAGE'].decode().strip())
+                  valid_manifest = False
+                  for name, data in files.items():
+                      if not re.fullmatch(r'docs/STAGE_[A-Z0-9_]+_MANIFEST\.json', name):
+                          continue
+                      m = json.loads(data)
+                      if str(m.get('stage', '')).lstrip('0') != str(target):
+                          continue
+                      hashes = m.get('sha256', m.get('files'))
+                      if not isinstance(hashes, dict) or set(hashes) != set(files) - {name}:
+                          continue
+                      if all((v.get('sha256') if isinstance(v, dict) else v) == sha(files[n]) for n, v in hashes.items()):
+                          valid_manifest = True
+                          break
+                  if not valid_manifest:
+                      raise ValueError('No complete matching snapshot SHA-256 manifest')
+                  # Never replace or install GitHub workflows from a source ZIP.
+                  for name in list(files):
+                      if name.startswith('.github/workflows/') and name.endswith(('.yml', '.yaml')):
+                          print('Protected workflow skipped:', name)
+                          del files[name]
+                      elif name in PROTECTED:
+                          if not destination(name).is_file() or destination(name).read_bytes() != files[name]:
+                              raise ValueError('Protected CI file requires a reviewed direct commit: ' + name)
+                          del files[name]
+                      elif not allowed(name):
+                          raise ValueError('Protected snapshot path: ' + name)
+              if target < current:
+                  raise ValueError('Refusing STAGE downgrade')
+              for name in files:
+                  destination(name)
+              return target, files
+
+          archives = sorted(p for p in root.iterdir() if re.fullmatch(
+              r'kepler-backend-(?:stage|update)-[A-Za-z0-9._-]+\.zip', p.name))
+          if not archives:
+              print('No pending Kepler ZIP; nothing to extract.')
+              raise SystemExit(0)
+          if len(archives) > 20:
+              raise SystemExit('Too many pending ZIP files (maximum 20)')
+          # Preflight each candidate against current tree. Only a unique compatible delta
+          # can advance the queue. All changes remain disposable until the single push.
+          pending = list(archives)
+          while pending:
+              valid, rejected = [], []
+              for archive in pending:
+                  try:
+                      target, files = validate_archive(archive)
+                      valid.append((archive, target, files))
+                      if len(valid) > 1:
+                          break
+                  except (ValueError, OSError, zipfile.BadZipFile, RuntimeError, KeyError, TypeError) as exc:
+                      rejected.append(f'{archive.name}: {exc}')
+              if len(valid) != 1:
+                  for reason in rejected:
+                      print('Rejected:', reason)
+                  if len(valid) > 1:
+                      print('Ambiguous compatible ZIPs:', ', '.join(x[0].name for x in valid))
+                  raise SystemExit('No unique safe update order. No changes published.')
+              archive, target, files = valid[0]
+              for name, data in sorted(files.items()):
                   dest = destination(name)
-                  before = sha(dest.read_bytes()) if dest.exists() else None
-                  if record != {'before': before, 'after': sha(data)}:
-                      raise ValueError('Delta hash mismatch: ' + name)
-              if 'STAGE' in files and stage_number(files['STAGE'].decode().strip()) != target:
-                  raise ValueError('Conflicting delta STAGE')
-              files['STAGE'] = f'{target:02d}\n'.encode()
-          else:
-              if 'Cargo.toml' not in files or 'STAGE' not in files:
-                  raise ValueError('Full snapshot must contain Cargo.toml and STAGE in ZIP root')
-              target = stage_number(files['STAGE'].decode().strip())
-              valid_manifest = False
-              for name, data in files.items():
-                  if not re.fullmatch(r'docs/STAGE_[A-Z0-9_]+_MANIFEST\.json', name):
-                      continue
-                  m = json.loads(data)
-                  if str(m.get('stage', '')).lstrip('0') != str(target):
-                      continue
-                  hashes = m.get('sha256', m.get('files'))
-                  if not isinstance(hashes, dict) or set(hashes) != set(files) - {name}:
-                      continue
-                  if all((v.get('sha256') if isinstance(v, dict) else v) == sha(files[n]) for n, v in hashes.items()):
-                      valid_manifest = True
-                      break
-              if not valid_manifest:
-                  raise ValueError('No complete matching snapshot SHA-256 manifest')
-              # Never replace or install GitHub workflows from a source ZIP.
-              for name in list(files):
-                  if name.startswith('.github/workflows/') and name.endswith(('.yml', '.yaml')):
-                      print('Protected workflow skipped:', name)
-                      del files[name]
-                  elif not allowed(name):
-                      raise ValueError('Protected snapshot path: ' + name)
-          if target < current:
-              raise ValueError('Refusing STAGE downgrade')
-          for name in files:
-              destination(name)
-          # All validation above completes before candidate files are written.
-          for name, data in sorted(files.items()):
-              dest = destination(name)
-              dest.parent.mkdir(parents=True, exist_ok=True)
-              dest.write_bytes(data)
-              subprocess.run(['git', 'add', '-f', '--', name], check=True)
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  dest.write_bytes(data)
+                  subprocess.run(['git', 'add', '-f', '--', name], check=True)
+              subprocess.run(['git', 'rm', '--', archive.name], check=True)
+              pending.remove(archive)
+              print(f'Prepared {archive.name}: Stage {target:02d}, {len(files)} source files')
+          # Validate the actual release stage and entrypoint without running uploaded code.
+          source = (root / 'src/lib.rs').read_text()
+          match = re.search(r'pub\s+const\s+STAGE\s*:\s*u8\s*=\s*(\d+)\s*;', source)
+          if not match or int(match[1]) != stage_number((root / 'STAGE').read_text().strip()):
+              raise ValueError('STAGE and Rust health contract differ')
           if not (root / 'Cargo.toml').is_file():
               raise ValueError('Cargo workspace missing')
-          # This is only the disposable checkout, not the remote repository.
-          # The ZIP removal is published only after archive validation and extraction succeed.
-          subprocess.run(['git', 'rm', '--', archive.name], check=True)
-          out = Path(os.environ['RUNNER_TEMP']) / 'kepler-verified-patch'
-          out.mkdir(exist_ok=False)
-          with (out / 'update.patch').open('wb') as f:
-              subprocess.run(['git', 'diff', '--cached', '--binary', '--full-index', '--no-ext-diff'], stdout=f, check=True)
-          print(f'Prepared Stage {target:02d}: {len(files)} source files. Nothing pushed.')
+          print('All pending ZIPs validated and staged; no remote changes yet.')
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kepler-verified-patch-${{ github.run_id }}
-          path: ${{ runner.temp }}/kepler-verified-patch/update.patch
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 3
-
-  publish:
-    needs: prepare
-    outputs:
-      published_sha: ${{ steps.publish_zip.outputs.published_sha }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-      - uses: actions/download-artifact@v4
-        with:
-          name: kepler-verified-patch-${{ github.run_id }}
-          path: ${{ runner.temp }}/kepler-verified-patch
-      - name: Publish extracted files and remove uploaded ZIP atomically
-        id: publish_zip
+      - name: Commit and publish atomically
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin main
-          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-            echo 'main changed during extraction; refusing stale update. Run again on current main.'
+          base=$(git rev-parse HEAD)
+          if git diff --cached --quiet; then
+            # A manual re-run can recover a failed dispatch after a successful push.
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              echo "sha=$base" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$base" != "$current" ]]; then
+            echo '::error::main changed during ZIP validation. Re-run Apply on current main; nothing was pushed.'
             exit 1
           fi
-          git apply --index --binary "$RUNNER_TEMP/kepler-verified-patch/update.patch"
-          git diff --cached --stat
           git -c core.hooksPath=/dev/null -c user.name='kepler-ci[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Apply Kepler Backend ZIP update (extraction only)'
-          git push origin HEAD:main
-          echo "published_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-  start-deploy:
-    needs: publish
-    if: ${{ success() && needs.publish.outputs.published_sha != '' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: write
-    steps:
-      - name: Start separate Cloudflare deployment after successful publication
+          # Normal fast-forward push only. No force, reset, merge or silent deletion.
+          gh auth setup-git
+          git -c core.hooksPath=/dev/null push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Dispatch deployment for the exact published revision
+        if: steps.publish.outputs.sha != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          PUBLISHED_SHA: ${{ needs.publish.outputs.published_sha }}
+          PUBLISHED_SHA: ${{ steps.publish.outputs.sha }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$PUBLISHED_SHA" =~ ^[0-9a-f]{40}$ ]]
-          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          if [ "$current_sha" != "$PUBLISHED_SHA" ]; then
-            echo '::error::main changed after ZIP publication; refusing to dispatch a different revision.'
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$PUBLISHED_SHA" != "$current" ]]; then
+            echo '::error::main advanced; run Deploy on latest main instead of deploying a stale revision.'
             exit 1
           fi
-          # Explicit workflow_dispatch can start another workflow with GITHUB_TOKEN.
-          # A normal push by GITHUB_TOKEN does not trigger a second push workflow.
-          gh api --method POST \
-            "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-iumrah-backend.yml/dispatches" \
-            -f ref=main
-          echo 'Separate Deploy iumrah backend workflow dispatched successfully.'
+          jq -cn --arg sha "$PUBLISHED_SHA" '{ref:"main",inputs:{expected_sha:$sha}}' |
+            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-iumrah-backend.yml/dispatches" --input -
+          echo "Dispatched deployment for $PUBLISHED_SHA"

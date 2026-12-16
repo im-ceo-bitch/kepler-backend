@@ -1,141 +1,181 @@
 name: Deploy iumrah backend
 
-# Install in .github/workflows/deploy-iumrah-backend.yml in kepler-backend.
-# One-click deployment to isolated preview. No form fields.
-# Production remains disabled until Stage 12 acceptance.
-# CI Performance 1.0: cache immutable tools and Rust dependencies; never skip quality gates.
-# The 180s target is advisory (queue, cache misses and remote propagation vary).
+# Stage 06: isolated preview only. Production must remain disabled until acceptance.
+# Manual Run workflow requires no inputs; Apply passes the exact published SHA.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact commit dispatched by ZIP ingestion (leave empty for manual deploy)
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
+
 concurrency:
-  group: kepler-backend-cloudflare-deploy
+  group: kepler-backend-preview-build
   cancel-in-progress: false
 
 env:
   WRANGLER_SEND_METRICS: 'false'
   CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
   CI: 'true'
+  RUSTUP_TOOLCHAIN: '1.100.1'
+  CARGO_INCREMENTAL: '0'
 
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:
       started: ${{ steps.timing.outputs.started }}
-    env:
-      CARGO_INCREMENTAL: '0'
+      artifact: ${{ steps.bundle.outputs.name }}
     steps:
-      - name: Start deployment timer
+      - name: Check requested revision and start timer
         id: timing
-        run: echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+          if [[ -n "$EXPECTED_SHA" && "$EXPECTED_SHA" != "$GITHUB_SHA" ]]; then
+            echo '::error::Dispatched revision differs from workflow revision. Run Deploy on current main.'
+            exit 1
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || { echo '::error::Stale revision; run Deploy on current main.'; exit 1; }
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Release preflight (no Cloudflare credentials)
-        env:
-          TARGET: preview
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import os, re, json
-          from pathlib import Path
-          target = os.environ['TARGET']
-          if target != 'preview':
-              raise SystemExit('Only isolated preview deployment is enabled')
-          if any(Path('.').glob('kepler-backend-stage-*.zip')) or any(Path('.').glob('kepler-backend-update-*.zip')):
-              raise SystemExit('Apply ZIP successfully before deployment')
-          if target == 'production':
-              if Path('STAGE').read_text().strip() != '12' or not re.search(r'pub\s+const\s+PRODUCTION_READY\s*:\s*bool\s*=\s*true\s*;', Path('src/lib.rs').read_text()):
-                  raise SystemExit('Production blocked: Rust Stage 12 not accepted')
-              config = Path('contracts/wrangler-production.json')
-              if not config.is_file():
-                  raise SystemExit('Production blocked: reviewed Cloudflare configuration missing')
-              if json.loads(config.read_text()).get('name') != 'iumrah-backend':
-                  raise SystemExit('Unexpected production Worker')
-              if not Path('contracts/production-release.json').is_file():
-                  raise SystemExit('Production blocked: reviewed migration/release record missing')
-              record = json.loads(Path('contracts/production-release.json').read_text())
-              for key in ('apiParityAccepted','databaseBaselineAccepted','legacyDeploysDisabled','rollbackPlanAccepted'):
-                  if record.get(key) is not True:
-                      raise SystemExit('Production blocked: ' + key)
-          PY
+          shopt -s nullglob
+          pending=(kepler-backend-stage-*.zip kepler-backend-update-*.zip)
+          if ((${#pending[@]})); then
+            echo '::error::Pending ZIP update. Run Apply Kepler Backend ZIP update first.'
+            exit 1
+          fi
+          python3 scripts/release_foundation.py preflight
+          python3 scripts/check_preview.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Prepare Rust toolchain and cache identity
-        id: rust_toolchain
+      - name: Prepare pinned Rust toolchain
+        id: toolchain
         run: |
           set -euo pipefail
-          rustup toolchain install stable --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
-          rustup default stable
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
           rustc -vV
           echo "compiler=$(rustc -vV | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-          echo "platform=$(sha256sum /etc/os-release | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-      - name: Restore pinned worker-build tools
+      - name: Restore worker-build tool cache
         id: worker_cache
         uses: actions/cache/restore@v4
         with:
           path: ~/.kepler-ci/worker-build-0.8.7
-          key: kepler-worker-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.rust_toolchain.outputs.platform }}-${{ steps.rust_toolchain.outputs.compiler }}-0.8.7
-      - name: Install worker-build only when needed
+          key: kepler-worker-build-v3-ubuntu24-${{ runner.arch }}-${{ steps.toolchain.outputs.compiler }}-0.8.7
+      - name: Install worker-build only on cache miss
         run: |
           set -euo pipefail
           toolroot="$HOME/.kepler-ci/worker-build-0.8.7"
-          if [[ ! -x "$toolroot/bin/worker-build" || ! -x "$toolroot/bin/worker-codegen" ]]; then
+          if ! [[ -x "$toolroot/bin/worker-build" && -x "$toolroot/bin/worker-codegen" ]] || ! cargo install --list --root "$toolroot" | grep -Fxq 'worker-build v0.8.7:'; then
             cargo install worker-build --version 0.8.7 --locked --root "$toolroot" --force
-          else
-            echo 'worker-build binaries restored; no compilation of the tool.'
           fi
           test -x "$toolroot/bin/worker-build"
           test -x "$toolroot/bin/worker-codegen"
-          cargo install --list --root "$toolroot" | grep -Fx 'worker-build v0.8.7:'
           echo "$toolroot/bin" >> "$GITHUB_PATH"
-      - name: Save worker-build immediately after installation
+      - name: Save worker-build immediately
         if: steps.worker_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ~/.kepler-ci/worker-build-0.8.7
           key: ${{ steps.worker_cache.outputs.cache-primary-key }}
-      - name: Install pinned Wrangler (no Cloudflare credentials)
-        run: npm install --global wrangler@4.107.0 --no-audit --no-fund
-      - name: Resolve dependencies if Cargo.lock is absent
+      - name: Restore pinned Wrangler installation
+        id: wrangler_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.kepler-ci/wrangler-4.107.0
+          key: kepler-wrangler-v3-ubuntu24-${{ runner.arch }}-node22-4.107.0
+      - name: Prepare Wrangler 4.107.0
         run: |
           set -euo pipefail
-          if [ ! -f Cargo.lock ]; then
+          prefix="$HOME/.kepler-ci/wrangler-4.107.0"
+          if ! node -e 'process.exit(require(process.argv[1]).version === "4.107.0" ? 0 : 1)' "$prefix/node_modules/wrangler/package.json" 2>/dev/null || [[ ! -x "$prefix/node_modules/.bin/wrangler" ]]; then
+            npm install --prefix "$prefix" --save-exact wrangler@4.107.0 --no-audit --no-fund
+          fi
+          "$prefix/node_modules/.bin/wrangler" --version
+          echo "$prefix/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Save Wrangler installation
+        if: steps.wrangler_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.kepler-ci/wrangler-4.107.0
+          key: ${{ steps.wrangler_cache.outputs.cache-primary-key }}
+      - name: Detect committed Cargo.lock
+        id: lock
+        run: |
+          set -euo pipefail
+          if git ls-files --error-unmatch Cargo.lock >/dev/null 2>&1; then
+            test -s Cargo.lock
+            echo 'tracked=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'tracked=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore resolved lock for this exact dependency manifest
+        if: steps.lock.outputs.tracked == 'false'
+        id: lock_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: Cargo.lock
+          key: kepler-lock-v3-${{ steps.toolchain.outputs.compiler }}-${{ hashFiles('Cargo.toml', 'crates/**/Cargo.toml') }}
+      - name: Resolve Cargo dependencies
+        run: |
+          set -euo pipefail
+          if [[ ! -s Cargo.lock ]]; then
             cargo generate-lockfile
           fi
-          test -s Cargo.lock
+          cargo metadata --locked --no-deps --format-version 1 >/dev/null
           sha256sum Cargo.lock > "$RUNNER_TEMP/kepler-lock.sha256"
-      # Cache Cargo dependency artifacts for dev/test/release, Native and WASM.
-      # Workspace crates are still compiled and tested; no final Worker is cached.
-      - name: Restore Rust dependency cache
+      - name: Restore compiled Rust dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          prefix-key: kepler-rust-v1
-          key: worker-build-0.8.7-${{ steps.rust_toolchain.outputs.platform }}
+          prefix-key: kepler-rust-v3
+          key: ubuntu24-worker-build-0.8.7-${{ steps.toolchain.outputs.compiler }}
           cache-bin: 'false'
-          cache-on-failure: 'true'
-      - name: Run all repository quality gates
+          cache-on-failure: 'false'
+      - name: Run all repository quality gates (native, WASM, SQL and HTTP)
         run: bash scripts/quality_gate.sh
-      - name: Verify build and locked dependencies
+      - name: Verify and package tested release
+        id: bundle
         run: |
           set -euo pipefail
           sha256sum -c "$RUNNER_TEMP/kepler-lock.sha256"
-          test -f build/index.js
-          find build -type f -name '*.wasm' -print -quit | grep -q .
-          if find build -type l -print -quit | grep -q .; then exit 1; fi
-      - uses: actions/upload-artifact@v4
+          python3 scripts/release_foundation.py verify
+          release="$RUNNER_TEMP/kepler-release"
+          mkdir -p "$release"
+          cp -a build "$release/build"
+          cp Cargo.lock "$release/Cargo.lock"
+          cp .wrangler/kepler-release.json "$release/kepler-release.json"
+          echo "name=kepler-worker-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - name: Upload verified Worker, manifest and resolved lock
+        uses: actions/upload-artifact@v4
         with:
-          name: kepler-worker-${{ github.sha }}
-          path: build/
+          name: ${{ steps.bundle.outputs.name }}
+          path: ${{ runner.temp }}/kepler-release/
           if-no-files-found: error
-          retention-days: 3
-      - name: Report build timing and tool cache status
+          compression-level: 1
+          retention-days: 7
+      - name: Save successfully tested lockfile when repository has none
+        if: steps.lock.outputs.tracked == 'false' && steps.lock_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: Cargo.lock
+          key: ${{ steps.lock_cache.outputs.cache-primary-key }}
+      - name: Report build duration
         if: always()
         env:
           STARTED: ${{ steps.timing.outputs.started }}
@@ -144,98 +184,106 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$STARTED" =~ ^[0-9]+$ ]] || exit 0
-          elapsed=$(( $(date +%s) - STARTED ))
           {
-            echo '### Kepler build timing'
-            echo "Build steps: ${elapsed}s (before post-job cleanup)"
-            echo "worker-build exact cache hit: ${WORKER_CACHE_HIT:-false}"
+            echo '### Kepler build'
+            echo "Build duration: $(( $(date +%s) - STARTED ))s"
+            echo "worker-build cache hit: ${WORKER_CACHE_HIT:-false}"
             echo "Build status: $BUILD_STATUS"
           } >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     environment: preview
+    # Same mutation lock as ZIP publication. No simultaneous CI update or D1 deployment.
+    concurrency:
+      group: kepler-backend-main-mutation
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - name: Download the exact tested artifact
+        uses: actions/download-artifact@v4
         with:
-          name: kepler-worker-${{ github.sha }}
-          path: build/
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/kepler-release
+      - name: Verify artifact and revision before accessing Cloudflare
+        run: |
+          set -euo pipefail
+          release="$RUNNER_TEMP/kepler-release"
+          test ! -e build
+          if [[ -e Cargo.lock ]]; then cmp Cargo.lock "$release/Cargo.lock"; fi
+          cp -a "$release/build" build
+          cp "$release/Cargo.lock" Cargo.lock
+          python3 scripts/release_foundation.py verify --record "$release/kepler-release.json"
+          python3 scripts/check_preview.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install pinned Wrangler (no Cloudflare credentials)
-        run: npm install --global wrangler@4.107.0 --no-audit --no-fund
-      - name: Check that the validated commit is still main
+      - name: Restore pinned Wrangler installation
+        id: wrangler_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.kepler-ci/wrangler-4.107.0
+          key: kepler-wrangler-v3-ubuntu24-${{ runner.arch }}-node22-4.107.0
+      - name: Prepare Wrangler 4.107.0
+        run: |
+          set -euo pipefail
+          prefix="$HOME/.kepler-ci/wrangler-4.107.0"
+          if ! node -e 'process.exit(require(process.argv[1]).version === "4.107.0" ? 0 : 1)' "$prefix/node_modules/wrangler/package.json" 2>/dev/null || [[ ! -x "$prefix/node_modules/.bin/wrangler" ]]; then
+            npm install --prefix "$prefix" --save-exact wrangler@4.107.0 --no-audit --no-fund
+          fi
+          "$prefix/node_modules/.bin/wrangler" --version
+          echo "$prefix/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Save Wrangler installation
+        if: steps.wrangler_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.kepler-ci/wrangler-4.107.0
+          key: ${{ steps.wrangler_cache.outputs.cache-primary-key }}
+      - name: Check current main before any Cloudflare mutation
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || { echo 'main changed; restart deployment'; exit 1; }
-      - name: Discover or provision D1 and generate deployment config
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || { echo '::error::main changed; run Deploy on current main.'; exit 1; }
+      - name: Discover or provision isolated preview D1 databases
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          TARGET: preview
-          PRODUCTION_ENABLED: ${{ vars.KEPLER_PRODUCTION_ENABLED }}
-          HEALTH_URL: ${{ vars.KEPLER_PRODUCTION_HEALTH_URL }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json, os, re, urllib.request, urllib.error
           from pathlib import Path
-          from urllib.parse import urlencode, urlparse
-          target = os.environ['TARGET']
+          from urllib.parse import urlencode
           account, token = os.environ['CLOUDFLARE_ACCOUNT_ID'], os.environ['CLOUDFLARE_API_TOKEN']
           if not re.fullmatch(r'[0-9a-fA-F]{32}', account) or not token:
-              raise SystemExit('Configure CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in GitHub environment secrets')
-          if target not in ('preview', 'production'):
-              raise SystemExit('Unknown target')
-          production = target == 'production'
+              raise SystemExit('Configure CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in preview environment')
           base = 'https://api.cloudflare.com/client/v4/accounts/' + account
           def cf(method, path, data=None):
-              request = urllib.request.Request(base + path, method=method,
+              req = urllib.request.Request(base + path, method=method,
                   headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'},
                   data=None if data is None else json.dumps(data).encode())
               try:
-                  with urllib.request.urlopen(request, timeout=45) as response:
-                      out = json.load(response)
-              except urllib.error.HTTPError as e:
-                  raise SystemExit(f'Cloudflare {method} {path.split("?")[0]} failed: HTTP {e.code}')
+                  with urllib.request.urlopen(req, timeout=30) as res:
+                      out = json.load(res)
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(f'Cloudflare {method} {path.split("?")[0]}: HTTP {exc.code}')
               if out.get('success') is not True:
-                  raise SystemExit('Cloudflare API did not confirm success')
+                  raise SystemExit(f'Cloudflare {method} {path.split("?")[0]} did not confirm success')
               return out
           mapping = {'HOTELS_DB': ('iumrah-hotels', 'hotels'), 'BOOKINGS_DB': ('iumrah-core', 'core'), 'FLIGHTS_DB': ('iumrah-flights', 'flights')}
-          if production:
-              if os.environ.get('PRODUCTION_ENABLED') != 'true':
-                  raise SystemExit('Production disabled in GitHub environment variables')
-              config = json.loads(Path('contracts/wrangler-production.json').read_text())
-              if config.get('name') != 'iumrah-backend':
-                  raise SystemExit('Unexpected production target')
-              # Confirm that the existing Worker exists. No automatic replacement of missing resources.
-              settings = cf('GET', '/workers/scripts/iumrah-backend/settings')['result']
-              reviewed = config.get('d1_databases', [])
-              if len(reviewed) != 3 or {x.get('binding') for x in reviewed} != set(mapping):
-                  raise SystemExit('Reviewed config must contain exactly the three canonical D1 bindings')
-              live = {b.get('name'): b.get('id') for b in settings.get('bindings', []) if b.get('type') == 'd1'}
-              health = os.environ.get('HEALTH_URL', '')
-              u = urlparse(health)
-              if u.scheme != 'https' or not u.hostname or u.username or u.password or u.query or u.fragment or u.path != '/__kepler/health':
-                  raise SystemExit('Set reviewed KEPLER_PRODUCTION_HEALTH_URL (HTTPS /__kepler/health)')
-          else:
-              # No production bindings, routes, cron, providers or fixture variables.
-              config = {'name': 'kepler-backend-preview', 'compatibility_date': json.loads(Path('wrangler.json').read_text())['compatibility_date'],
-                        'workers_dev': True, 'preview_urls': False, 'routes': [], 'triggers': {'crons': []}}
-              sub = cf('GET', '/workers/subdomain')['result'].get('subdomain', '')
-              if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', sub):
-                  raise SystemExit('Enable a workers.dev subdomain in Cloudflare first')
-              health = f'https://kepler-backend-preview.{sub}.workers.dev/__kepler/health'
-          # Use exact names across all pages, never infer UUIDs.
+          config = json.loads(Path('wrangler.json').read_text())
+          # Use the reviewed preview config, never a production file or custom build hook.
+          config.pop('build')
+          config['keep_vars'] = False
+          sub = cf('GET', '/workers/subdomain')['result'].get('subdomain', '')
+          if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', sub):
+              raise SystemExit('Enable workers.dev subdomain first')
           dbs = {}
           for page in range(1, 1001):
               out = cf('GET', '/d1/database?' + urlencode({'page': page, 'per_page': 100}))
@@ -243,55 +291,56 @@ jobs:
               if not isinstance(rows, list):
                   raise SystemExit('Unexpected D1 list response')
               for row in rows:
-                  name = row.get('name')
-                  if name in dbs and dbs[name] != row.get('uuid'):
-                      raise SystemExit('Ambiguous D1 name')
-                  dbs[name] = row.get('uuid')
+                  name, uuid = row.get('name'), row.get('uuid')
+                  if name in dbs and dbs[name] != uuid:
+                      raise SystemExit('Ambiguous D1 database name')
+                  dbs[name] = uuid
               info = out.get('result_info') or {}
               if not rows or len(rows) < 100 or (info.get('total_pages') and page >= info['total_pages']):
                   break
           else:
               raise SystemExit('D1 pagination limit reached')
-          bindings = []
-          for binding, (prod_name, folder) in mapping.items():
-              name = prod_name if production else 'kepler-preview-' + folder
+          prod_ids = {dbs.get(x[0]) for x in mapping.values()} - {None}
+          bindings, used = [], set()
+          for binding, (_, folder) in mapping.items():
+              name = 'kepler-preview-' + folder
+              # A missing database is provisioned once; existing data is never reset.
               dbid = dbs.get(name)
-              if not dbid:
-                  if production:
-                      raise SystemExit('Existing production D1 not found: ' + name)
+              if name not in dbs:
                   dbid = cf('POST', '/d1/database', {'name': name})['result'].get('uuid')
               if not isinstance(dbid, str) or not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', dbid):
                   raise SystemExit('Invalid D1 UUID for ' + name)
-              if not production and dbid in [dbs.get(v[0]) for v in mapping.values()]:
-                  raise SystemExit('Preview would bind production D1')
-              if production:
-                  item = next(x for x in reviewed if x['binding'] == binding)
-                  if item.get('database_name') != name or item.get('database_id') != dbid or live.get(binding) != dbid:
-                      raise SystemExit('D1 identity mismatch: ' + binding)
+              if dbid in prod_ids or dbid in used:
+                  raise SystemExit('Unsafe/duplicate D1 binding: ' + binding)
+              used.add(dbid)
               folder_path = Path('migrations') / folder
-              if folder_path.is_symlink() or any(p.is_symlink() for p in folder_path.parents):
+              if any(p.is_symlink() for p in (folder_path, *folder_path.parents)):
                   raise SystemExit('Unsafe migrations directory')
-              if production and not folder_path.is_dir():
-                  raise SystemExit('Reviewed production migration directory missing: ' + str(folder_path))
+              if folder_path.exists() and not folder_path.is_dir():
+                  raise SystemExit('Migrations path is not a directory')
               for file in folder_path.glob('*.sql'):
                   if file.is_symlink() or not file.is_file() or not re.fullmatch(r'\d{4,}_[A-Za-z0-9_-]+\.sql', file.name):
                       raise SystemExit('Invalid migration filename: ' + str(file))
-              bindings.append({'binding': binding, 'database_name': name, 'database_id': dbid,
-                               'migrations_dir': str(folder_path), 'migrations_table': 'kepler_rust_migrations'})
-              print('Verified D1: ' + name)
-          # No build hooks or nested configuration at the credential-bearing phase.
-          if production and any(k in config for k in ('env', 'build', 'secrets', 'send_email')):
-              raise SystemExit('Review production configuration: unsupported nested/build/secret keys')
-          config.update({'main': 'build/index.js', 'keep_vars': production, 'd1_databases': bindings})
-          config.pop('build', None)
+              item = {'binding': binding, 'database_name': name, 'database_id': dbid,
+                      'migrations_table': 'kepler_rust_migrations'}
+              if folder_path.is_dir():
+                  item['migrations_dir'] = str(folder_path)
+              bindings.append(item)
+              print('Verified preview D1: ' + name)
+          config['d1_databases'] = bindings
           Path('wrangler.kepler.generated.json').write_text(json.dumps(config, indent=2))
-          Path('.kepler-health-url').write_text(health)
-          # Preview can provision empty D1 databases now. Do not execute fixtures as migrations.
+          Path('.kepler-health-url').write_text(f'https://kepler-backend-preview.{sub}.workers.dev/__kepler/health')
           PY
       - name: Check deployment bundle without publishing
         run: |
           set -euo pipefail
           wrangler deploy --dry-run --config wrangler.kepler.generated.json --outdir "$RUNNER_TEMP/kepler-deploy-dry-run"
+      - name: Recheck main immediately before migrations and Worker deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || { echo '::error::main changed; run Deploy on current main.'; exit 1; }
       - name: Apply versioned D1 migrations (remote)
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -307,7 +356,6 @@ jobs:
               echo "No versioned migrations for $binding; schema unchanged."
               continue
             fi
-            wrangler d1 migrations list "$binding" --remote --config wrangler.kepler.generated.json
             wrangler d1 migrations apply "$binding" --remote --config wrangler.kepler.generated.json
           done
       - name: Deploy tested Rust Worker
@@ -317,31 +365,29 @@ jobs:
         run: |
           set -euo pipefail
           wrangler deploy --config wrangler.kepler.generated.json
-      - name: Verify deployed Rust health endpoint
-        env:
-          TARGET: preview
+      - name: Verify exact deployed Rust release
         run: |
           set -euo pipefail
           url=$(cat .kepler-health-url)
           for attempt in {1..12}; do
-            if curl --silent --show-error --fail --max-time 15 "$url" -o "$RUNNER_TEMP/kepler-health.json"; then
+            if curl --silent --show-error --fail --connect-timeout 5 --max-time 10 "$url" -o "$RUNNER_TEMP/kepler-health.json"; then
               if python3 - "$RUNNER_TEMP/kepler-health.json" <<'PY'
           import json, os, sys
           from pathlib import Path
           h = json.loads(Path(sys.argv[1]).read_text())
           assert h.get('ok') is True and h.get('language') == 'rust'
           assert h.get('stage') == int(Path('STAGE').read_text().strip())
-          if os.environ['TARGET'] == 'production':
-              assert h.get('productionReady') is True
+          assert h.get('productionReady') is False
+          assert h.get('revision') == os.environ['GITHUB_SHA'], 'Unexpected Worker commit'
           PY
               then
-                echo "Rust health check passed ($TARGET)."
+                echo "Verified preview Worker at $GITHUB_SHA"
                 exit 0
               fi
             fi
-            sleep 5
+            if (( attempt < 12 )); then sleep 3; fi
           done
-          echo '::error::Health check failed. Inspect deployment and migration state; do not automatically reverse D1 migrations.'
+          echo '::error::Worker health or revision check failed. Review the deployed Worker and D1 state; do not automatically reverse migrations.'
           exit 1
       - name: Report full deployment timing
         if: always()
