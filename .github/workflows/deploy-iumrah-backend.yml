@@ -3,6 +3,8 @@ name: Deploy iumrah backend
 # Install in .github/workflows/deploy-iumrah-backend.yml in kepler-backend.
 # One-click deployment to isolated preview. No form fields.
 # Production remains disabled until Stage 12 acceptance.
+# CI Performance 1.0: cache immutable tools and Rust dependencies; never skip quality gates.
+# The 180s target is advisory (queue, cache misses and remote propagation vary).
 on:
   workflow_dispatch: {}
 
@@ -22,7 +24,14 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      started: ${{ steps.timing.outputs.started }}
+    env:
+      CARGO_INCREMENTAL: '0'
     steps:
+      - name: Start deployment timer
+        id: timing
+        run: echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -58,13 +67,42 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install Rust and Cloudflare build tools
+      - name: Prepare Rust toolchain and cache identity
+        id: rust_toolchain
         run: |
           set -euo pipefail
           rustup toolchain install stable --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
           rustup default stable
-          cargo install worker-build --version 0.8.7 --locked
-          npm install --global wrangler@4.107.0 --no-audit --no-fund
+          rustc -vV
+          echo "compiler=$(rustc -vV | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "platform=$(sha256sum /etc/os-release | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - name: Restore pinned worker-build tools
+        id: worker_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.kepler-ci/worker-build-0.8.7
+          key: kepler-worker-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.rust_toolchain.outputs.platform }}-${{ steps.rust_toolchain.outputs.compiler }}-0.8.7
+      - name: Install worker-build only when needed
+        run: |
+          set -euo pipefail
+          toolroot="$HOME/.kepler-ci/worker-build-0.8.7"
+          if [[ ! -x "$toolroot/bin/worker-build" || ! -x "$toolroot/bin/worker-codegen" ]]; then
+            cargo install worker-build --version 0.8.7 --locked --root "$toolroot" --force
+          else
+            echo 'worker-build binaries restored; no compilation of the tool.'
+          fi
+          test -x "$toolroot/bin/worker-build"
+          test -x "$toolroot/bin/worker-codegen"
+          cargo install --list --root "$toolroot" | grep -Fx 'worker-build v0.8.7:'
+          echo "$toolroot/bin" >> "$GITHUB_PATH"
+      - name: Save worker-build immediately after installation
+        if: steps.worker_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.kepler-ci/worker-build-0.8.7
+          key: ${{ steps.worker_cache.outputs.cache-primary-key }}
+      - name: Install pinned Wrangler (no Cloudflare credentials)
+        run: npm install --global wrangler@4.107.0 --no-audit --no-fund
       - name: Resolve dependencies if Cargo.lock is absent
         run: |
           set -euo pipefail
@@ -73,6 +111,15 @@ jobs:
           fi
           test -s Cargo.lock
           sha256sum Cargo.lock > "$RUNNER_TEMP/kepler-lock.sha256"
+      # Cache Cargo dependency artifacts for dev/test/release, Native and WASM.
+      # Workspace crates are still compiled and tested; no final Worker is cached.
+      - name: Restore Rust dependency cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          prefix-key: kepler-rust-v1
+          key: worker-build-0.8.7-${{ steps.rust_toolchain.outputs.platform }}
+          cache-bin: 'false'
+          cache-on-failure: 'true'
       - name: Run all repository quality gates
         run: bash scripts/quality_gate.sh
       - name: Verify build and locked dependencies
@@ -88,6 +135,22 @@ jobs:
           path: build/
           if-no-files-found: error
           retention-days: 3
+      - name: Report build timing and tool cache status
+        if: always()
+        env:
+          STARTED: ${{ steps.timing.outputs.started }}
+          WORKER_CACHE_HIT: ${{ steps.worker_cache.outputs.cache-hit }}
+          BUILD_STATUS: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          [[ "$STARTED" =~ ^[0-9]+$ ]] || exit 0
+          elapsed=$(( $(date +%s) - STARTED ))
+          {
+            echo '### Kepler build timing'
+            echo "Build steps: ${elapsed}s (before post-job cleanup)"
+            echo "worker-build exact cache hit: ${WORKER_CACHE_HIT:-false}"
+            echo "Build status: $BUILD_STATUS"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     needs: build
@@ -166,7 +229,7 @@ jobs:
                   raise SystemExit('Set reviewed KEPLER_PRODUCTION_HEALTH_URL (HTTPS /__kepler/health)')
           else:
               # No production bindings, routes, cron, providers or fixture variables.
-              config = {'name': 'kepler-backend-preview', 'compatibility_date': '2026-11-10',
+              config = {'name': 'kepler-backend-preview', 'compatibility_date': json.loads(Path('wrangler.json').read_text())['compatibility_date'],
                         'workers_dev': True, 'preview_urls': False, 'routes': [], 'triggers': {'crons': []}}
               sub = cf('GET', '/workers/subdomain')['result'].get('subdomain', '')
               if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', sub):
@@ -280,3 +343,22 @@ jobs:
           done
           echo '::error::Health check failed. Inspect deployment and migration state; do not automatically reverse D1 migrations.'
           exit 1
+      - name: Report full deployment timing
+        if: always()
+        env:
+          STARTED: ${{ needs.build.outputs.started }}
+          DEPLOY_STATUS: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          [[ "$STARTED" =~ ^[0-9]+$ ]] || exit 0
+          elapsed=$(( $(date +%s) - STARTED ))
+          {
+            echo '### Kepler CI/CD timing'
+            echo "Build start through deployment/health: ${elapsed}s"
+            echo "Deployment status: $DEPLOY_STATUS"
+            echo 'Target: 180s (warm cache; advisory, not a timeout).'
+            echo 'Initial runner queue and final cleanup are not included.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if (( elapsed > 180 )); then
+            echo "::warning::Kepler deployment exceeded 180s (${elapsed}s); inspect step timings and cache status."
+          fi
