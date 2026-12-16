@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# These suites use Python assertions; never allow optimization to disable them.
+unset PYTHONOPTIMIZE
 cd "$(dirname "$0")/.."
 # Keep all independent check results, without letting a failed build publish.
 # GitHub groups expose which exact compiler/runner phase failed.
@@ -25,9 +27,10 @@ require_clean() {
     exit 1
   fi
 }
+check 'Release foundation preflight' python3 scripts/release_foundation.py preflight
 check 'Preview configuration' python3 scripts/check_preview.py
 check 'Route contract' python3 scripts/check_route_source.py
-for name in update identity_sql login_sql security_sql flight_sql completion_sql hotel_package_sql; do
+for name in update identity_sql login_sql security_sql flight_sql completion_sql hotel_package_sql foundation blocks_03_04 device_registration_sql ignav_cache_sql; do
   check "Python $name" python3 "scripts/test_${name}.py"
 done
 check 'SQLite smoke seed' python3 scripts/check_smoke_seed.py
@@ -51,12 +54,15 @@ check 'WASM Clippy' cargo clippy --workspace --target wasm32-unknown-unknown --l
 require_clean
 
 # A failed check never reaches a bundle or the credential-bearing deploy job.
+check 'Remove stale release output' python3 scripts/release_foundation.py clean
+require_clean
 check 'Cloudflare Rust bundle (dry run)' wrangler deploy --dry-run --config wrangler.json --outdir .wrangler/dry-run
 require_clean
-test -s build/index.js
-find build -type f -name '*.wasm' -size +0c -print -quit | grep -q .
+check 'Record tested release SHA-256 inventory' python3 scripts/release_foundation.py record
+require_clean
 check 'HTTP smoke (unconfigured preview)' python3 scripts/smoke_worker.py
 check 'HTTP smoke (isolated D1 fixtures)' python3 scripts/smoke_identity.py
-printf '%s\n' "$lock_hash" | sha256sum --check --status
+check 'Verify tested release SHA-256 inventory' python3 scripts/release_foundation.py verify
+check 'Dependency lock unchanged' bash -c 'printf "%s\n" "$1" | sha256sum --check --status' _ "$lock_hash"
 require_clean
 printf 'PASS: all Kepler quality gates\n'

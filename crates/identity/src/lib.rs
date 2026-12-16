@@ -216,3 +216,27 @@ pub fn random_otp()->Option<String>{
     // Rejection sampling avoids modulo bias over the six-digit range.
     let limit=u32::MAX-(u32::MAX%1_000_000);loop{let mut b=[0u8;4];getrandom::getrandom(&mut b).ok()?;let n=u32::from_le_bytes(b);if n<limit{return Some(format!("{:06}",n%1_000_000));}}
 }
+
+/// Legacy public identity capability signature. Raw secrets never enter URLs.
+pub fn public_identity_signature(material: &str, pilgrim_id: u64) -> Option<String> {
+    let material = material.trim();
+    if material.is_empty() || pilgrim_id == 0 || pilgrim_id > 9_007_199_254_740_991 {
+        return None;
+    }
+    let key = Sha256::digest(format!("iumrah:public-identity:v1:{material}").as_bytes());
+    let mut signer = HmacSha256::new_from_slice(&key).ok()?;
+    signer.update(format!("iumrah-id:v1:{pilgrim_id}").as_bytes());
+    Some(URL_SAFE_NO_PAD.encode(signer.finalize().into_bytes()))
+}
+
+#[cfg(test)]
+mod public_identity_tests {
+    use super::*;
+    #[test]
+    fn legacy_public_identity_vector() {
+        assert_eq!(public_identity_signature(" fixture-key ", 123456).as_deref(), Some("0K5niIGLiGdgnXdKljelDpnanMtqCjO3LB1o8SwVvmU"));
+        assert!(public_identity_signature("", 123456).is_none());
+        assert!(public_identity_signature("fixture-key", 0).is_none());
+        assert_ne!(public_identity_signature("fixture-key", 123456), public_identity_signature("fixture-key", 654321));
+    }
+}

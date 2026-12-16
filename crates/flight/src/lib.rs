@@ -1,5 +1,8 @@
 //! Flight domain rules migrated from the unified Package Engine and FlightHub.
 //! No fabricated telemetry, provider calls or destructive maintenance.
+pub mod search_cache;
+pub mod aviasales;
+pub mod ignav;
 use chrono::{DateTime, NaiveDate, NaiveDateTime, TimeDelta};
 use serde_json::{json, Map, Value};
 
@@ -31,7 +34,14 @@ fn valid_minute(s: &str) -> bool {
 }
 fn instant(s: &str) -> Option<i64> {
     // Provider UTC timestamps may use a space, or offset +00:00. Do not infer UTC for unqualified data.
-    DateTime::parse_from_rfc3339(&s.replacen(' ',"T",1)).ok().map(|t|t.timestamp_millis())
+    let normalized=s.replacen(' ',"T",1);
+    if let Ok(t)=DateTime::parse_from_rfc3339(&normalized){return Some(t.timestamp_millis());}
+    if let Ok(t)=DateTime::parse_from_str(&normalized,"%Y-%m-%dT%H:%M:%S%.f%z"){return Some(t.timestamp_millis());}
+    if normalized.is_ascii()&&normalized.len()>16&&matches!(normalized.as_bytes()[16],b'Z'|b'z'|b'+'|b'-'){
+        let expanded=format!("{}:00{}",&normalized[..16],&normalized[16..]);
+        return DateTime::parse_from_rfc3339(&expanded).or_else(|_|DateTime::parse_from_str(&expanded,"%Y-%m-%dT%H:%M:%S%.f%z")).ok().map(|t|t.timestamp_millis());
+    }
+    None
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DetailQuery { pub number:String, pub date:String, pub origin:String, pub destination:String, pub time:String }

@@ -17,11 +17,12 @@
     },
     {
       "path": "/api/package/flights/search",
-      "state": "not-migrated"
+      "state": "candidate; broad IGNAV search, provider retry, normalization, cache/calendar/lease/ledger; Rust and HTTP parity pending; live gated",
+      "method": "POST"
     },
     {
       "path": "/api/package/flights/data",
-      "state": "not-migrated"
+      "state": "candidate; Travelpayouts Data API; original TS oracle recorded; Rust and HTTP parity pending; live gated"
     },
     {
       "path": "/api/package/flights/calendar",

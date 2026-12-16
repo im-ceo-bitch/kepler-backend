@@ -5,6 +5,10 @@ pub mod storage;
 #[cfg(target_arch = "wasm32")]
 mod identity_http;
 #[cfg(target_arch = "wasm32")]
+mod account_links_http;
+#[cfg(target_arch = "wasm32")]
+mod device_registration_http;
+#[cfg(target_arch = "wasm32")]
 mod login;
 #[cfg(target_arch = "wasm32")]
 mod security_http;
@@ -14,6 +18,10 @@ mod credential_http;
 mod recovery_http;
 #[cfg(target_arch = "wasm32")]
 mod flight_http;
+#[cfg(target_arch = "wasm32")]
+mod flight_search_http;
+#[cfg(target_arch = "wasm32")]
+mod aviasales_http;
 #[cfg(target_arch = "wasm32")]
 mod flight_catalog_http;
 #[cfg(target_arch = "wasm32")]
@@ -28,6 +36,11 @@ use serde_json::{json, Value};
 
 pub const STAGE: u8 = 6;
 pub const PRODUCTION_READY: bool = false;
+/// Non-secret Git commit identity, compiled into the Worker by Cargo in CI.
+pub const BUILD_REVISION: &str = match option_env!("GITHUB_SHA") {
+    Some(revision) => revision,
+    None => "local",
+};
 
 #[derive(Debug, PartialEq)]
 pub struct Reply {
@@ -48,7 +61,7 @@ pub fn handle(method: &str, path: &str) -> Reply {
         return reply(
             200,
             json!({"ok":true,"service":"kepler-backend-preview","language":"rust",
-                "stage":STAGE,"productionReady":PRODUCTION_READY,"kind":"hotel-package-preview","stageAccepted":false}),
+                "stage":STAGE,"productionReady":PRODUCTION_READY,"kind":"hotel-package-preview","stageAccepted":false,"revision":BUILD_REVISION}),
         );
     }
     match classify(path) {
@@ -92,6 +105,16 @@ mod edge {
                 Ok(response) => response,
                 Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
             }
+        } else if super::account_links_http::is_path(&path) {
+            match super::account_links_http::dispatch(&req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::device_registration_http::is_path(&path) {
+            match super::device_registration_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
+            }
         } else if super::security_http::is_path(&path) {
             match super::security_http::dispatch(&req, &env).await {
                 Ok(response) => response,
@@ -106,6 +129,16 @@ mod edge {
             match super::package_http::dispatch(req, &env).await {
                 Ok(response) => response,
                 Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"PACKAGE_PREVIEW_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::aviasales_http::is_path(&path) {
+            match super::aviasales_http::dispatch(&req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"AVIASALES_DATA_REQUEST_FAILED"}))?.with_status(502),
+            }
+        } else if path == "/api/package/flights/search" {
+            match super::flight_search_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"FLIGHT_CATALOG_UNAVAILABLE"}))?.with_status(503),
             }
         } else if super::flight_catalog_http::is_path(&path) {
             match super::flight_catalog_http::dispatch(req, &env).await {
@@ -135,11 +168,13 @@ mod edge {
         let status = response.status_code();
         let headers = response.headers_mut();
         headers.set("content-type", "application/json; charset=utf-8")?;
-        headers.set("cache-control", "no-store")?;
+        if !super::PRODUCTION_READY || !super::aviasales_http::is_path(&path) || status != 200 {
+            headers.set("cache-control", "no-store")?;
+        }
         headers.set("x-content-type-options", "nosniff")?;
         headers.set("x-robots-tag", "noindex, nofollow")?;
         headers.set("x-kepler-environment", "preview")?;
-        if status == 405 && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) {
+        if status == 405 && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::account_links_http::is_path(&path) && !super::aviasales_http::is_path(&path) && path != "/api/package/flights/search" && !super::device_registration_http::is_path(&path) && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) {
             headers.set("allow", "GET, HEAD")?;
         }
         Ok(response)
@@ -155,6 +190,8 @@ mod tests {
         let r = handle("GET", "/__kepler/health");
         assert_eq!(r.status, 200);
         assert_eq!(r.body["productionReady"].as_bool(), Some(false));
+        assert_eq!(r.body["revision"].as_str(), Some(BUILD_REVISION));
+        assert_eq!(r.body["stage"].as_u64(), Some(u64::from(STAGE)));
         assert_eq!(handle("GET", "/__iumrah/health").status, 503);
         assert_eq!(handle("GET", "/__iumrah/cutover").status, 503);
     }

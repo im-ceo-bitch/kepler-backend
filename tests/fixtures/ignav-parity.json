@@ -1,0 +1,1822 @@
+[
+  {
+    "name": "verified open-jaw party fare, broad upstream filters",
+    "query": {
+      "legs": [
+        {
+          "origin": " tas ",
+          "destination": "jed",
+          "departure_date": "2099-01-02",
+          "max_stops": 0,
+          "departure_time_range": {
+            "earliest_hour": 8,
+            "latest_hour": 18
+          }
+        },
+        {
+          "origin": "MED",
+          "destination": "TAS",
+          "departure_date": "2099-01-09"
+        }
+      ],
+      "adults": 2,
+      "children": 1,
+      "infants_on_lap": 1,
+      "cabin_class": "economy",
+      "min_checked_bags": 1,
+      "max_price": 1000,
+      "airlines_include": [
+        "hy",
+        "HY"
+      ],
+      "allow_self_transfer": false
+    },
+    "upstream": {
+      "itineraries": [
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 1600,
+            "currency": "USD",
+            "status": "VERIFIED"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            },
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "sv",
+                  "flight_number": "SV12A",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "MED",
+                  "arrival_airport": "TAS",
+                  "departure_time_utc": "2099-01-09T06:00:00Z",
+                  "arrival_time_utc": "2099-01-09T11:00:00Z",
+                  "aircraft": " A320 "
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "second",
+          "price": {
+            "amount": 1800,
+            "currency": "USD",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            },
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "sv",
+                  "flight_number": "SV12A",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "MED",
+                  "arrival_airport": "TAS",
+                  "departure_time_utc": "2099-01-09T06:00:00Z",
+                  "arrival_time_utc": "2099-01-09T11:00:00Z",
+                  "aircraft": " A320 "
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        }
+      ]
+    },
+    "observed": "2026-12-16T08:00:00.000Z",
+    "normalized": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        },
+        {
+          "origin": "MED",
+          "destination": "TAS",
+          "departure_date": "2099-01-09"
+        }
+      ],
+      "adults": 2,
+      "children": 1,
+      "infants_in_seat": 0,
+      "infants_on_lap": 1,
+      "cabin_class": "economy",
+      "allow_self_transfer": true,
+      "market": "US"
+    },
+    "expected": {
+      "ok": true,
+      "source": "ignav",
+      "observed_at": "2026-12-16T08:00:00.000Z",
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        },
+        {
+          "origin": "MED",
+          "destination": "TAS",
+          "departure_date": "2099-01-09"
+        }
+      ],
+      "itineraries": [
+        {
+          "id": "provider-observed-id",
+          "source": "ignav",
+          "source_name": "Ignav",
+          "observed_at": "2026-12-16T08:00:00.000Z",
+          "fare_scope": "total_party",
+          "price": {
+            "amount": 1600,
+            "currency": "USD",
+            "status": "VERIFIED"
+          },
+          "legs": [
+            {
+              "airline": "Test Carrier",
+              "flight_number": "HY 335",
+              "airline_code": "HY",
+              "origin": "TAS",
+              "destination": "JED",
+              "departure_at": "2099-01-02T05:00:00Z",
+              "arrival_at": "2099-01-02T10:00:00Z",
+              "duration_minutes": 300,
+              "stops": 0,
+              "cabin_class": "economy",
+              "segments": [
+                {
+                  "marketing_carrier_code": "HY",
+                  "flight_number": "335",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "TAS",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_airport": "JED",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "arrival_timezone": "Asia/Riyadh",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "duration_minutes": 300,
+                  "aircraft": "A320"
+                }
+              ]
+            },
+            {
+              "airline": "Test Carrier",
+              "flight_number": "SV 12A",
+              "airline_code": "SV",
+              "origin": "MED",
+              "destination": "TAS",
+              "departure_at": "2099-01-09T06:00:00Z",
+              "arrival_at": "2099-01-09T11:00:00Z",
+              "duration_minutes": 300,
+              "stops": 0,
+              "cabin_class": "economy",
+              "segments": [
+                {
+                  "marketing_carrier_code": "SV",
+                  "flight_number": "12A",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "MED",
+                  "departure_time_local": "2099-01-09T06:00:00Z",
+                  "departure_timezone": null,
+                  "departure_time_utc": "2099-01-09T06:00:00Z",
+                  "arrival_airport": "TAS",
+                  "arrival_time_local": "2099-01-09T11:00:00Z",
+                  "arrival_timezone": null,
+                  "arrival_time_utc": "2099-01-09T11:00:00Z",
+                  "duration_minutes": 300,
+                  "aircraft": "A320"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false,
+          "ignav_id": "provider-observed-id"
+        },
+        {
+          "id": "second",
+          "source": "ignav",
+          "source_name": "Ignav",
+          "observed_at": "2026-12-16T08:00:00.000Z",
+          "fare_scope": "total_party",
+          "price": {
+            "amount": 1800,
+            "currency": "USD",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "airline": "Test Carrier",
+              "flight_number": "HY 335",
+              "airline_code": "HY",
+              "origin": "TAS",
+              "destination": "JED",
+              "departure_at": "2099-01-02T05:00:00Z",
+              "arrival_at": "2099-01-02T10:00:00Z",
+              "duration_minutes": 300,
+              "stops": 0,
+              "cabin_class": "economy",
+              "segments": [
+                {
+                  "marketing_carrier_code": "HY",
+                  "flight_number": "335",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "TAS",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_airport": "JED",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "arrival_timezone": "Asia/Riyadh",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "duration_minutes": 300,
+                  "aircraft": "A320"
+                }
+              ]
+            },
+            {
+              "airline": "Test Carrier",
+              "flight_number": "SV 12A",
+              "airline_code": "SV",
+              "origin": "MED",
+              "destination": "TAS",
+              "departure_at": "2099-01-09T06:00:00Z",
+              "arrival_at": "2099-01-09T11:00:00Z",
+              "duration_minutes": 300,
+              "stops": 0,
+              "cabin_class": "economy",
+              "segments": [
+                {
+                  "marketing_carrier_code": "SV",
+                  "flight_number": "12A",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "MED",
+                  "departure_time_local": "2099-01-09T06:00:00Z",
+                  "departure_timezone": null,
+                  "departure_time_utc": "2099-01-09T06:00:00Z",
+                  "arrival_airport": "TAS",
+                  "arrival_time_local": "2099-01-09T11:00:00Z",
+                  "arrival_timezone": null,
+                  "arrival_time_utc": "2099-01-09T11:00:00Z",
+                  "duration_minutes": 300,
+                  "aircraft": "A320"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false,
+          "ignav_id": "second"
+        }
+      ],
+      "cache": {
+        "status": "miss",
+        "cached_at": "2026-12-16T08:00:00.000Z",
+        "fresh_until": null,
+        "provider_observed_at": "2026-12-16T08:00:00.000Z"
+      }
+    },
+    "fare": {
+      "currency": "USD",
+      "total": 1600,
+      "perTraveler": 400
+    }
+  },
+  {
+    "name": "local IANA conversion and missing id",
+    "query": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2
+    },
+    "upstream": {
+      "itineraries": [
+        {
+          "ignav_id": "",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "not a number",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": null,
+                  "arrival_time_utc": null,
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00",
+                  "arrival_time_local": "2099-01-02T13:00:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": -1,
+            "checked": 1.5
+          },
+          "requires_self_transfer": null
+        }
+      ]
+    },
+    "observed": "2026-12-16T08:00:00.000Z",
+    "normalized": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "cabin_class": "economy",
+      "allow_self_transfer": true,
+      "market": "US"
+    },
+    "expected": {
+      "ok": true,
+      "source": "ignav",
+      "observed_at": "2026-12-16T08:00:00.000Z",
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "itineraries": [
+        {
+          "id": "fallback-20261216080000000-1",
+          "source": "ignav",
+          "source_name": "Ignav",
+          "observed_at": "2026-12-16T08:00:00.000Z",
+          "fare_scope": "total_party",
+          "price": {
+            "amount": 450,
+            "currency": "USD",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "airline": "Test Carrier",
+              "flight_number": "HY",
+              "airline_code": "HY",
+              "origin": "TAS",
+              "destination": "JED",
+              "departure_at": "2099-01-02T05:00:00.000Z",
+              "arrival_at": "2099-01-02T10:00:00.000Z",
+              "duration_minutes": 300,
+              "stops": 0,
+              "cabin_class": "economy",
+              "segments": [
+                {
+                  "marketing_carrier_code": "HY",
+                  "flight_number": "",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "TAS",
+                  "departure_time_local": "2099-01-02T10:00:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "departure_time_utc": "2099-01-02T05:00:00.000Z",
+                  "arrival_airport": "JED",
+                  "arrival_time_local": "2099-01-02T13:00:00",
+                  "arrival_timezone": "Asia/Riyadh",
+                  "arrival_time_utc": "2099-01-02T10:00:00.000Z",
+                  "duration_minutes": 300,
+                  "aircraft": "A320"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": null,
+            "checked": null
+          },
+          "requires_self_transfer": null,
+          "ignav_id": "fallback-20261216080000000-1"
+        }
+      ],
+      "cache": {
+        "status": "miss",
+        "cached_at": "2026-12-16T08:00:00.000Z",
+        "fresh_until": null,
+        "provider_observed_at": "2026-12-16T08:00:00.000Z"
+      }
+    },
+    "fare": {
+      "currency": "USD",
+      "total": 450,
+      "perTraveler": 225
+    }
+  },
+  {
+    "name": "connected flight with valid chronological segment chain",
+    "query": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2
+    },
+    "upstream": {
+      "itineraries": [
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "RUH",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T09:00:00Z",
+                  "aircraft": " A320 "
+                },
+                {
+                  "marketing_carrier_code": "sv",
+                  "flight_number": "SV22",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "RUH",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T10:00:00Z",
+                  "arrival_time_utc": "2099-01-02T11:30:00Z",
+                  "aircraft": " A320 "
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        }
+      ]
+    },
+    "observed": "2026-12-16T08:00:00.000Z",
+    "normalized": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "cabin_class": "economy",
+      "allow_self_transfer": true,
+      "market": "US"
+    },
+    "expected": {
+      "ok": true,
+      "source": "ignav",
+      "observed_at": "2026-12-16T08:00:00.000Z",
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "itineraries": [
+        {
+          "id": "provider-observed-id",
+          "source": "ignav",
+          "source_name": "Ignav",
+          "observed_at": "2026-12-16T08:00:00.000Z",
+          "fare_scope": "total_party",
+          "price": {
+            "amount": 450,
+            "currency": "USD",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "airline": "Test Carrier",
+              "flight_number": "HY 335",
+              "airline_code": "HY",
+              "origin": "TAS",
+              "destination": "JED",
+              "departure_at": "2099-01-02T05:00:00Z",
+              "arrival_at": "2099-01-02T11:30:00Z",
+              "duration_minutes": 390,
+              "stops": 1,
+              "cabin_class": "economy",
+              "segments": [
+                {
+                  "marketing_carrier_code": "HY",
+                  "flight_number": "335",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "TAS",
+                  "departure_time_local": "2099-01-02T05:00:00Z",
+                  "departure_timezone": null,
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_airport": "RUH",
+                  "arrival_time_local": "2099-01-02T09:00:00Z",
+                  "arrival_timezone": null,
+                  "arrival_time_utc": "2099-01-02T09:00:00Z",
+                  "duration_minutes": 240,
+                  "aircraft": "A320"
+                },
+                {
+                  "marketing_carrier_code": "SV",
+                  "flight_number": "22",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "RUH",
+                  "departure_time_local": "2099-01-02T10:00:00Z",
+                  "departure_timezone": null,
+                  "departure_time_utc": "2099-01-02T10:00:00Z",
+                  "arrival_airport": "JED",
+                  "arrival_time_local": "2099-01-02T11:30:00Z",
+                  "arrival_timezone": null,
+                  "arrival_time_utc": "2099-01-02T11:30:00Z",
+                  "duration_minutes": 90,
+                  "aircraft": "A320"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false,
+          "ignav_id": "provider-observed-id"
+        }
+      ],
+      "cache": {
+        "status": "miss",
+        "cached_at": "2026-12-16T08:00:00.000Z",
+        "fresh_until": null,
+        "provider_observed_at": "2026-12-16T08:00:00.000Z"
+      }
+    },
+    "fare": {
+      "currency": "USD",
+      "total": 450,
+      "perTraveler": 225
+    }
+  },
+  {
+    "name": "reject unverified, wrong route, wrong day, malformed, invalid currency and price",
+    "query": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2
+    },
+    "upstream": {
+      "itineraries": [
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "status": "unverified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "MED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-03T05:00:00Z",
+                  "arrival_time_utc": "2099-01-03T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-03T10:00:00Z",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 50,
+            "currency": "USDD",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": "50",
+            "currency": "USD",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-01T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh",
+                  "duration_minutes": 9999
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "valid",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        }
+      ]
+    },
+    "observed": "2026-12-16T08:00:00.000Z",
+    "normalized": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "cabin_class": "economy",
+      "allow_self_transfer": true,
+      "market": "US"
+    },
+    "expected": {
+      "ok": true,
+      "source": "ignav",
+      "observed_at": "2026-12-16T08:00:00.000Z",
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "itineraries": [
+        {
+          "id": "valid",
+          "source": "ignav",
+          "source_name": "Ignav",
+          "observed_at": "2026-12-16T08:00:00.000Z",
+          "fare_scope": "total_party",
+          "price": {
+            "amount": 450,
+            "currency": "USD",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "airline": "Test Carrier",
+              "flight_number": "HY 335",
+              "airline_code": "HY",
+              "origin": "TAS",
+              "destination": "JED",
+              "departure_at": "2099-01-02T05:00:00Z",
+              "arrival_at": "2099-01-02T10:00:00Z",
+              "duration_minutes": 300,
+              "stops": 0,
+              "cabin_class": "economy",
+              "segments": [
+                {
+                  "marketing_carrier_code": "HY",
+                  "flight_number": "335",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "TAS",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_airport": "JED",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "arrival_timezone": "Asia/Riyadh",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "duration_minutes": 300,
+                  "aircraft": "A320"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false,
+          "ignav_id": "valid"
+        }
+      ],
+      "cache": {
+        "status": "miss",
+        "cached_at": "2026-12-16T08:00:00.000Z",
+        "fresh_until": null,
+        "provider_observed_at": "2026-12-16T08:00:00.000Z"
+      }
+    },
+    "fare": {
+      "currency": "USD",
+      "total": 450,
+      "perTraveler": 225
+    }
+  },
+  {
+    "name": "reject disconnected and overlapping segments",
+    "query": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2
+    },
+    "upstream": {
+      "itineraries": [
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "RUH",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T09:00:00Z",
+                  "aircraft": " A320 "
+                },
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "MED",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T10:00:00Z",
+                  "arrival_time_utc": "2099-01-02T11:30:00Z",
+                  "aircraft": " A320 "
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "RUH",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T09:00:00Z",
+                  "aircraft": " A320 "
+                },
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "RUH",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T08:00:00Z",
+                  "arrival_time_utc": "2099-01-02T11:30:00Z",
+                  "aircraft": " A320 "
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        }
+      ]
+    },
+    "observed": "2026-12-16T08:00:00.000Z",
+    "normalized": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "cabin_class": "economy",
+      "allow_self_transfer": true,
+      "market": "US"
+    },
+    "expected": {
+      "ok": true,
+      "source": "ignav",
+      "observed_at": "2026-12-16T08:00:00.000Z",
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "itineraries": [],
+      "cache": {
+        "status": "miss",
+        "cached_at": "2026-12-16T08:00:00.000Z",
+        "fresh_until": null,
+        "provider_observed_at": "2026-12-16T08:00:00.000Z"
+      }
+    },
+    "fare": null
+  },
+  {
+    "name": "mixed currency does not create comparable calendar minimum",
+    "query": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2
+    },
+    "upstream": {
+      "itineraries": [
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "USD",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 300,
+            "currency": "EUR",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        }
+      ]
+    },
+    "observed": "2026-12-16T08:00:00.000Z",
+    "normalized": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "cabin_class": "economy",
+      "allow_self_transfer": true,
+      "market": "US"
+    },
+    "expected": {
+      "ok": true,
+      "source": "ignav",
+      "observed_at": "2026-12-16T08:00:00.000Z",
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "itineraries": [
+        {
+          "id": "provider-observed-id",
+          "source": "ignav",
+          "source_name": "Ignav",
+          "observed_at": "2026-12-16T08:00:00.000Z",
+          "fare_scope": "total_party",
+          "price": {
+            "amount": 450,
+            "currency": "USD",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "airline": "Test Carrier",
+              "flight_number": "HY 335",
+              "airline_code": "HY",
+              "origin": "TAS",
+              "destination": "JED",
+              "departure_at": "2099-01-02T05:00:00Z",
+              "arrival_at": "2099-01-02T10:00:00Z",
+              "duration_minutes": 300,
+              "stops": 0,
+              "cabin_class": "economy",
+              "segments": [
+                {
+                  "marketing_carrier_code": "HY",
+                  "flight_number": "335",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "TAS",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_airport": "JED",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "arrival_timezone": "Asia/Riyadh",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "duration_minutes": 300,
+                  "aircraft": "A320"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false,
+          "ignav_id": "provider-observed-id"
+        },
+        {
+          "id": "provider-observed-id",
+          "source": "ignav",
+          "source_name": "Ignav",
+          "observed_at": "2026-12-16T08:00:00.000Z",
+          "fare_scope": "total_party",
+          "price": {
+            "amount": 300,
+            "currency": "EUR",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "airline": "Test Carrier",
+              "flight_number": "HY 335",
+              "airline_code": "HY",
+              "origin": "TAS",
+              "destination": "JED",
+              "departure_at": "2099-01-02T05:00:00Z",
+              "arrival_at": "2099-01-02T10:00:00Z",
+              "duration_minutes": 300,
+              "stops": 0,
+              "cabin_class": "economy",
+              "segments": [
+                {
+                  "marketing_carrier_code": "HY",
+                  "flight_number": "335",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "TAS",
+                  "departure_time_local": "2099-01-02T10:00:00+05:00",
+                  "departure_timezone": "Asia/Tashkent",
+                  "departure_time_utc": "2099-01-02T05:00:00Z",
+                  "arrival_airport": "JED",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "arrival_timezone": "Asia/Riyadh",
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "duration_minutes": 300,
+                  "aircraft": "A320"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false,
+          "ignav_id": "provider-observed-id"
+        }
+      ],
+      "cache": {
+        "status": "miss",
+        "cached_at": "2026-12-16T08:00:00.000Z",
+        "fresh_until": null,
+        "provider_observed_at": "2026-12-16T08:00:00.000Z"
+      }
+    },
+    "fare": null
+  },
+  {
+    "name": "expired departure excluded even on same calendar day",
+    "query": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2026-12-16"
+        }
+      ]
+    },
+    "upstream": {
+      "itineraries": [
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2026-12-16T07:00:00Z",
+                  "arrival_time_utc": "2026-12-16T12:00:00Z",
+                  "aircraft": " A320 "
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        },
+        {
+          "ignav_id": "future",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": "2026-12-16T09:00:00Z",
+                  "arrival_time_utc": "2026-12-16T14:00:00Z",
+                  "aircraft": " A320 "
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        }
+      ]
+    },
+    "observed": "2026-12-16T08:00:00.000Z",
+    "normalized": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2026-12-16"
+        }
+      ],
+      "adults": 1,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "cabin_class": "economy",
+      "allow_self_transfer": true,
+      "market": "US"
+    },
+    "expected": {
+      "ok": true,
+      "source": "ignav",
+      "observed_at": "2026-12-16T08:00:00.000Z",
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2026-12-16"
+        }
+      ],
+      "itineraries": [
+        {
+          "id": "future",
+          "source": "ignav",
+          "source_name": "Ignav",
+          "observed_at": "2026-12-16T08:00:00.000Z",
+          "fare_scope": "total_party",
+          "price": {
+            "amount": 450,
+            "currency": "USD",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "airline": "Test Carrier",
+              "flight_number": "HY 335",
+              "airline_code": "HY",
+              "origin": "TAS",
+              "destination": "JED",
+              "departure_at": "2026-12-16T09:00:00Z",
+              "arrival_at": "2026-12-16T14:00:00Z",
+              "duration_minutes": 300,
+              "stops": 0,
+              "cabin_class": "economy",
+              "segments": [
+                {
+                  "marketing_carrier_code": "HY",
+                  "flight_number": "335",
+                  "operating_carrier_name": "Uzbekistan Airways",
+                  "departure_airport": "TAS",
+                  "departure_time_local": "2026-12-16T09:00:00Z",
+                  "departure_timezone": null,
+                  "departure_time_utc": "2026-12-16T09:00:00Z",
+                  "arrival_airport": "JED",
+                  "arrival_time_local": "2026-12-16T14:00:00Z",
+                  "arrival_timezone": null,
+                  "arrival_time_utc": "2026-12-16T14:00:00Z",
+                  "duration_minutes": 300,
+                  "aircraft": "A320"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false,
+          "ignav_id": "future"
+        }
+      ],
+      "cache": {
+        "status": "miss",
+        "cached_at": "2026-12-16T08:00:00.000Z",
+        "fresh_until": null,
+        "provider_observed_at": "2026-12-16T08:00:00.000Z"
+      }
+    },
+    "fare": {
+      "currency": "USD",
+      "total": 450,
+      "perTraveler": 450
+    }
+  },
+  {
+    "name": "unknown timezone is not guessed",
+    "query": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2
+    },
+    "upstream": {
+      "itineraries": [
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "TAS",
+                  "arrival_airport": "JED",
+                  "departure_time_utc": null,
+                  "arrival_time_utc": "2099-01-02T10:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2099-01-02T10:00:00",
+                  "arrival_time_local": "2099-01-02T13:00:00+03:00",
+                  "departure_timezone": "Invalid/Zone",
+                  "arrival_timezone": "Asia/Riyadh"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        }
+      ]
+    },
+    "observed": "2026-12-16T08:00:00.000Z",
+    "normalized": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "cabin_class": "economy",
+      "allow_self_transfer": true,
+      "market": "US"
+    },
+    "expected": {
+      "ok": true,
+      "source": "ignav",
+      "observed_at": "2026-12-16T08:00:00.000Z",
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "itineraries": [],
+      "cache": {
+        "status": "miss",
+        "cached_at": "2026-12-16T08:00:00.000Z",
+        "fresh_until": null,
+        "provider_observed_at": "2026-12-16T08:00:00.000Z"
+      }
+    },
+    "fare": null
+  },
+  {
+    "name": "empty provider result",
+    "query": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2
+    },
+    "upstream": {
+      "itineraries": []
+    },
+    "observed": "2026-12-16T08:00:00.000Z",
+    "normalized": {
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "adults": 2,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "cabin_class": "economy",
+      "allow_self_transfer": true,
+      "market": "US"
+    },
+    "expected": {
+      "ok": true,
+      "source": "ignav",
+      "observed_at": "2026-12-16T08:00:00.000Z",
+      "legs": [
+        {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure_date": "2099-01-02"
+        }
+      ],
+      "itineraries": [],
+      "cache": {
+        "status": "miss",
+        "cached_at": "2026-12-16T08:00:00.000Z",
+        "fresh_until": null,
+        "provider_observed_at": "2026-12-16T08:00:00.000Z"
+      }
+    },
+    "fare": null
+  },
+  {
+    "name": "DST gap rejected",
+    "query": {
+      "legs": [
+        {
+          "origin": "JFK",
+          "destination": "LAX",
+          "departure_date": "2027-03-14"
+        }
+      ]
+    },
+    "upstream": {
+      "itineraries": [
+        {
+          "ignav_id": "provider-observed-id",
+          "price": {
+            "amount": 450,
+            "currency": "usd",
+            "status": "verified"
+          },
+          "legs": [
+            {
+              "carrier": " Test Carrier ",
+              "segments": [
+                {
+                  "marketing_carrier_code": "hy",
+                  "flight_number": "HY335",
+                  "operating_carrier_name": " Uzbekistan Airways ",
+                  "departure_airport": "JFK",
+                  "arrival_airport": "LAX",
+                  "departure_time_utc": null,
+                  "arrival_time_utc": "2027-03-14T16:00:00Z",
+                  "aircraft": " A320 ",
+                  "departure_time_local": "2027-03-14T02:30:00",
+                  "departure_timezone": "America/New_York"
+                }
+              ]
+            }
+          ],
+          "cabin_class": "economy",
+          "bags": {
+            "carry_on": 1,
+            "checked": 0
+          },
+          "requires_self_transfer": false
+        }
+      ]
+    },
+    "observed": "2026-12-16T08:00:00.000Z",
+    "normalized": {
+      "legs": [
+        {
+          "origin": "JFK",
+          "destination": "LAX",
+          "departure_date": "2027-03-14"
+        }
+      ],
+      "adults": 1,
+      "children": 0,
+      "infants_in_seat": 0,
+      "infants_on_lap": 0,
+      "cabin_class": "economy",
+      "allow_self_transfer": true,
+      "market": "US"
+    },
+    "expected": {
+      "ok": true,
+      "source": "ignav",
+      "observed_at": "2026-12-16T08:00:00.000Z",
+      "legs": [
+        {
+          "origin": "JFK",
+          "destination": "LAX",
+          "departure_date": "2027-03-14"
+        }
+      ],
+      "itineraries": [],
+      "cache": {
+        "status": "miss",
+        "cached_at": "2026-12-16T08:00:00.000Z",
+        "fresh_until": null,
+        "provider_observed_at": "2026-12-16T08:00:00.000Z"
+      }
+    },
+    "fare": null
+  }
+]

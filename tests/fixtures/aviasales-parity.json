@@ -1,0 +1,1026 @@
+[
+  {
+    "name": "round-trip, no invented return airline",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099-01"
+      ],
+      [
+        "return",
+        "2099-01-09"
+      ],
+      [
+        "currency",
+        "EUR"
+      ],
+      [
+        "limit",
+        "40"
+      ],
+      [
+        "page",
+        "2"
+      ]
+    ],
+    "payloads": [
+      "{\"success\":true,\"currency\":\"eur\",\"data\":[{\"origin\":\"tas\",\"destination\":\"jed\",\"origin_airport\":\"TAS\",\"destination_airport\":\"JED\",\"price\":321.5,\"airline\":\"hy\",\"flight_number\":335,\"departure_at\":\"2099-01-02T10:00:00+05:00\",\"return_at\":\"2099-01-09T09:00:00+03:00\",\"duration\":280,\"return_transfers\":0,\"transfers\":0,\"link\":\"/search/TASJED?x=1\"},{\"origin\":\"tas\",\"destination\":\"jed\",\"origin_airport\":\"TAS\",\"destination_airport\":\"JED\",\"price\":199,\"airline\":\"hy\",\"flight_number\":\"A2\",\"departure_at\":\"2099-01-02T10:00:00+05:00\",\"return_at\":\"2099-01-09T09:00:00+03:00\",\"duration\":280,\"return_transfers\":0,\"transfers\":0,\"link\":\"/TAS0910JED1\",\"return_airline\":\"sv\",\"return_flight_number\":112,\"duration_back\":310,\"arrival_at\":\"2099-01-02T12:00:00+03:00\"},{\"origin\":\"tas\",\"destination\":\"jed\",\"origin_airport\":\"TAS\",\"destination_airport\":\"JED\",\"price\":0,\"airline\":\"hy\",\"flight_number\":335,\"departure_at\":\"2099-01-02T10:00:00+05:00\",\"return_at\":\"2099-01-09T09:00:00+03:00\",\"duration\":280,\"return_transfers\":0,\"transfers\":0,\"link\":\"/search/TASJED?x=1\"},{\"origin\":\"tas\",\"destination\":\"jed\",\"origin_airport\":\"TAS\",\"destination_airport\":\"JED\",\"price\":1,\"airline\":\"hy\",\"flight_number\":335,\"departure_at\":\"\",\"return_at\":\"2099-01-09T09:00:00+03:00\",\"duration\":280,\"return_transfers\":0,\"transfers\":0,\"link\":\"/search/TASJED?x=1\"}]}"
+    ],
+    "expected": {
+      "status": 200,
+      "cacheControl": "public, max-age=300, s-maxage=900",
+      "urls": [
+        "https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=TAS&destination=JED&departure_at=2099-01&currency=eur&sorting=price&unique=false&direct=false&one_way=false&limit=40&page=2&return_at=2099-01-09"
+      ],
+      "body": {
+        "ok": true,
+        "source": "aviasales-data",
+        "sourceFreshness": "recent-search-cache",
+        "generatedAt": "2026-12-16T08:00:00.000Z",
+        "currency": "eur",
+        "query": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure": "2099-01",
+          "return": "2099-01-09",
+          "direct": false
+        },
+        "offers": [
+          {
+            "id": "tas|jed|2099-01-02T10:00:00+05:00|2099-01-09T09:00:00+03:00|hy|A2|199|1",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "TAS",
+            "destinationAirport": "JED",
+            "price": 199,
+            "airlineCode": "HY",
+            "flightNumber": "A2",
+            "departureAt": "2099-01-02T10:00:00+05:00",
+            "arrivalAt": "2099-01-02T12:00:00+03:00",
+            "returnAt": "2099-01-09T09:00:00+03:00",
+            "returnAirlineCode": "SV",
+            "returnFlightNumber": "112",
+            "transfers": 0,
+            "returnTransfers": 0,
+            "durationMinutes": 280,
+            "returnDurationMinutes": 310,
+            "bookingUrl": "https://www.aviasales.com/search/TAS0910JED1"
+          },
+          {
+            "id": "tas|jed|2099-01-02T10:00:00+05:00|2099-01-09T09:00:00+03:00|hy|335|321.5|0",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "TAS",
+            "destinationAirport": "JED",
+            "price": 321.5,
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "departureAt": "2099-01-02T10:00:00+05:00",
+            "arrivalAt": null,
+            "returnAt": "2099-01-09T09:00:00+03:00",
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": 0,
+            "durationMinutes": 280,
+            "returnDurationMinutes": null,
+            "bookingUrl": "https://www.aviasales.com/search/TASJED?x=1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "direct forced and missing numeric query clamp",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099-01"
+      ],
+      [
+        "view",
+        " DIRECT "
+      ],
+      [
+        "currency",
+        "invalid"
+      ],
+      [
+        "fresh",
+        "true"
+      ],
+      [
+        "direct",
+        "0"
+      ]
+    ],
+    "payloads": [
+      "{\"data\":[{\"origin\":\"tas\",\"destination\":\"jed\",\"origin_airport\":\"TAS\",\"destination_airport\":\"JED\",\"price\":\"42.5\",\"airline\":\"hy\",\"flight_number\":335,\"departure_at\":\"2099-01-02T10:00:00+05:00\",\"return_at\":null,\"duration\":280,\"return_transfers\":null,\"transfers\":-2,\"link\":\"//example.invalid/x\",\"return_airline_code\":null,\"duration_to\":90}]}"
+    ],
+    "expected": {
+      "status": 200,
+      "cacheControl": "no-store",
+      "urls": [
+        "https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=TAS&destination=JED&departure_at=2099-01&currency=usd&sorting=price&unique=false&direct=true&one_way=true&limit=1&page=1"
+      ],
+      "body": {
+        "ok": true,
+        "source": "aviasales-data",
+        "sourceFreshness": "recent-search-cache",
+        "generatedAt": "2026-12-16T08:00:00.000Z",
+        "currency": "usd",
+        "query": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure": "2099-01",
+          "return": null,
+          "direct": true
+        },
+        "offers": [
+          {
+            "id": "tas|jed|2099-01-02T10:00:00+05:00||hy|335|42.5|0",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "TAS",
+            "destinationAirport": "JED",
+            "price": 42.5,
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "departureAt": "2099-01-02T10:00:00+05:00",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 90,
+            "returnDurationMinutes": null,
+            "bookingUrl": "https://www.aviasales.com/search/example.invalid/x"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "page and limit clamping",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099-01"
+      ],
+      [
+        "limit",
+        "1000"
+      ],
+      [
+        "page",
+        "-3"
+      ],
+      [
+        "fresh",
+        "0"
+      ]
+    ],
+    "payloads": [
+      "{\"data\":[]}"
+    ],
+    "expected": {
+      "status": 200,
+      "cacheControl": "public, max-age=300, s-maxage=900",
+      "urls": [
+        "https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=TAS&destination=JED&departure_at=2099-01&currency=usd&sorting=price&unique=false&direct=false&one_way=true&limit=100&page=1"
+      ],
+      "body": {
+        "ok": true,
+        "source": "aviasales-data",
+        "sourceFreshness": "recent-search-cache",
+        "generatedAt": "2026-12-16T08:00:00.000Z",
+        "currency": "usd",
+        "query": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure": "2099-01",
+          "return": null,
+          "direct": false
+        },
+        "offers": []
+      }
+    }
+  },
+  {
+    "name": "nonfinite int fallback",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099-01"
+      ],
+      [
+        "limit",
+        "oops"
+      ],
+      [
+        "page",
+        "Infinity"
+      ],
+      [
+        "return",
+        "not-a-date"
+      ]
+    ],
+    "payloads": [
+      "{\"data\":[]}"
+    ],
+    "expected": {
+      "status": 200,
+      "cacheControl": "public, max-age=300, s-maxage=900",
+      "urls": [
+        "https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=TAS&destination=JED&departure_at=2099-01&currency=usd&sorting=price&unique=false&direct=false&one_way=true&limit=30&page=1"
+      ],
+      "body": {
+        "ok": true,
+        "source": "aviasales-data",
+        "sourceFreshness": "recent-search-cache",
+        "generatedAt": "2026-12-16T08:00:00.000Z",
+        "currency": "usd",
+        "query": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure": "2099-01",
+          "return": null,
+          "direct": false
+        },
+        "offers": []
+      }
+    }
+  },
+  {
+    "name": "sparse calendar preserves insertion index, date-only fares, cheapest observation",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099-01"
+      ],
+      [
+        "view",
+        "calendar"
+      ],
+      [
+        "return",
+        "2099-01-10"
+      ],
+      [
+        "direct",
+        "1"
+      ]
+    ],
+    "payloads": [
+      "{\"success\":true,\"currency\":\"usd\",\"data\":{\"2099-01-10\":{\"price\":120},\"2099-01-02\":{\"price\":80},\"2099-02-04\":{\"price\":5},\"invalid\":{\"price\":1},\"2099-01-08\":{\"price\":0}}}",
+      "{\"data\":[{\"origin\":\"tas\",\"destination\":\"jed\",\"origin_airport\":\"TAS\",\"destination_airport\":\"JED\",\"price\":60,\"airline\":\"hy\",\"flight_number\":335,\"departure_at\":\"2099-01-10T12:00:00Z\",\"return_at\":\"2099-01-09T09:00:00+03:00\",\"duration\":280,\"return_transfers\":0,\"transfers\":0,\"link\":\"/search/TASJED?x=1\"},{\"origin\":\"tas\",\"destination\":\"jed\",\"origin_airport\":\"TAS\",\"destination_airport\":\"JED\",\"price\":90,\"airline\":\"hy\",\"flight_number\":335,\"departure_at\":\"2099-01-02T12:00:00Z\",\"return_at\":\"2099-01-09T09:00:00+03:00\",\"duration\":280,\"return_transfers\":0,\"transfers\":0,\"link\":\"/search/TASJED?x=1\"},{\"origin\":\"tas\",\"destination\":\"jed\",\"origin_airport\":\"TAS\",\"destination_airport\":\"JED\",\"price\":20,\"airline\":\"hy\",\"flight_number\":335,\"departure_at\":\"2099-01-03T00:00:00Z\",\"return_at\":\"2099-01-09T09:00:00+03:00\",\"duration\":280,\"return_transfers\":0,\"transfers\":0,\"link\":\"/search/TASJED?x=1\"},{\"origin\":\"tas\",\"destination\":\"jed\",\"origin_airport\":\"TAS\",\"destination_airport\":\"JED\",\"price\":4,\"airline\":\"hy\",\"flight_number\":335,\"departure_at\":\"2099-02-01T00:00:00Z\",\"return_at\":\"2099-01-09T09:00:00+03:00\",\"duration\":280,\"return_transfers\":0,\"transfers\":0,\"link\":\"/search/TASJED?x=1\"}]}"
+    ],
+    "expected": {
+      "status": 200,
+      "cacheControl": "public, max-age=300, s-maxage=900",
+      "urls": [
+        "https://api.travelpayouts.com/aviasales/v3/grouped_prices?origin=TAS&destination=JED&currency=usd&departure_at=2099-01&group_by=departure_at&direct=true&return_at=2099-01-10",
+        "https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=TAS&destination=JED&departure_at=2099-01&currency=usd&sorting=price&unique=false&one_way=true&direct=true&limit=100"
+      ],
+      "body": {
+        "ok": true,
+        "source": "aviasales-data",
+        "sourceFreshness": "recent-search-cache",
+        "generatedAt": "2026-12-16T08:00:00.000Z",
+        "currency": "usd",
+        "query": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure": "2099-01",
+          "return": "2099-01-10",
+          "direct": true
+        },
+        "days": [
+          {
+            "id": "||||||80|1",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 80,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-02"
+          },
+          {
+            "id": "tas|jed|2099-01-03T00:00:00Z|2099-01-09T09:00:00+03:00|hy|335|20|2",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "TAS",
+            "destinationAirport": "JED",
+            "price": 20,
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "departureAt": "2099-01-03T00:00:00Z",
+            "arrivalAt": null,
+            "returnAt": "2099-01-09T09:00:00+03:00",
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": 0,
+            "durationMinutes": 280,
+            "returnDurationMinutes": null,
+            "bookingUrl": "https://www.aviasales.com/search/TASJED?x=1",
+            "date": "2099-01-03"
+          },
+          {
+            "id": "tas|jed|2099-01-10T12:00:00Z|2099-01-09T09:00:00+03:00|hy|335|60|2",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "TAS",
+            "destinationAirport": "JED",
+            "price": 60,
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "departureAt": "2099-01-10T12:00:00Z",
+            "arrivalAt": null,
+            "returnAt": "2099-01-09T09:00:00+03:00",
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": 0,
+            "durationMinutes": 280,
+            "returnDurationMinutes": null,
+            "bookingUrl": "https://www.aviasales.com/search/TASJED?x=1",
+            "date": "2099-01-10"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "sparse calendar retains valid data when fallback fails",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099-01"
+      ],
+      [
+        "view",
+        "calendar"
+      ],
+      [
+        "fresh",
+        "1"
+      ]
+    ],
+    "payloads": [
+      "{\"data\":{\"2099-01-05\":{\"price\":100}}}",
+      null
+    ],
+    "expected": {
+      "status": 200,
+      "cacheControl": "no-store",
+      "urls": [
+        "https://api.travelpayouts.com/aviasales/v3/grouped_prices?origin=TAS&destination=JED&currency=usd&departure_at=2099-01&group_by=departure_at&direct=false",
+        "https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=TAS&destination=JED&departure_at=2099-01&currency=usd&sorting=price&unique=false&one_way=true&direct=false&limit=100"
+      ],
+      "body": {
+        "ok": true,
+        "source": "aviasales-data",
+        "sourceFreshness": "recent-search-cache",
+        "generatedAt": "2026-12-16T08:00:00.000Z",
+        "currency": "usd",
+        "query": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure": "2099-01",
+          "return": null,
+          "direct": false
+        },
+        "days": [
+          {
+            "id": "||||||100|0",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 100,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-05"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "complete calendar no fallback",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099-01"
+      ],
+      [
+        "view",
+        "calendar"
+      ]
+    ],
+    "payloads": [
+      "{\"data\":{\"2099-01-01\":{\"price\":100},\"2099-01-02\":{\"price\":101},\"2099-01-03\":{\"price\":102},\"2099-01-04\":{\"price\":103},\"2099-01-05\":{\"price\":104},\"2099-01-06\":{\"price\":105},\"2099-01-07\":{\"price\":106},\"2099-01-08\":{\"price\":107},\"2099-01-09\":{\"price\":108},\"2099-01-10\":{\"price\":109},\"2099-01-11\":{\"price\":110},\"2099-01-12\":{\"price\":111},\"2099-01-13\":{\"price\":112},\"2099-01-14\":{\"price\":113},\"2099-01-15\":{\"price\":114}}}"
+    ],
+    "expected": {
+      "status": 200,
+      "cacheControl": "public, max-age=300, s-maxage=900",
+      "urls": [
+        "https://api.travelpayouts.com/aviasales/v3/grouped_prices?origin=TAS&destination=JED&currency=usd&departure_at=2099-01&group_by=departure_at&direct=false"
+      ],
+      "body": {
+        "ok": true,
+        "source": "aviasales-data",
+        "sourceFreshness": "recent-search-cache",
+        "generatedAt": "2026-12-16T08:00:00.000Z",
+        "currency": "usd",
+        "query": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure": "2099-01",
+          "return": null,
+          "direct": false
+        },
+        "days": [
+          {
+            "id": "||||||100|0",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 100,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-01"
+          },
+          {
+            "id": "||||||101|1",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 101,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-02"
+          },
+          {
+            "id": "||||||102|2",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 102,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-03"
+          },
+          {
+            "id": "||||||103|3",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 103,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-04"
+          },
+          {
+            "id": "||||||104|4",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 104,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-05"
+          },
+          {
+            "id": "||||||105|5",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 105,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-06"
+          },
+          {
+            "id": "||||||106|6",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 106,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-07"
+          },
+          {
+            "id": "||||||107|7",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 107,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-08"
+          },
+          {
+            "id": "||||||108|8",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 108,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-09"
+          },
+          {
+            "id": "||||||109|9",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 109,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-10"
+          },
+          {
+            "id": "||||||110|10",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 110,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-11"
+          },
+          {
+            "id": "||||||111|11",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 111,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-12"
+          },
+          {
+            "id": "||||||112|12",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 112,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-13"
+          },
+          {
+            "id": "||||||113|13",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 113,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-14"
+          },
+          {
+            "id": "||||||114|14",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 114,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-15"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "exact date filter",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099-01-02"
+      ],
+      [
+        "view",
+        "calendar"
+      ]
+    ],
+    "payloads": [
+      "{\"data\":{\"2099-01-02\":{\"price\":90},\"2099-01-03\":{\"price\":10}}}",
+      "{\"data\":[]}"
+    ],
+    "expected": {
+      "status": 200,
+      "cacheControl": "public, max-age=300, s-maxage=900",
+      "urls": [
+        "https://api.travelpayouts.com/aviasales/v3/grouped_prices?origin=TAS&destination=JED&currency=usd&departure_at=2099-01-02&group_by=departure_at&direct=false",
+        "https://api.travelpayouts.com/aviasales/v3/prices_for_dates?origin=TAS&destination=JED&departure_at=2099-01-02&currency=usd&sorting=price&unique=false&one_way=true&direct=false&limit=100"
+      ],
+      "body": {
+        "ok": true,
+        "source": "aviasales-data",
+        "sourceFreshness": "recent-search-cache",
+        "generatedAt": "2026-12-16T08:00:00.000Z",
+        "currency": "usd",
+        "query": {
+          "origin": "TAS",
+          "destination": "JED",
+          "departure": "2099-01-02",
+          "return": null,
+          "direct": false
+        },
+        "days": [
+          {
+            "id": "||||||90|0",
+            "origin": "TAS",
+            "destination": "JED",
+            "originAirport": "",
+            "destinationAirport": "",
+            "price": 90,
+            "airlineCode": "",
+            "flightNumber": "",
+            "departureAt": "",
+            "arrivalAt": null,
+            "returnAt": null,
+            "returnAirlineCode": null,
+            "returnFlightNumber": null,
+            "transfers": 0,
+            "returnTransfers": null,
+            "durationMinutes": 0,
+            "returnDurationMinutes": null,
+            "bookingUrl": null,
+            "date": "2099-01-02"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "invalid route",
+    "params": [
+      [
+        "origin",
+        "toolong"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099-01"
+      ]
+    ],
+    "payloads": [],
+    "expected": {
+      "status": 400,
+      "cacheControl": "no-store",
+      "urls": [],
+      "body": {
+        "ok": false,
+        "error": "origin, destination and departure are required"
+      }
+    }
+  },
+  {
+    "name": "same airport",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "TAS"
+      ],
+      [
+        "departure",
+        "2099-01"
+      ]
+    ],
+    "payloads": [],
+    "expected": {
+      "status": 400,
+      "cacheControl": "no-store",
+      "urls": [],
+      "body": {
+        "ok": false,
+        "error": "origin and destination must differ"
+      }
+    }
+  },
+  {
+    "name": "invalid departure",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099/01"
+      ]
+    ],
+    "payloads": [],
+    "expected": {
+      "status": 400,
+      "cacheControl": "no-store",
+      "urls": [],
+      "body": {
+        "ok": false,
+        "error": "origin, destination and departure are required"
+      }
+    }
+  },
+  {
+    "name": "unsupported view",
+    "params": [
+      [
+        "origin",
+        "tas"
+      ],
+      [
+        "destination",
+        "jed"
+      ],
+      [
+        "departure",
+        "2099-01"
+      ],
+      [
+        "view",
+        "other"
+      ]
+    ],
+    "payloads": [],
+    "expected": {
+      "status": 400,
+      "cacheControl": "no-store",
+      "urls": [],
+      "body": {
+        "ok": false,
+        "error": "Unsupported view"
+      }
+    }
+  }
+]

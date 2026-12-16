@@ -47,3 +47,34 @@ CREATE TABLE IF NOT EXISTS flight_calendar_fares (
     updated_at TEXT NOT NULL,
     delete_after TEXT NOT NULL
   );
+
+CREATE TABLE IF NOT EXISTS flight_search_cache (
+    cache_key TEXT PRIMARY KEY,
+    request_json TEXT NOT NULL,
+    response_json TEXT NOT NULL,
+    outbound_origin TEXT NOT NULL,
+    outbound_destination TEXT NOT NULL,
+    outbound_date TEXT NOT NULL,
+    inbound_origin TEXT,
+    inbound_destination TEXT,
+    inbound_date TEXT,
+    passenger_signature TEXT NOT NULL,
+    cabin_class TEXT NOT NULL,
+    provider_observed_at TEXT NOT NULL,
+    cached_at TEXT NOT NULL,
+    fresh_until TEXT NOT NULL,
+    delete_after TEXT NOT NULL
+  );
+
+-- Original lazy schema in flight-cache.ts and ignav-flights.ts, isolated D1 only.
+CREATE TABLE IF NOT EXISTS flight_search_locks (
+    cache_key TEXT PRIMARY KEY,
+    expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ignav_api_usage_monthly (
+    period TEXT PRIMARY KEY,
+    successful_requests INTEGER NOT NULL DEFAULT 0,
+    first_success_at TEXT,
+    last_success_at TEXT,
+    updated_at TEXT NOT NULL
+);

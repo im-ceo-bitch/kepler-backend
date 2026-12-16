@@ -20,3 +20,13 @@
 Investor Demo и продуктовый Sandbox исключены. Технический preview/staging необходим для миграции, не является продуктовым Sandbox. До этапа 12 существующий production Worker не заменять. Архивы обновлений в новом репозитории применять только после проверки пути, размера, контрольных сумм, разрешённых файлов; workflows и секреты защищать отдельно. Автоматическое production-развёртывание только через центральный репозиторий и после quality gate. Rollback кода не восстанавливает D1 автоматически. Не переносить production данные в публичный репозиторий.
 
 Текущее состояние: Stage 01 локальный эталон; Stage 02 ожидает Rust CI; Stage 03–04 частичный перенос (незакрытые контракты сохраняются); Stage 05–06 частичный перенос (см. STAGE_05_06_REPORT.md). Номер STAGE не означает приёмку. Production закрыт.
+
+
+Дополнение 16.12.2026: [Block 02 Foundation Completion](BLOCK_02_FOUNDATION_COMPLETION_RU.md) — усиление уже существующего фундамента на кумулятивной базе Stage 06, без отката остальных движков. Приёмка требует полного CI и preview health; правила реконструкции и ZIP-доставки зафиксированы в отчёте.
+
+Дополнение 16.12.2026: [Blocks 03–04 Continuation 01](BLOCK_03_04_CONTINUATION_RU.md) — частичный перенос signed public card, account unlink и legacy cache-backed search; приёмка не выполнена.
+
+
+### Blocks 03–04: parity candidate 02
+
+См. `BLOCK_03_04_PARITY_02_RU.md`: перенос регистрации устройств, legacy sessions, Aviasales и IGNAV customer search. Блоки не приняты в production до полной миграции и успешного CI.

@@ -32,7 +32,8 @@
     },
     {
       "path": "/api/package/client/account/apple/unlink",
-      "state": "not-migrated"
+      "state": "fixture-only; primary device + atomic audit/delete",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/booking-session",
@@ -60,7 +61,8 @@
     },
     {
       "path": "/api/package/client/account/google/unlink",
-      "state": "not-migrated"
+      "state": "fixture-only; primary device + atomic audit/delete",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/login",
@@ -108,7 +110,8 @@
     },
     {
       "path": "/api/package/client/account/public-card",
-      "state": "not-migrated"
+      "state": "fixture-only; signed URL creation, public resolver remains legacy",
+      "method": "GET"
     },
     {
       "path": "/api/package/client/account/register/email/confirm",
@@ -128,7 +131,7 @@
     },
     {
       "path": "/api/package/client/account/security",
-      "state": "fixture-only"
+      "state": "candidate; legacy session handle repair and duplicate reconciliation; local SQL passed; WASM/HTTP pending"
     },
     {
       "path": "/api/package/client/account/security/authorize/apple",
@@ -168,7 +171,7 @@
     },
     {
       "path": "/api/package/client/account/security/register",
-      "state": "not-migrated"
+      "state": "candidate; Rust registration/rotation and original D1 SQL; local SQL passed; WASM/HTTP pending"
     },
     {
       "path": "/api/package/client/account/session",
