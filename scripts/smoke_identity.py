@@ -111,7 +111,7 @@ def main():
                 status,data,_=request('POST','/api/package/flights/search',body=query);assert status==200 and data['cache']['status']=='hit' and len(data['itineraries'])==1,(status,data)
                 assert request('POST','/api/package/flights/search',body={**query,'adults':3})[0]==503
                 assert request('POST','/api/package/flights/search',body={**query,'adults':10})[0]==400
-                status,data,_=request('GET','/api/package/flights/data?'+urllib.parse.urlencode(avia['params']));assert status==200,(status,data)
+                status,data,_=request('GET','/api/package/flights/data?'+urllib.parse.urlencode([tuple(pair) for pair in avia['params']]));assert status==200,(status,data)
                 expected=avia['expected']['body'].copy();expected['generatedAt']=data['generatedAt'];assert data==expected,(data,expected)
                 assert request('GET','/api/package/flights/data?origin=TAS&destination=TAS&departure=2099-01')[0]==400
                 assert request('POST','/api/package/flights/data')[0]==405
