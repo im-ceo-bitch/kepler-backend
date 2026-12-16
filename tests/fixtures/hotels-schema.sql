@@ -166,3 +166,68 @@ CREATE TABLE IF NOT EXISTS iumrah_client_sms_challenges (
 );
 CREATE INDEX IF NOT EXISTS idx_iumrah_client_sms_challenge_lookup ON iumrah_client_sms_challenges(purpose, phone_normalized, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_iumrah_client_sms_challenge_account ON iumrah_client_sms_challenges(pilgrim_id, created_at DESC);
+
+-- Canonical bootstrap-v21 table; local fixture only.
+CREATE TABLE IF NOT EXISTS "pilgrim_trips" (
+  id TEXT PRIMARY KEY,
+  booking_id TEXT NOT NULL UNIQUE,
+  pilgrim_id INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'availability_check' CHECK (status IN (
+    'availability_check','payment_pending','booking_confirmed',
+    'ready_to_travel','in_trip','completed','cancelled'
+  )),
+  payment_status TEXT NOT NULL DEFAULT '',
+  confirmation_number TEXT NOT NULL DEFAULT '',
+  internal_notes TEXT NOT NULL DEFAULT '',
+  start_date TEXT,
+  end_date TEXT,
+  booking_snapshot_json TEXT NOT NULL DEFAULT '{}',
+  pricing_snapshot_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  completed_at TEXT, booking_number INTEGER, availability_started_at TEXT, availability_deadline_at TEXT, price_lock_started_at TEXT, price_lock_expires_at TEXT, payment_received_at TEXT, payment_confirmation_deadline_at TEXT, documents_started_at TEXT, documents_deadline_at TEXT,
+  FOREIGN KEY (pilgrim_id) REFERENCES "pilgrims"(id) ON DELETE RESTRICT
+);
+
+-- Canonical bootstrap-v21 table; local fixture only.
+CREATE TABLE IF NOT EXISTS iumrah_friends_gifts (
+  id TEXT PRIMARY KEY,
+  gift_token TEXT NOT NULL UNIQUE,
+  referrer_pilgrim_id INTEGER NOT NULL,
+  position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 3),
+  status TEXT NOT NULL DEFAULT 'available'
+    CHECK (status IN ('available','redeemed')),
+  redeemed_booking_id TEXT,
+  created_at TEXT NOT NULL,
+  redeemed_at TEXT,
+  UNIQUE (referrer_pilgrim_id, position),
+  FOREIGN KEY (referrer_pilgrim_id) REFERENCES pilgrims(id) ON DELETE CASCADE
+);
+
+-- Canonical bootstrap-v21 table; local fixture only.
+CREATE TABLE IF NOT EXISTS iumrah_friends_redemptions (
+  id TEXT PRIMARY KEY,
+  gift_id TEXT NOT NULL UNIQUE,
+  gift_token TEXT NOT NULL,
+  referrer_pilgrim_id INTEGER NOT NULL,
+  redeemer_pilgrim_id INTEGER NOT NULL,
+  booking_id TEXT NOT NULL,
+  identity_fingerprint TEXT NOT NULL,
+  discount_usd REAL NOT NULL DEFAULT 100,
+  reward_usd REAL NOT NULL DEFAULT 100,
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending','earned','cancelled')),
+  reward_status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (reward_status IN ('pending','earned','cancelled')),
+  created_at TEXT NOT NULL,
+  settled_at TEXT,
+  FOREIGN KEY (gift_id) REFERENCES iumrah_friends_gifts(id) ON DELETE CASCADE,
+  FOREIGN KEY (referrer_pilgrim_id) REFERENCES pilgrims(id) ON DELETE CASCADE,
+  FOREIGN KEY (redeemer_pilgrim_id) REFERENCES pilgrims(id) ON DELETE CASCADE
+);
+
+-- Canonical bootstrap-v21 table; local fixture only.
+CREATE TABLE IF NOT EXISTS iumrah_referral_codes (pilgrim_id INTEGER PRIMARY KEY REFERENCES pilgrims(id) ON DELETE CASCADE, code TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL);
+
+-- Canonical bootstrap-v21 table; local fixture only.
+CREATE TABLE IF NOT EXISTS iumrah_referrals (invitee_id INTEGER PRIMARY KEY REFERENCES pilgrims(id) ON DELETE CASCADE, referrer_id INTEGER NOT NULL REFERENCES pilgrims(id) ON DELETE CASCADE, created_at TEXT NOT NULL, reward_usd INTEGER NOT NULL DEFAULT 100 CHECK(reward_usd > 0), CHECK(invitee_id<>referrer_id));

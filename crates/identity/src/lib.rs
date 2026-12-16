@@ -83,6 +83,22 @@ pub fn verify_staff_token(token: &str, secret: &str, now_seconds: u64) -> Option
     if claims.v != 1 || claims.role != "superadmin" || claims.sub.trim().is_empty() || claims.sub.len() > 1024 || claims.exp <= now_seconds { return None; }
     Some(claims)
 }
+/// Issue the exact legacy signed staff session format (no JWT algorithm negotiation).
+pub fn create_staff_token(login: &str, credential_version: u64, secret: &str, now_ms: u64) -> Option<String> {
+    if login.trim().is_empty() || login.len() > 1024 { return None; }
+    let claims = StaffClaims { v: 1, credential_version, sub: login.to_owned(), role: "superadmin".into(), display_name: "Super Administrator".into(), authenticated_at: Some(now_ms), exp: (now_ms / 1000).checked_add(604800)? };
+    let encoded = URL_SAFE_NO_PAD.encode(serde_json::to_vec(&claims).ok()?);
+    let signature = URL_SAFE_NO_PAD.encode(mac(secret, &encoded)?.finalize().into_bytes());
+    Some(format!("{encoded}.{signature}"))
+}
+/// Compare peppered login/password values rather than attacker-controlled raw secrets.
+pub fn staff_equal(secret: &str, purpose: &str, supplied: &str, expected: &str) -> bool {
+    let Some(actual) = mac(secret, &format!("{purpose}:{supplied}")) else { return false; };
+    let Some(wanted) = mac(secret, &format!("{purpose}:{expected}")) else { return false; };
+    let a = actual.finalize().into_bytes();
+    let b = wanted.finalize().into_bytes();
+    bool::from(a.as_slice().ct_eq(b.as_slice()))
+}
 pub fn staff_version_matches(claims: &StaffClaims, db_version: u64) -> bool {
     claims.credential_version == db_version
 }

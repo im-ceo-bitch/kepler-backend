@@ -4,23 +4,28 @@
   "routes": [
     {
       "path": "/api/package/client/account/activate",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/activate/email/confirm",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/activate/email/start",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/activate/sms/confirm",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/activate/sms/start",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/apple/link",
@@ -72,19 +77,23 @@
     },
     {
       "path": "/api/package/client/account/login/email/confirm",
-      "state": "not-migrated"
+      "state": "Rust candidate: original OTP sign-in and provider transport, atomic one-use session issue and device binding; SQLite passed; WASM/HTTP and live delivery pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/login/email/start",
-      "state": "not-migrated"
+      "state": "Rust candidate: original OTP sign-in and provider transport, atomic one-use session issue and device binding; SQLite passed; WASM/HTTP and live delivery pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/login/sms/confirm",
-      "state": "not-migrated"
+      "state": "Rust candidate: original OTP sign-in and provider transport, atomic one-use session issue and device binding; SQLite passed; WASM/HTTP and live delivery pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/login/sms/start",
-      "state": "not-migrated"
+      "state": "Rust candidate: original OTP sign-in and provider transport, atomic one-use session issue and device binding; SQLite passed; WASM/HTTP and live delivery pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/logout",
@@ -117,19 +126,23 @@
     },
     {
       "path": "/api/package/client/account/register/email/confirm",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/register/email/start",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/register/sms/confirm",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/register/sms/start",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/security",
@@ -167,11 +180,13 @@
     },
     {
       "path": "/api/package/client/account/security/recovery/confirm",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/security/recovery/start",
-      "state": "not-migrated"
+      "state": "Rust candidate: canonical registration/activation/recovery, isolated D1; local SQL passed; WASM/HTTP and live providers pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/security/register",
@@ -191,6 +206,13 @@
       "path": "/api/package/client/account/security/sessions/:sessionID",
       "method": "DELETE",
       "state": "fixture-only"
+    }
+  ],
+  "additional_namespaces": [
+    {
+      "path": "/api/auth/staff/login",
+      "method": "POST",
+      "state": "Rust candidate: signed legacy cookie and recovered password version; WASM/HTTP pending"
     }
   ]
 }

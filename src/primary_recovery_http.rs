@@ -1,0 +1,62 @@
+//! Recovery of the primary device using a previously verified contact. A challenge
+//! is scoped to the current token and cannot be consumed as a contact-change OTP.
+use crate::{credential_http,registration_http as registration,storage::Storage,PRODUCTION_READY};
+use kepler_identity::{bearer,contact::{challenge_id,challenge_salt,clean,normalize_email,normalize_phone},otp_digest,random_otp,random_token,secret_eq,sha256_hex,MAX_PASSWORD_ITERATIONS};
+use serde::Deserialize;
+use serde_json::{json,Value};
+use wasm_bindgen::JsValue;
+use worker::{Env,Request,Response,Result};
+pub const EMAIL_OWNER: &str = "SELECT email_normalized AS normalized,email_display AS display FROM iumrah_client_account_emails WHERE pilgrim_id=?1 AND verified_at IS NOT NULL LIMIT 1";
+pub const EMAIL_MARK: &str = "INSERT INTO iumrah_client_security_audit(id,pilgrim_id,event_type,actor_session_id,target_session_id,created_at) SELECT ?1,?2,CASE WHEN EXISTS(SELECT 1 FROM iumrah_client_devices WHERE pilgrim_id=?2 AND id<>?7 AND is_primary=1 AND revoked_at IS NULL) THEN ?4||'_transferred' ELSE ?4 END,?6,?6,?3 WHERE EXISTS(SELECT 1 FROM iumrah_account_sessions s JOIN iumrah_client_session_bindings b ON b.token_hash=s.token_hash AND b.pilgrim_id=s.pilgrim_id JOIN iumrah_client_devices d ON d.id=b.device_id AND d.pilgrim_id=s.pilgrim_id WHERE s.pilgrim_id=?2 AND s.token_hash=?5 AND s.revoked_at IS NULL AND s.expires_at>?3 AND b.session_id=?6 AND d.id=?7 AND d.secret_hash=?8 AND d.revoked_at IS NULL) AND EXISTS(SELECT 1 FROM iumrah_client_email_challenges c JOIN iumrah_client_account_emails t ON t.pilgrim_id=c.pilgrim_id AND t.email_normalized=c.email_normalized AND t.verified_at IS NOT NULL WHERE c.pilgrim_id=?2 AND c.id=?9 AND c.purpose='verify_email' AND c.code_hash=?10 AND c.code_salt=?11 AND c.code_iterations=?12 AND c.email_normalized=?13 AND c.consumed_at IS NULL AND c.expires_at>?3 AND c.attempts<c.max_attempts) RETURNING id";
+pub const EMAIL_CONSUME: &str = "UPDATE iumrah_client_email_challenges SET consumed_at=?1 WHERE id=?2 AND pilgrim_id=?3 AND consumed_at IS NULL AND EXISTS(SELECT 1 FROM iumrah_client_security_audit WHERE id=?4 AND pilgrim_id=?3)";
+pub const SMS_OWNER: &str = "SELECT phone_normalized AS normalized,phone_display AS display FROM iumrah_client_account_phones WHERE pilgrim_id=?1 AND verified_at IS NOT NULL LIMIT 1";
+pub const SMS_MARK: &str = "INSERT INTO iumrah_client_security_audit(id,pilgrim_id,event_type,actor_session_id,target_session_id,created_at) SELECT ?1,?2,CASE WHEN EXISTS(SELECT 1 FROM iumrah_client_devices WHERE pilgrim_id=?2 AND id<>?7 AND is_primary=1 AND revoked_at IS NULL) THEN ?4||'_transferred' ELSE ?4 END,?6,?6,?3 WHERE EXISTS(SELECT 1 FROM iumrah_account_sessions s JOIN iumrah_client_session_bindings b ON b.token_hash=s.token_hash AND b.pilgrim_id=s.pilgrim_id JOIN iumrah_client_devices d ON d.id=b.device_id AND d.pilgrim_id=s.pilgrim_id WHERE s.pilgrim_id=?2 AND s.token_hash=?5 AND s.revoked_at IS NULL AND s.expires_at>?3 AND b.session_id=?6 AND d.id=?7 AND d.secret_hash=?8 AND d.revoked_at IS NULL) AND EXISTS(SELECT 1 FROM iumrah_client_sms_challenges c JOIN iumrah_client_account_phones t ON t.pilgrim_id=c.pilgrim_id AND t.phone_normalized=c.phone_normalized AND t.verified_at IS NOT NULL WHERE c.pilgrim_id=?2 AND c.id=?9 AND c.purpose='verify_phone' AND c.code_hash=?10 AND c.code_salt=?11 AND c.code_iterations=?12 AND c.phone_normalized=?13 AND c.consumed_at IS NULL AND c.expires_at>?3 AND c.attempts<c.max_attempts) RETURNING id";
+pub const SMS_CONSUME: &str = "UPDATE iumrah_client_sms_challenges SET consumed_at=?1 WHERE id=?2 AND pilgrim_id=?3 AND consumed_at IS NULL AND EXISTS(SELECT 1 FROM iumrah_client_security_audit WHERE id=?4 AND pilgrim_id=?3)";
+pub const AUDIT: &str = "INSERT INTO iumrah_client_security_audit(id,pilgrim_id,event_type,actor_session_id,created_at) SELECT ?1,?2,?3,?4,?5 WHERE EXISTS(SELECT 1 FROM iumrah_client_security_audit WHERE id=?6 AND pilgrim_id=?2)";
+pub const PRUNE: &str = "DELETE FROM iumrah_client_security_proofs WHERE (expires_at<=?1 OR (consumed_at IS NOT NULL AND consumed_at<?2)) AND EXISTS(SELECT 1 FROM iumrah_client_security_audit WHERE id=?3 AND pilgrim_id=?4)";
+#[derive(Deserialize)]struct Owner{normalized:String,display:String}
+#[derive(Deserialize)]struct Challenge{pilgrim_id:Option<u64>,normalized:String,code_salt:String,code_hash:String,code_iterations:u32}
+fn s(v:&str)->JsValue{JsValue::from_str(v)}
+fn n(v:u64)->JsValue{JsValue::from_f64(v as f64)}
+fn entropy()->worker::Error{worker::Error::RustError("entropy unavailable".into())}
+fn random()->Result<String>{random_token().ok_or_else(entropy)}
+fn iso(ms:f64)->Result<String>{js_sys::Date::new(&JsValue::from_f64(ms)).to_iso_string().as_string().ok_or_else(||worker::Error::RustError("clock unavailable".into()))}
+fn err(status:u16,error:&str)->Result<Response>{Ok(Response::from_json(&json!({"ok":false,"error":error}))?.with_status(status))}
+pub fn is_path(path:&str)->bool{matches!(path,"/api/package/client/account/security/recovery/start"|"/api/package/client/account/security/recovery/confirm")}
+fn masked(value:&str,sms:bool)->String{
+ if sms{let phone=normalize_phone(value);if phone.len()<=6{return phone;}format!("{} •••• {}",&phone[..4],&phone[phone.len()-4..])}
+ else{let email=normalize_email(value).unwrap_or_default();if let Some((local,domain))=email.split_once('@'){let count=if local.chars().count()<=2{1}else{2};let visible:String=local.chars().take(count).collect();format!("{visible}•••@{domain}")}else{email}}
+}
+pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
+ let start=req.path().ends_with("/start");if req.method().to_string()!="POST"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
+ let fixtures=env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
+ let live=PRODUCTION_READY&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");if !fixtures&&!live{return err(503,"IDENTITY_PREVIEW_DISABLED");}
+ let header=req.headers().get("authorization")?.unwrap_or_default();let Some(token)=bearer(&header)else{return err(401,"ACCOUNT_SESSION_REQUIRED")};let th=sha256_hex(token);
+ let now=iso(js_sys::Date::now())?;let storage=Storage::new(env);let Some(p)=storage.account(&th,&now).await?else{return err(401,"ACCOUNT_SESSION_INVALID")};
+ let install=req.headers().get("x-iumrah-device-id")?.unwrap_or_default();let secret=req.headers().get("x-iumrah-device-secret")?.unwrap_or_default();if install.is_empty()||secret.is_empty(){return err(428,"DEVICE_REGISTRATION_REQUIRED");}
+ let Some(auth)=storage.authenticate_device(&th,p.id,&install,&secret,&now).await?else{return err(403,"DEVICE_AUTHENTICATION_FAILED")};
+ if req.headers().get("content-length")?.and_then(|v|v.parse::<usize>().ok()).is_some_and(|n|n>16384){return err(413,"REQUEST_TOO_LARGE");}let bytes=req.bytes().await?;if bytes.len()>16384{return err(413,"REQUEST_TOO_LARGE");}
+ let body=serde_json::from_slice::<Value>(&bytes).unwrap_or(Value::Null);let method=clean(body["method"].as_str().unwrap_or(""),16).to_lowercase();let sms=match method.as_str(){"phone"=>true,"email"=>false,_=>return err(400,"RECOVERY_METHOD_INVALID")};
+ let (owner,create,read,bad,cancel,mark,consume,purpose)=if sms{(SMS_OWNER,registration::SMS_CREATE,registration::SMS_READ,registration::SMS_BAD,registration::SMS_CANCEL,SMS_MARK,SMS_CONSUME,"verify_phone")}else{(EMAIL_OWNER,registration::EMAIL_CREATE,registration::EMAIL_READ,registration::EMAIL_BAD,registration::EMAIL_CANCEL,EMAIL_MARK,EMAIL_CONSUME,"verify_email")};
+ let db=storage.hotels()?;let pid=n(p.id);let scope=sha256_hex(&format!("{}:{}",th,auth.session_id));let prefix=format!("{}-recovery-{}-",if sms{"sms"}else{"challenge"},&scope[..24]);
+ if start{
+  let Some(dest)=db.prepare(owner).bind(&[pid.clone()])?.first::<Owner>(None).await?else{return err(404,"RECOVERY_METHOD_UNAVAILABLE")};
+  if !live||!crate::contact_delivery::configured(env,sms){return err(503,if sms{"SMS_DELIVERY_NOT_CONFIGURED"}else{"EMAIL_DELIVERY_NOT_CONFIGURED"});}
+  let raw=challenge_id(sms).ok_or_else(entropy)?;let id=format!("{prefix}{}",raw.trim_start_matches(if sms{"sms-"}else{"challenge-"}));
+  let code=random_otp().ok_or_else(entropy)?;let salt=challenge_salt().ok_or_else(entropy)?;let digest=otp_digest(&code,&salt,MAX_PASSWORD_ITERATIONS).ok_or_else(entropy)?;
+  let ms=js_sys::Date::now();let now=iso(ms)?;let exp=iso(ms+600_000.0)?;let since=iso(ms-3_600_000.0)?;let ip=clean(&req.headers().get("cf-connecting-ip")?.unwrap_or_default(),80);let ip_hash=if ip.is_empty(){String::new()}else{sha256_hex(&ip)};
+  if db.prepare(create).bind(&[s(&id),s(purpose),pid.clone(),s(&dest.normalized),s(&dest.display),s(&salt),s(&digest),s(&exp),s(&now),s(&ip_hash),s(&since)])?.first::<Value>(None).await?.is_none(){return err(429,if sms{"SMS_RATE_LIMITED"}else{"EMAIL_RATE_LIMITED"});}
+  let delivered=if sms{match crate::contact_delivery::sms(env,&dest.normalized,&code).await{Ok(Some(d))=>db.prepare(registration::SMS_DELIVERED).bind(&[d.sms_id.as_deref().map(s).unwrap_or(JsValue::NULL),d.request_id.as_deref().map(s).unwrap_or(JsValue::NULL),s(&d.status),s(&id)])?.run().await.is_ok(),_=>false}}else{crate::contact_delivery::email(env,&dest.display,&code,body["locale"].as_str().unwrap_or(""),false).await.unwrap_or(false)};
+  if !delivered{db.prepare(cancel).bind(&[s(&iso(js_sys::Date::now())?),s(&id)])?.run().await?;return err(503,if sms{"SMS_DELIVERY_UNAVAILABLE"}else{"EMAIL_DELIVERY_UNAVAILABLE"});}
+  db.prepare("INSERT INTO iumrah_client_security_audit(id,pilgrim_id,event_type,actor_session_id,created_at) VALUES(?1,?2,?3,?4,?5)").bind(&[s(&format!("audit-{}",random()?)),pid,s(&format!("primary_recovery_{method}_started")),s(&auth.session_id),s(&now)])?.run().await?;
+  return Response::from_json(&json!({"ok":true,"method":method,"challengeID":id,"expiresAt":exp,"maskedDestination":masked(&dest.display,sms)}));
+ }
+ let id=clean(body["challengeID"].as_str().unwrap_or(""),120);let code=clean(body["code"].as_str().unwrap_or(""),12);
+ if !id.starts_with(prefix.as_str())||code.len()!=6||!code.bytes().all(|b|b.is_ascii_digit()){return err(400,"VERIFICATION_CODE_INVALID");}
+ let Some(row)=db.prepare(read).bind(&[s(&id),s(purpose),s(&now)])?.first::<Challenge>(None).await?else{return err(400,"VERIFICATION_CODE_INVALID")};if row.pilgrim_id!=Some(p.id){return err(400,"VERIFICATION_CODE_INVALID");}
+ let Some(digest)=otp_digest(&code,&row.code_salt,row.code_iterations)else{return err(400,"VERIFICATION_CODE_INVALID")};if !secret_eq(&digest,&row.code_hash){db.prepare(bad).bind(&[s(&id),s(purpose),s(&iso(js_sys::Date::now())?),s(&row.code_hash)])?.run().await?;return err(400,"VERIFICATION_CODE_INVALID");}
+ let ms=js_sys::Date::now();let now=iso(ms)?;let expires=iso(ms+600_000.0)?;let cutoff=iso(ms-86_400_000.0)?;let audit=format!("audit-{}",random()?);let proof=format!("proof-{}",random()?);let raw=random()?;
+ let result=db.batch(vec![db.prepare(mark).bind(&[s(&audit),pid.clone(),s(&now),s(&format!("primary_recovery_{method}_completed")),s(&th),s(&auth.session_id),s(&auth.device_id),s(&sha256_hex(&secret)),s(&id),s(&row.code_hash),s(&row.code_salt),n(row.code_iterations as u64),s(&row.normalized)])?,db.prepare(consume).bind(&[s(&now),s(&id),pid.clone(),s(&audit)])?,db.prepare(credential_http::DEMOTE).bind(&[pid.clone(),s(&auth.device_id),s(&audit)])?,db.prepare(credential_http::PROMOTE).bind(&[pid.clone(),s(&auth.device_id),s(&audit)])?,db.prepare(PRUNE).bind(&[s(&now),s(&cutoff),s(&audit),pid.clone()])?,db.prepare(credential_http::OLD_PROOF).bind(&[s(&now),pid.clone(),s(&auth.session_id),s(&audit)])?,db.prepare(credential_http::ISSUE_PROOF).bind(&[s(&proof),s(&sha256_hex(&raw)),pid.clone(),s(&auth.session_id),s(&now),s(&expires),s(&audit)])?,db.prepare(AUDIT).bind(&[s(&format!("audit-{}",random()?)),pid,s(&format!("contact_change_authorized_{method}")),s(&auth.session_id),s(&now),s(&audit)])?]).await?;
+ if result.first().ok_or_else(||worker::Error::RustError("missing recovery result".into()))?.results::<Value>()?.len()!=1{return err(400,"VERIFICATION_CODE_INVALID");}
+ let mut overview=crate::security_http::overview_after_mutation(&req,env).await?;if overview.status_code()!=200{return Ok(overview);}let value:Value=overview.json().await?;Response::from_json(&json!({"ok":true,"securityProof":raw,"proofExpiresAt":expires,"overview":value}))
+}

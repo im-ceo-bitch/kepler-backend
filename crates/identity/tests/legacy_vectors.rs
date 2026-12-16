@@ -58,3 +58,18 @@ fn login_inputs(){assert_eq!(login_identifier("00123456"),Some(LoginIdentifier::
 
 #[test]
 fn otp_compatibility(){assert_eq!(otp_digest("012345","fixture-salt",100000).as_deref(),Some("iSAHTgWCp9koj5eMpfEsfUgqJc4JD9pFfD2TJoCrOk0"));assert!(otp_digest("12345","fixture-salt",100000).is_none());assert!(legacy_password_digest("012345","fixture-salt",100000).is_none());assert!(otp_digest("012345","fixture-salt",100001).is_none());let otp=random_otp().unwrap();assert_eq!(otp.len(),6);assert!(otp.bytes().all(|b|b.is_ascii_digit()));}
+
+#[test]
+fn staff_token_signing_round_trip_and_credential_version() {
+    let secret = "fixture-only-secret";
+    let now = 1760000000000;
+    let token = kepler_identity::create_staff_token("fixture-owner", 2, secret, now).unwrap();
+    let claims = kepler_identity::verify_staff_token(&token, secret, now / 1000).unwrap();
+    assert_eq!(claims.sub, "fixture-owner");
+    assert_eq!(claims.credential_version, 2);
+    assert_eq!(claims.exp, now / 1000 + 604800);
+    assert!(kepler_identity::verify_staff_token(&token, "wrong", now / 1000).is_none());
+    assert!(kepler_identity::verify_staff_token(&token, secret, claims.exp).is_none());
+    assert!(kepler_identity::staff_equal(secret, "password", "fixture", "fixture"));
+    assert!(!kepler_identity::staff_equal(secret, "password", "fixture", "other"));
+}

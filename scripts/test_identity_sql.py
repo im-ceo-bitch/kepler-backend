@@ -125,5 +125,161 @@ class ContactSQL(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):self.confirm('EMAIL')
         self.assertIsNone(self.db.execute('SELECT id FROM iumrah_client_security_audit').fetchone());self.assertIsNone(self.db.execute('SELECT consumed_at FROM iumrah_client_security_proofs').fetchone()[0]);self.assertIsNotNone(self.run_sql('EMAIL_READ',('challenge1',self.pid,self.now)).fetchone())
 
+
+OTP_SQL=dict(re.findall(r'pub const (\w+): &str =\s*"([^"]+)";', (ROOT/'src/otp_login_http.rs').read_text()))
+OTP_LOGIN_SQL=dict(re.findall(r'pub const (\w+): &str =\s*"([^"]+)";', (ROOT/'src/login.rs').read_text()))
+class OtpLoginSQL(unittest.TestCase):
+    pid=123456; email='fixture@example.invalid'; phone='+998901234567'; dh=hashlib.sha256(DEVICE_SECRET.encode()).hexdigest()
+    def setUp(self):
+        self.db=sqlite3.connect(':memory:');self.db.execute('PRAGMA foreign_keys=ON');fixture_data(self.db);self.addCleanup(self.db.close)
+        for pid in (self.pid,654321):self.db.execute('INSERT INTO iumrah_accounts(pilgrim_id,password_salt,password_hash,password_iterations,activated_at,password_updated_at,failed_attempts) VALUES(?,?,?,?,?,?,?)',(pid,V['salt'],V['passwordDigest'],100000,PAST,PAST,3))
+        self.db.execute('INSERT INTO iumrah_client_account_emails VALUES(?,?,?,?,?)',(self.pid,self.email,self.email,PAST,PAST));self.db.execute('UPDATE pilgrims SET phone=? WHERE id=?',(' +998 (90) 123-45-67',self.pid));self.db.commit()
+    def sql(self,key,*args):return self.db.execute(OTP_SQL[key],args)
+    def shared(self,key,*args):return self.db.execute(OTP_LOGIN_SQL[key],args)
+    def identity(self,kind):return self.phone if kind=='SMS' else self.email
+    def table(self,kind):return 'iumrah_client_'+('sms' if kind=='SMS' else 'email')+'_challenges'
+    def challenge(self,kind):return 'sms-login-test' if kind=='SMS' else 'challenge-login-test'
+    def create(self,kind,id=None,ip='ip',at=NOW):
+        v=self.identity(kind);return self.sql(kind+'_CREATE',id or self.challenge(kind),self.pid,v,v,'salt','hash',FUTURE,at,ip,PAST).fetchone()
+    def issue(self,kind,token='new-token',installation=INSTALL,secret=None,**kw):
+        secret=secret or self.dh;id=kw.get('id',self.challenge(kind));value=self.identity(kind);now=kw.get('now',NOW);pid=self.pid
+        with self.db:
+            self.sql(kind+'_ISSUE',token,now,FUTURE,id,pid,kw.get('hash','hash'),kw.get('salt','salt'),kw.get('iterations',100000),value,value,installation,secret)
+            if kind=='SMS':
+                self.sql('SMS_PROFILE',pid,value,now,token);self.sql('SMS_CONSUME_OTHER',now,pid,id,token);self.sql('SMS_LINK',pid,value,value,now,token).fetchall()
+            self.sql(kind+'_CONSUME',now,id,pid,token)
+            self.shared('UPSERT_DEVICE','new-device-'+token,pid,installation,secret,'iPhone','iPhone','iOS','','','ru',now,token)
+            self.shared('RETIRE',now,pid,token,installation);self.shared('ROTATE',token,now,pid,installation);self.shared('BIND','new-session-'+token,token,pid,now,installation,secret)
+            self.sql('DEVICE_LOCATION','Tashkent','Tashkent','UZ',pid,token);self.sql('SESSION_LOCATION','Tashkent','Tashkent','UZ',pid,token);self.sql('SUCCESS',now,pid,token);self.sql('AUDIT','audit-'+token,'phone_sign_in' if kind=='SMS' else 'email_sign_in',now,token,pid)
+            return self.shared('FINISH',token,pid,installation,secret).fetchone()
+    def test_email_success_rotate_and_replay(self):
+        self.assertIsNotNone(self.create('EMAIL'));self.assertEqual(self.issue('EMAIL')[0],self.pid);self.assertIsNone(self.issue('EMAIL','replay'));self.assertEqual(self.db.execute('SELECT revoked_at FROM iumrah_account_sessions WHERE token_hash=?',(HASH,)).fetchone()[0],NOW);self.assertEqual(self.db.execute('SELECT failed_attempts FROM iumrah_accounts WHERE pilgrim_id=?',(self.pid,)).fetchone()[0],3);self.assertEqual(self.db.execute('SELECT event_type FROM iumrah_client_security_audit').fetchone()[0],'email_sign_in')
+    def test_location_preserved(self):
+        self.create('EMAIL');self.issue('EMAIL');self.assertEqual(self.db.execute('SELECT last_city,last_region,last_country FROM iumrah_client_devices WHERE id="fixture-device"').fetchone(),('Tashkent','Tashkent','UZ'));self.assertEqual(self.db.execute('SELECT last_city,last_region,last_country FROM iumrah_client_session_bindings WHERE token_hash="new-token"').fetchone(),('Tashkent','Tashkent','UZ'))
+    def test_legacy_phone_unique_link(self):
+        self.assertEqual(self.sql('SMS_OWNER',self.phone).fetchone()[0],self.pid);self.assertIsNotNone(self.create('SMS'));self.assertEqual(self.issue('SMS')[0],self.pid);self.assertEqual(self.db.execute('SELECT phone_normalized FROM iumrah_client_account_phones').fetchone()[0],self.phone);self.assertEqual(self.db.execute('SELECT phone FROM pilgrims WHERE id=?',(self.pid,)).fetchone()[0],self.phone);self.assertIsNone(self.issue('SMS','replay'))
+    def test_verified_phone_does_not_relink(self):
+        self.db.execute('INSERT INTO iumrah_client_account_phones VALUES(?,?,?,?,?)',(self.pid,self.phone,self.phone,PAST,PAST));self.assertIsNotNone(self.create('SMS'));self.assertIsNotNone(self.issue('SMS'));self.assertEqual(self.db.execute('SELECT verified_at FROM iumrah_client_account_phones').fetchone()[0],PAST)
+    def test_phone_ambiguous(self):
+        self.db.execute('UPDATE pilgrims SET phone=? WHERE id=654321',(self.phone,));self.assertIsNone(self.sql('SMS_OWNER',self.phone).fetchone());self.assertIsNone(self.create('SMS'))
+    def test_phone_conflicting_verified_identity(self):
+        self.db.execute('INSERT INTO iumrah_client_account_phones VALUES(?,?,?,?,?)',(self.pid,'+998909999999','+998909999999',PAST,PAST));self.assertIsNone(self.sql('SMS_OWNER',self.phone).fetchone());self.assertIsNone(self.create('SMS'))
+    def test_verified_email_required(self):
+        self.db.execute('DELETE FROM iumrah_client_account_emails');self.db.execute('UPDATE pilgrims SET email=? WHERE id=?',(self.email,self.pid));self.assertIsNone(self.sql('EMAIL_OWNER',self.email).fetchone());self.assertIsNone(self.create('EMAIL'))
+    def test_email_cross_purpose(self):
+        self.create('EMAIL','contact-test');self.assertIsNone(self.sql('EMAIL_READ','contact-test',NOW).fetchone());self.assertIsNone(self.issue('EMAIL',id='contact-test'));self.create('EMAIL');contact=dict(re.findall(r'pub const (\w+): &str =\s*"([^"]+)";', (ROOT/'src/contact_http.rs').read_text()));self.assertIsNone(self.db.execute(contact['EMAIL_READ'],(self.challenge('EMAIL'),self.pid,NOW)).fetchone())
+    def test_expired_or_changed_identity(self):
+        self.create('EMAIL');self.assertIsNone(self.issue('EMAIL',now=FUTURE));self.db.execute('UPDATE iumrah_client_account_emails SET email_normalized=? WHERE pilgrim_id=?',('other@example.invalid',self.pid));self.assertIsNone(self.issue('EMAIL'));self.create('SMS');self.db.execute('UPDATE pilgrims SET phone=? WHERE id=?',('+998909999999',self.pid));self.assertIsNone(self.issue('SMS'))
+    def test_wrong_device_does_not_consume(self):
+        self.create('EMAIL');self.assertIsNone(self.issue('EMAIL',secret='wrong'));self.assertIsNotNone(self.sql('EMAIL_READ',self.challenge('EMAIL'),NOW).fetchone());self.assertIsNotNone(self.issue('EMAIL'))
+    def test_challenge_version_recheck(self):
+        self.create('EMAIL');self.assertIsNone(self.issue('EMAIL',hash='wrong'));self.assertIsNone(self.issue('EMAIL',salt='wrong'));self.assertIsNone(self.issue('EMAIL',iterations=1));self.assertIsNotNone(self.issue('EMAIL'))
+    def test_attempt_limit(self):
+        self.create('EMAIL');self.create('SMS');
+        for kind in ('EMAIL','SMS'):
+            for _ in range(6):self.sql(kind+'_BAD',self.challenge(kind),NOW,'hash')
+            self.assertEqual(self.db.execute(f'SELECT attempts,consumed_at FROM {self.table(kind)}').fetchone(),(5,NOW));self.assertIsNone(self.issue(kind))
+    def test_rate_limit(self):
+        for kind in ('EMAIL','SMS'):
+            for i in range(5):self.assertIsNotNone(self.create(kind,self.challenge(kind)+str(i)))
+            self.assertIsNone(self.create(kind,self.challenge(kind)+'6'))
+    def test_provider_failure(self):
+        for kind in ('EMAIL','SMS'):
+            self.create(kind);self.sql(kind+'_CANCEL',NOW,self.challenge(kind));self.assertIsNone(self.issue(kind))
+    def test_transaction_rollback(self):
+        self.create('SMS');self.db.execute("CREATE TRIGGER fail_link BEFORE INSERT ON iumrah_client_account_phones BEGIN SELECT RAISE(ABORT,'fixture failure'); END");self.db.commit()
+        with self.assertRaises(sqlite3.IntegrityError):self.issue('SMS')
+        self.assertIsNotNone(self.sql('SMS_READ',self.challenge('SMS'),NOW).fetchone());self.assertIsNone(self.db.execute("SELECT token_hash FROM iumrah_account_sessions WHERE token_hash='new-token'").fetchone());self.assertEqual(self.db.execute('SELECT COUNT(*) FROM iumrah_client_account_phones').fetchone()[0],0)
+
+# Run the actual SQL literals used by the new Rust registration/recovery handlers.
+REG = dict(re.findall(r'pub const (\w+): &str =\s*"([^"\n]+)";', (ROOT/'src/registration_http.rs').read_text()))
+PR = dict(re.findall(r'pub const (\w+): &str =\s*"([^"\n]+)";', (ROOT/'src/primary_recovery_http.rs').read_text()))
+REG_LOGIN = dict(re.findall(r'pub const (\w+): &str =\s*"([^"\n]+)";', (ROOT/'src/login.rs').read_text()))
+REG_CRED = dict(re.findall(r'pub const (\w+): &str =\s*"([^"\n]+)";', (ROOT/'src/credential_http.rs').read_text()))
+class RegistrationSQL(unittest.TestCase):
+    def setUp(self):
+        self.db=sqlite3.connect(':memory:');self.db.execute('PRAGMA foreign_keys=ON');self.db.executescript((FIX/'hotels-schema.sql').read_text());self.db.executescript((FIX/'bookings-schema.sql').read_text());self.addCleanup(self.db.close)
+        self.pid=1;self.db.execute("INSERT INTO pilgrims(id,first_name,last_name,email,phone) VALUES(1,'Old','Name','new@example.invalid','+998901111111'),(2,'Other','Name','other@example.invalid','+998901222222')")
+        self.db.execute("INSERT INTO pilgrim_trips(id,booking_id,pilgrim_id) VALUES('t','booking-a',1)")
+        self.db.commit()
+    def sql(self,k,*a):return self.db.execute(REG[k],a)
+    def contact(self,kind):return 'new@example.invalid' if kind=='EMAIL' else '+998901111111'
+    def purpose(self,kind,booking=False):return 'verify_email' if kind=='EMAIL' else ('activate_account' if booking else 'register_phone')
+    def cid(self,kind,booking=False):return ('challenge-' if kind=='EMAIL' else 'sms-')+('activate-' if booking else 'register-')+'fixture'
+    def create(self,kind,booking=False,cid=None,pid=None):
+        v=self.contact(kind);return self.sql(kind+'_CREATE',cid or self.cid(kind,booking),self.purpose(kind,booking),pid if pid is not None else (None if kind=='EMAIL' and not booking else self.pid),v,v,'salt','hash',FUTURE,NOW,'ip',PAST).fetchone()
+    def guard(self,kind,booking=False,**kw):
+        v=self.contact(kind);return self.sql(kind+'_GUARD',kw.get('pid',self.pid),kw.get('now',NOW),kw.get('audit','marker'),'account_created',INSTALL,kw.get('secret','dh'),int(not booking),kw.get('cid',self.cid(kind,booking)),kw.get('purpose',self.purpose(kind,booking)),kw.get('owner',None if kind=='EMAIL' and not booking else self.pid),v,v,kw.get('hash','hash'),kw.get('salt','salt'),kw.get('iterations',100000),'booking-a' if booking else None).fetchone()
+    def finish(self,kind,booking=False):
+        v=self.contact(kind);pid=self.pid
+        with self.db:
+            if not self.guard(kind,booking):return None
+            self.sql(kind+'_LINK',pid,v,v,NOW,'marker');self.sql(kind+'_PROFILE',pid,v,NOW,'marker');self.sql(kind+'_CONSUME',NOW,self.cid(kind,booking),pid,'marker');self.sql('UPSERT_PASSWORD',pid,'password-salt','password-hash',NOW,'marker');self.sql('ISSUE','new-token',pid,NOW,FUTURE,'marker')
+            self.db.execute(REG_LOGIN['UPSERT_DEVICE'],('new-device',pid,INSTALL,'dh','iPhone','iPhone','iOS','','','',NOW,'new-token'))
+            self.db.execute(REG_LOGIN['BIND'],('session-new','new-token',pid,NOW,INSTALL,'dh'));self.sql('PRIMARY',INSTALL,pid,'new-token');self.sql('AUDIT_SESSION','session-new','marker',pid,'new-token')
+            return self.db.execute(REG_LOGIN['FINISH'],('new-token',pid,INSTALL,'dh')).fetchone()
+    def test_email_registration_and_replay(self):
+        self.assertIsNotNone(self.create('EMAIL'));self.assertIsNotNone(self.finish('EMAIL'));self.assertIsNone(self.guard('EMAIL',audit='again'));self.assertEqual(self.db.execute('SELECT is_primary FROM iumrah_client_devices').fetchone(),(1,))
+    def test_sms_registration_and_replay(self):
+        self.assertIsNotNone(self.create('SMS'));self.assertIsNotNone(self.finish('SMS'));self.assertIsNone(self.guard('SMS',audit='again'));self.assertEqual(self.db.execute('SELECT phone_normalized FROM iumrah_client_account_phones').fetchone(),(self.contact('SMS'),))
+    def test_booking_email_activation(self):
+        self.assertIsNotNone(self.create('EMAIL',True));self.assertIsNotNone(self.finish('EMAIL',True));self.assertIsNone(self.guard('EMAIL',True,audit='again'))
+    def test_booking_sms_activation(self):
+        self.assertIsNotNone(self.create('SMS',True));self.assertIsNotNone(self.finish('SMS',True));self.assertIsNone(self.guard('SMS',True,audit='again'))
+    def test_booking_direct(self):
+        self.assertIsNone(self.sql('ACCOUNT_GUARD',1,NOW,'bad','activate',INSTALL,'dh','wrong-booking').fetchone());self.assertIsNotNone(self.sql('ACCOUNT_GUARD',1,NOW,'ok','activate',INSTALL,'dh','booking-a').fetchone());self.sql('UPSERT_PASSWORD',1,'salt','hash',NOW,'ok');self.assertIsNone(self.sql('ACCOUNT_GUARD',1,NOW,'again','activate',INSTALL,'dh','booking-a').fetchone())
+    def test_changed_trip_mapping(self):
+        self.create('EMAIL',True);self.db.execute('UPDATE pilgrim_trips SET pilgrim_id=2 WHERE booking_id=\'booking-a\'');self.assertIsNone(self.guard('EMAIL',True))
+    def test_expired_challenge(self):
+        self.create('EMAIL');self.assertIsNone(self.guard('EMAIL',now=FUTURE))
+    def test_otp_version_changed(self):
+        self.create('EMAIL');self.assertIsNone(self.guard('EMAIL',hash='wrong'));self.assertIsNone(self.guard('EMAIL',salt='wrong'));self.assertIsNone(self.guard('EMAIL',iterations=99))
+    def test_no_cross_account_sms(self):
+        self.create('SMS');self.assertIsNone(self.guard('SMS',pid=2,owner=2))
+    def test_no_cross_purpose(self):
+        self.create('EMAIL',True);self.assertIsNone(self.guard('EMAIL',cid=self.cid('EMAIL',True)));self.create('SMS');self.assertIsNone(self.guard('SMS',True,cid=self.cid('SMS'),purpose='activate_account'))
+    def test_collision_at_confirm(self):
+        self.create('EMAIL');self.db.execute('INSERT INTO iumrah_client_account_emails VALUES(2,?,?,?,?)',(self.contact('EMAIL'),self.contact('EMAIL'),NOW,NOW));self.assertIsNone(self.guard('EMAIL'))
+    def test_rate_limit(self):
+        for i in range(5):self.assertIsNotNone(self.create('EMAIL',cid=f'challenge-register-{i}'))
+        self.assertIsNone(self.create('EMAIL',cid='challenge-register-6'))
+    def test_attempt_limit(self):
+        self.create('SMS');
+        for _ in range(6):self.sql('SMS_BAD',self.cid('SMS'),self.purpose('SMS'),NOW,'hash')
+        self.assertIsNone(self.guard('SMS'));self.assertEqual(self.db.execute('SELECT attempts FROM iumrah_client_sms_challenges').fetchone(),(5,))
+    def test_provider_failure(self):
+        self.create('EMAIL');self.sql('EMAIL_CANCEL',NOW,self.cid('EMAIL'));self.assertIsNone(self.guard('EMAIL'))
+    def test_transaction_rollback(self):
+        self.create('EMAIL');self.db.execute("CREATE TRIGGER fail_account BEFORE INSERT ON iumrah_accounts BEGIN SELECT RAISE(ABORT,'fixture failure'); END");self.db.commit()
+        with self.assertRaises(sqlite3.IntegrityError):self.finish('EMAIL')
+        self.assertIsNotNone(self.sql('EMAIL_READ',self.cid('EMAIL'),'verify_email',NOW).fetchone());self.assertEqual(self.db.execute('SELECT COUNT(*) FROM iumrah_client_account_emails').fetchone(),(0,))
+    def test_reusable_profile(self):
+        self.assertEqual(self.sql('EMAIL_REUSE',self.contact('EMAIL')).fetchall(),[(1,)]);self.sql('EMAIL_NEW',self.contact('EMAIL'),'New','Name','New Name',NOW);self.assertEqual(len(self.sql('EMAIL_REUSE',self.contact('EMAIL')).fetchall()),2)
+    def test_referral(self):
+        code='IUMR-'+'A'*24;self.db.execute('INSERT INTO iumrah_referral_codes VALUES(2,?,?)',(code,NOW));self.sql('REFERRAL',1,NOW,code);self.sql('REFERRAL',1,NOW,code);self.sql('REFERRAL',2,NOW,code);self.assertEqual(self.db.execute('SELECT invitee_id,referrer_id,reward_usd FROM iumrah_referrals').fetchall(),[(1,2,100)])
+
+class PrimaryRecoverySQL(unittest.TestCase):
+    def setUp(self):
+        self.db=sqlite3.connect(':memory:');self.db.execute('PRAGMA foreign_keys=ON');fixture_data(self.db);self.addCleanup(self.db.close);self.pid=123456;self.email='fixture@example.invalid';self.phone='+998901111111';self.db.execute('INSERT INTO iumrah_client_account_emails VALUES(?,?,?,?,?)',(self.pid,self.email,self.email,PAST,PAST));self.db.execute('INSERT INTO iumrah_client_account_phones VALUES(?,?,?,?,?)',(self.pid,self.phone,self.phone,PAST,PAST));self.db.commit()
+    def sql(self,k,*a):return self.db.execute(PR[k],a)
+    def create(self,kind):
+        val=self.email if kind=='EMAIL' else self.phone;purpose='verify_email' if kind=='EMAIL' else 'verify_phone';cid='challenge-recovery-fixture' if kind=='EMAIL' else 'sms-recovery-fixture';self.db.execute(REG[kind+'_CREATE'],(cid,purpose,self.pid,val,val,'salt','hash',FUTURE,NOW,'ip',PAST));return cid
+    def mark(self,kind,**kw):
+        val=self.email if kind=='EMAIL' else self.phone;cid='challenge-recovery-fixture' if kind=='EMAIL' else 'sms-recovery-fixture';return self.sql(kind+'_MARK',kw.get('audit','recover'),self.pid,kw.get('now',NOW),'primary_recovery_completed',kw.get('token',HASH),'fixture-binding','fixture-device',kw.get('secret',hashlib.sha256(DEVICE_SECRET.encode()).hexdigest()),cid,kw.get('hash','hash'),'salt',100000,val).fetchone()
+    def test_email_one_use(self):
+        cid=self.create('EMAIL');self.assertIsNotNone(self.mark('EMAIL'));self.sql('EMAIL_CONSUME',NOW,cid,self.pid,'recover');self.assertIsNone(self.mark('EMAIL',audit='second'))
+    def test_sms_contact_changed(self):
+        self.create('SMS');self.db.execute('UPDATE iumrah_client_account_phones SET phone_normalized=\'+998909999999\' WHERE pilgrim_id=?',(self.pid,));self.assertIsNone(self.mark('SMS'))
+    def test_invalid_device(self):
+        self.create('EMAIL');self.assertIsNone(self.mark('EMAIL',secret='wrong'));self.assertIsNone(self.mark('EMAIL',token=OTHER_HASH));self.assertIsNone(self.mark('EMAIL',hash='wrong'))
+    def test_revoked_session(self):
+        self.create('EMAIL');self.db.execute('UPDATE iumrah_account_sessions SET revoked_at=? WHERE token_hash=?',(NOW,HASH));self.assertIsNone(self.mark('EMAIL'))
+    def test_proof_issue(self):
+        self.create('EMAIL');self.assertIsNotNone(self.mark('EMAIL'));self.db.execute(REG_CRED['ISSUE_PROOF'],('proof','proof-hash',self.pid,'fixture-binding',NOW,FUTURE,'recover'));self.assertEqual(self.db.execute('SELECT proof_hash FROM iumrah_client_security_proofs').fetchone(),('proof-hash',))
+    def test_contact_cannot_read_recovery(self):
+        contact=dict(re.findall(r'pub const (\w+): &str =\s*"([^"\n]+)";', (ROOT/'src/contact_http.rs').read_text()))
+        for kind in ('EMAIL','SMS'):
+            cid=self.create(kind);self.assertIsNone(self.db.execute(contact[kind+'_READ'],(cid,self.pid,NOW)).fetchone())
+
 if __name__=='__main__': unittest.main(verbosity=2)
 

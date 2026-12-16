@@ -50,9 +50,13 @@ fn provider_text(value:&Value,max:usize)->Option<String>{
     let text=clean(&text,max);(!text.is_empty()).then_some(text)
 }
 pub async fn sms(env:&Env,phone:&str,code:&str)->Result<Option<SmsDelivery>>{
+    sms_template(env,phone,code,1).await
+}
+/// The legacy booking activation requires DevSMS template 3, not the login template.
+pub async fn sms_template(env:&Env,phone:&str,code:&str,template:u8)->Result<Option<SmsDelivery>>{
     let key=clean(&env.secret("DEVSMS_API_TOKEN")?.to_string(),600);
     if key.is_empty(){return Ok(None);}
-    let payload=json!({"phone":phone.trim_start_matches('+'),"type":"universal_otp","template_type":1,"service_name":"iumrah","otp_code":code});
+    let payload=json!({"phone":phone.trim_start_matches('+'),"type":"universal_otp","template_type":template,"service_name":"iumrah","otp_code":code});
     Ok(post("https://devsms.uz/api/send_sms.php",&key,payload,true).await?.map(|value|SmsDelivery{
         sms_id:provider_text(&value["data"]["sms_id"],100),request_id:provider_text(&value["data"]["request_id"],160),status:provider_text(&value["data"]["status"],40).unwrap_or_else(||"sent".into())
     }))
