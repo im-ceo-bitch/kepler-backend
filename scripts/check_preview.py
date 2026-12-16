@@ -6,7 +6,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 expected = {
     'name': 'kepler-backend-preview', 'main': 'build/index.js',
-    'compatibility_date': '2026-11-10', 'workers_dev': True,
+    'compatibility_date': '2026-07-08', 'workers_dev': True,
     'preview_urls': False, 'routes': [], 'triggers': {'crons': []},
     'build': {'command': 'worker-build --release'},
 }

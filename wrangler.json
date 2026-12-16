@@ -1,7 +1,7 @@
 {
   "name": "kepler-backend-preview",
   "main": "build/index.js",
-  "compatibility_date": "2026-11-10",
+  "compatibility_date": "2026-07-08",
   "workers_dev": true,
   "preview_urls": false,
   "routes": [],
