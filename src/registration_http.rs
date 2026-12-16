@@ -89,7 +89,7 @@ pub(crate) async fn booking_owner(req:&Request,env:&Env,db:&D1Database,booking:&
  if db.prepare("SELECT id FROM pilgrims WHERE id=?1").bind(&[n(trip.pilgrim_id)])?.first::<Id>(None).await?.is_none(){return Ok(Err((409,"BOOKING_ACCOUNT_NOT_READY")));}
  Ok(Ok(trip.pilgrim_id))
 }
-async fn referral(req:&Request,db:&D1Database,id:u64,now:&str)->Result<()>{
+pub(crate) async fn referral(req:&Request,db:&D1Database,id:u64,now:&str)->Result<()>{
  let code=req.headers().get("x-iumrah-referral-code")?.unwrap_or_default().trim().to_ascii_uppercase();
  if code.len()==29&&code.starts_with("IUMR-")&&code[5..].bytes().all(|b|b.is_ascii_hexdigit()){
   // Legacy attribution is best effort and never turns a successful registration into a failed response.

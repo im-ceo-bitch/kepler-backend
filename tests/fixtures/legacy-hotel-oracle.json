@@ -1,0 +1,501 @@
+{
+  "ids": [
+    {
+      "input": {},
+      "expected": 0
+    },
+    {
+      "input": null,
+      "expected": 0
+    },
+    {
+      "input": {
+        "iumrahID": "00000123"
+      },
+      "expected": 123
+    },
+    {
+      "input": {
+        "id": 123456
+      },
+      "expected": 123456
+    },
+    {
+      "input": {
+        "iumrahID": " 123456 "
+      },
+      "expected": 123456
+    },
+    {
+      "input": {
+        "iumrahID": "12345"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "iumrahID": "123456789"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "iumrahID": "abc123456"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "iumrahID": 0,
+        "id": 234567
+      },
+      "expected": 234567
+    },
+    {
+      "input": {
+        "iumrahID": "00000000"
+      },
+      "expected": 0
+    }
+  ],
+  "profiles": [
+    {
+      "input": null,
+      "expected": {
+        "error": "INVALID_JSON"
+      }
+    },
+    {
+      "input": false,
+      "expected": {
+        "error": "INVALID_JSON"
+      }
+    },
+    {
+      "input": {},
+      "expected": {
+        "ok": false,
+        "error": "PROFILE_NAME_REQUIRED"
+      }
+    },
+    {
+      "input": [],
+      "expected": {
+        "ok": false,
+        "error": "PROFILE_NAME_REQUIRED"
+      }
+    },
+    {
+      "input": {
+        "firstName": "   ",
+        "lastName": "A"
+      },
+      "expected": {
+        "ok": false,
+        "error": "PROFILE_NAME_REQUIRED"
+      }
+    },
+    {
+      "input": {
+        "firstName": "A",
+        "lastName": "B"
+      },
+      "expected": {
+        "firstName": "A",
+        "lastName": "B",
+        "displayName": "A B",
+        "phone": "",
+        "email": "",
+        "telegram": "",
+        "whatsapp": ""
+      }
+    },
+    {
+      "input": {
+        "firstName": "  Абу   Бакр ",
+        "lastName": " Сиддик ",
+        "phone": " +998 90 ",
+        "email": "TEST@EXAMPLE.INVALID",
+        "telegram": " @abc ",
+        "whatsapp": " 1 "
+      },
+      "expected": {
+        "firstName": "Абу Бакр",
+        "lastName": "Сиддик",
+        "displayName": "Абу Бакр Сиддик",
+        "phone": "+998 90",
+        "email": "TEST@EXAMPLE.INVALID",
+        "telegram": "@abc",
+        "whatsapp": "1"
+      }
+    },
+    {
+      "input": {
+        "firstName": "__typename",
+        "lastName": "A"
+      },
+      "expected": {
+        "ok": false,
+        "error": "PROFILE_NAME_REQUIRED"
+      }
+    },
+    {
+      "input": {
+        "firstName": "{\"name\":1}",
+        "lastName": "A"
+      },
+      "expected": {
+        "ok": false,
+        "error": "PROFILE_NAME_REQUIRED"
+      }
+    },
+    {
+      "input": {
+        "firstName": "A\u0000B",
+        "lastName": "C",
+        "phone": "1\u0000 2"
+      },
+      "expected": {
+        "firstName": "AB",
+        "lastName": "C",
+        "displayName": "AB C",
+        "phone": "1 2",
+        "email": "",
+        "telegram": "",
+        "whatsapp": ""
+      }
+    },
+    {
+      "input": {
+        "firstName": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "lastName": "Y",
+        "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expected": {
+        "firstName": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "lastName": "Y",
+        "displayName": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX Y",
+        "phone": "",
+        "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "telegram": "",
+        "whatsapp": ""
+      }
+    },
+    {
+      "input": {
+        "firstName": 123,
+        "lastName": true,
+        "phone": 42
+      },
+      "expected": {
+        "firstName": "123",
+        "lastName": "true",
+        "displayName": "123 true",
+        "phone": "42",
+        "email": "",
+        "telegram": "",
+        "whatsapp": ""
+      }
+    },
+    {
+      "input": {
+        "firstName": "محمد",
+        "lastName": "علي"
+      },
+      "expected": {
+        "firstName": "محمد",
+        "lastName": "علي",
+        "displayName": "محمد علي",
+        "phone": "",
+        "email": "",
+        "telegram": "",
+        "whatsapp": ""
+      }
+    },
+    {
+      "input": {
+        "firstName": "A",
+        "lastName": "B",
+        "telegram": [
+          "one",
+          "two"
+        ]
+      },
+      "expected": {
+        "firstName": "A",
+        "lastName": "B",
+        "displayName": "A B",
+        "phone": "",
+        "email": "",
+        "telegram": "one,two",
+        "whatsapp": ""
+      }
+    }
+  ],
+  "dashboard": [
+    {
+      "input": null,
+      "expected": {
+        "bookingID": "",
+        "bookingDisplayNumber": "",
+        "status": "",
+        "pilgrimID": "",
+        "startDate": "",
+        "endDate": "",
+        "route": {
+          "origin": "",
+          "destination": "",
+          "returnOrigin": "",
+          "returnDestination": ""
+        },
+        "flight": {
+          "airline": "",
+          "outboundAt": "",
+          "inboundAt": "",
+          "summary": ""
+        },
+        "hotels": {
+          "makkah": "",
+          "madinah": ""
+        }
+      }
+    },
+    {
+      "input": {},
+      "expected": {
+        "bookingID": "",
+        "bookingDisplayNumber": "",
+        "status": "",
+        "pilgrimID": "",
+        "startDate": "",
+        "endDate": "",
+        "route": {
+          "origin": "",
+          "destination": "",
+          "returnOrigin": "",
+          "returnDestination": ""
+        },
+        "flight": {
+          "airline": "",
+          "outboundAt": "",
+          "inboundAt": "",
+          "summary": ""
+        },
+        "hotels": {
+          "makkah": "",
+          "madinah": ""
+        }
+      }
+    },
+    {
+      "input": [],
+      "expected": {
+        "bookingID": "",
+        "bookingDisplayNumber": "",
+        "status": "",
+        "pilgrimID": "",
+        "startDate": "",
+        "endDate": "",
+        "route": {
+          "origin": "",
+          "destination": "",
+          "returnOrigin": "",
+          "returnDestination": ""
+        },
+        "flight": {
+          "airline": "",
+          "outboundAt": "",
+          "inboundAt": "",
+          "summary": ""
+        },
+        "hotels": {
+          "makkah": "",
+          "madinah": ""
+        }
+      }
+    },
+    {
+      "input": {
+        "trip": {
+          "bookingID": "B1",
+          "bookingDisplayNumber": "0008",
+          "status": "payment_pending",
+          "pilgrimID": 123456,
+          "startDate": "2027-01-01",
+          "endDate": "2027-01-10"
+        }
+      },
+      "expected": {
+        "bookingID": "B1",
+        "bookingDisplayNumber": "0008",
+        "status": "payment_pending",
+        "pilgrimID": "00123456",
+        "startDate": "2027-01-01",
+        "endDate": "2027-01-10",
+        "route": {
+          "origin": "",
+          "destination": "",
+          "returnOrigin": "",
+          "returnDestination": ""
+        },
+        "flight": {
+          "airline": "",
+          "outboundAt": "",
+          "inboundAt": "",
+          "summary": ""
+        },
+        "hotels": {
+          "makkah": "",
+          "madinah": ""
+        }
+      }
+    },
+    {
+      "input": {
+        "booking": {
+          "id": "B2",
+          "status": "paid",
+          "input": {
+            "originCode": "TAS",
+            "startDate": "2027-01-02",
+            "endDate": "2027-01-12"
+          },
+          "route": {
+            "outboundDestination": "JED",
+            "returnOrigin": "MED",
+            "returnDestination": "TAS"
+          },
+          "flight": "Summary",
+          "hotelNames": {
+            "makkah": "M",
+            "madinah": "N"
+          }
+        }
+      },
+      "expected": {
+        "bookingID": "B2",
+        "bookingDisplayNumber": "",
+        "status": "paid",
+        "pilgrimID": "",
+        "startDate": "2027-01-02",
+        "endDate": "2027-01-12",
+        "route": {
+          "origin": "TAS",
+          "destination": "JED",
+          "returnOrigin": "MED",
+          "returnDestination": ""
+        },
+        "flight": {
+          "airline": "",
+          "outboundAt": "",
+          "inboundAt": "",
+          "summary": "Summary"
+        },
+        "hotels": {
+          "makkah": "M",
+          "madinah": "N"
+        }
+      }
+    },
+    {
+      "input": {
+        "trip": {
+          "bookingID": "primary",
+          "pilgrimID": "ID-123456"
+        },
+        "booking": {
+          "id": "fallback",
+          "route": {
+            "originCode": "TAS"
+          },
+          "selectionDetails": {
+            "flight": {
+              "outboundOrigin": "NMA",
+              "outboundDestination": "MED",
+              "airline": "HY",
+              "outboundAt": "legacy",
+              "outboundDepartureAt": "primary",
+              "inboundAt": "legacy-return",
+              "returnDepartureAt": "primary-return"
+            },
+            "makkahHotel": {
+              "name": "Fallback M"
+            },
+            "madinahHotel": {
+              "name": "Fallback N"
+            }
+          },
+          "hotelNames": {
+            "makkah": "Primary M"
+          }
+        }
+      },
+      "expected": {
+        "bookingID": "primary",
+        "bookingDisplayNumber": "",
+        "status": "",
+        "pilgrimID": "00123456",
+        "startDate": "",
+        "endDate": "",
+        "route": {
+          "origin": "NMA",
+          "destination": "MED",
+          "returnOrigin": "",
+          "returnDestination": ""
+        },
+        "flight": {
+          "airline": "HY",
+          "outboundAt": "primary",
+          "inboundAt": "primary-return",
+          "summary": ""
+        },
+        "hotels": {
+          "makkah": "Primary M",
+          "madinah": "Fallback N"
+        }
+      }
+    },
+    {
+      "input": {
+        "trip": {
+          "bookingID": 123,
+          "pilgrimID": "",
+          "status": false
+        },
+        "booking": {
+          "id": "B3",
+          "status": "draft",
+          "selectionDetails": {
+            "flight": {
+              "airline": 12
+            }
+          }
+        }
+      },
+      "expected": {
+        "bookingID": "B3",
+        "bookingDisplayNumber": "",
+        "status": "draft",
+        "pilgrimID": "",
+        "startDate": "",
+        "endDate": "",
+        "route": {
+          "origin": "",
+          "destination": "",
+          "returnOrigin": "",
+          "returnDestination": ""
+        },
+        "flight": {
+          "airline": "",
+          "outboundAt": "",
+          "inboundAt": "",
+          "summary": ""
+        },
+        "hotels": {
+          "makkah": "",
+          "madinah": ""
+        }
+      }
+    }
+  ]
+}

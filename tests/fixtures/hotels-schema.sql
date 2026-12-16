@@ -231,3 +231,17 @@ CREATE TABLE IF NOT EXISTS iumrah_referral_codes (pilgrim_id INTEGER PRIMARY KEY
 
 -- Canonical bootstrap-v21 table; local fixture only.
 CREATE TABLE IF NOT EXISTS iumrah_referrals (invitee_id INTEGER PRIMARY KEY REFERENCES pilgrims(id) ON DELETE CASCADE, referrer_id INTEGER NOT NULL REFERENCES pilgrims(id) ON DELETE CASCADE, created_at TEXT NOT NULL, reward_usd INTEGER NOT NULL DEFAULT 100 CHECK(reward_usd > 0), CHECK(invitee_id<>referrer_id));
+
+CREATE TABLE IF NOT EXISTS iumrah_client_apple_assertions (
+  token_hash TEXT PRIMARY KEY,
+  used_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_iumrah_client_apple_assertions_used
+ON iumrah_client_apple_assertions(used_at);
+
+CREATE TABLE IF NOT EXISTS iumrah_client_google_assertions (
+  token_hash TEXT PRIMARY KEY,
+  used_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_iumrah_client_google_assertions_used
+ON iumrah_client_google_assertions(used_at);

@@ -5,6 +5,18 @@ pub mod storage;
 #[cfg(target_arch = "wasm32")]
 mod identity_http;
 #[cfg(target_arch = "wasm32")]
+mod hotel_account_http;
+#[cfg(target_arch = "wasm32")]
+mod hotel_booking_account;
+#[cfg(target_arch = "wasm32")]
+mod hotel_trip_http;
+#[cfg(target_arch = "wasm32")]
+mod hotel_account_delete;
+#[cfg(target_arch = "wasm32")]
+mod oauth_http;
+#[cfg(target_arch = "wasm32")]
+mod web_account_http;
+#[cfg(target_arch = "wasm32")]
 mod account_links_http;
 #[cfg(target_arch = "wasm32")]
 mod device_registration_http;
@@ -17,7 +29,11 @@ mod registration_http;
 #[cfg(target_arch = "wasm32")]
 mod booking_phone_http;
 #[cfg(target_arch = "wasm32")]
+mod booking_share_http;
+#[cfg(target_arch = "wasm32")]
 mod booking_session_http;
+#[cfg(target_arch = "wasm32")]
+pub mod booking_identity;
 #[cfg(target_arch = "wasm32")]
 mod primary_recovery_http;
 #[cfg(target_arch = "wasm32")]
@@ -117,6 +133,36 @@ mod edge {
                 Ok(response) => response,
                 Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"IDENTITY_UNAVAILABLE"}))?.with_status(503),
             }
+        } else if path == "/api/catalog/hotels/client/account/profile" && method == "DELETE" {
+            match super::hotel_account_delete::dispatch(&req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"IDENTITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::hotel_trip_http::is_path(&path) {
+            match super::hotel_trip_http::dispatch(&req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"IDENTITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::hotel_booking_account::is_path(&path) {
+            match super::hotel_booking_account::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"IDENTITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::hotel_account_http::handles(&path, &method) {
+            match super::hotel_account_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"IDENTITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::oauth_http::is_path(&path) {
+            match super::oauth_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::web_account_http::is_path(&path) {
+            match super::web_account_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"error":"ACCOUNT_SERVICE_UNAVAILABLE"}))?.with_status(503),
+            }
         } else if path == "/api/auth/staff/login" {
             match super::staff_login_http::dispatch(req, &env).await {
                 Ok(response) => response,
@@ -142,6 +188,8 @@ mod edge {
                 Ok(response) => response,
                 Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
             }
+        } else if super::booking_share_http::is_path(&path) {
+            super::booking_share_http::dispatch(&req, &env).await?
         } else if super::booking_phone_http::is_path(&path) {
             match super::booking_phone_http::dispatch(req, &env).await {
                 Ok(response) => response,
@@ -246,7 +294,7 @@ mod edge {
         headers.set("x-content-type-options", "nosniff")?;
         headers.set("x-robots-tag", "noindex, nofollow")?;
         headers.set("x-kepler-environment", "preview")?;
-        if status == 405 && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::account_links_http::is_path(&path) && !super::aviasales_http::is_path(&path) && path != "/api/package/flights/search" && !super::device_registration_http::is_path(&path) && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_hub_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && path != "/api/auth/staff/login" && !super::staff_recovery_http::is_path(&path) && !super::public_identity_http::is_path(&path) && !super::primary_recovery_http::is_path(&path) && path != "/api/package/client/account/booking-session" && !super::booking_phone_http::is_path(&path) && !super::registration_http::is_path(&path) && !super::otp_login_http::is_path(&path) && !super::contact_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) {
+        if status == 405 && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::hotel_trip_http::is_path(&path) && !super::hotel_booking_account::is_path(&path) && !super::hotel_account_http::handles(&path, &method) && !super::oauth_http::is_path(&path) && !super::web_account_http::is_path(&path) && !super::account_links_http::is_path(&path) && !super::aviasales_http::is_path(&path) && path != "/api/package/flights/search" && !super::device_registration_http::is_path(&path) && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_hub_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && path != "/api/auth/staff/login" && !super::staff_recovery_http::is_path(&path) && !super::public_identity_http::is_path(&path) && !super::primary_recovery_http::is_path(&path) && path != "/api/package/client/account/booking-session" && !super::booking_share_http::is_path(&path) && !super::booking_phone_http::is_path(&path) && !super::registration_http::is_path(&path) && !super::otp_login_http::is_path(&path) && !super::contact_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) {
             headers.set("allow", "GET, HEAD")?;
         }
         Ok(response)

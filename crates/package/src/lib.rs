@@ -1,4 +1,5 @@
 //! Deterministic selection and stay planning, not a booking authority.
+pub mod booking_share;
 use chrono::{DateTime,Days,Duration,FixedOffset,NaiveDate,Timelike};
 use serde_json::{json,Value};
 fn day(s:&str)->Option<NaiveDate>{NaiveDate::parse_from_str(s,"%Y-%m-%d").ok()}

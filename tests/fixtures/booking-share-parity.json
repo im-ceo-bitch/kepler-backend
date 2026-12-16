@@ -1,0 +1,2309 @@
+[
+  {
+    "name": "normal",
+    "row": {
+      "status": "confirmed",
+      "payload_json": "{\"booking\":{\"status\":\"paid\",\"input\":{\"startDate\":\"2027-01-01\",\"endDate\":\"2027-01-08\",\"originCode\":\"TAS\",\"travelers\":[{\"passport\":\"PRIVATE\"}]},\"route\":{\"outboundDestination\":\"MED\",\"returnOrigin\":\"JED\"},\"hotelNames\":{\"makkah\":\"Hotel A\",\"madinah\":\"Hotel B\"},\"stay\":{\"makkahNights\":4,\"madinahNights\":3,\"makkahCheckIn\":\"2027-01-04\",\"makkahCheckOut\":\"2027-01-08\"},\"selection\":{\"makkahHotelId\":\"hotel-a\"},\"generatorTrace\":{\"makkahHotel\":{\"roomName\":\"Double\"},\"outbound\":{\"airline\":\"Flight Co\",\"flightNumbers\":[\"HY 100\",5,\"HY 200\"],\"origin\":\"TAS\",\"destination\":\"MED\",\"departureAt\":\"2027-01-01T10:00:00+05:00\"},\"inbound\":{\"flightNumber\":\"HY 200\"}},\"customization\":{\"accompaniment\":true,\"meals\":\"true\",\"esim\":true},\"documents\":{\"visa\":{\"type\":\"tourist_multiple\",\"status\":\"issued\"},\"tickets\":{\"pnr\":\"PRIVATE-PNR\"}},\"passport\":\"PRIVATE\",\"email\":\"private@example.invalid\"}}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "booking_confirmed",
+      "dates": {
+        "start": "2027-01-01",
+        "end": "2027-01-08"
+      },
+      "route": {
+        "origin": "TAS",
+        "arrival": "MED",
+        "returnOrigin": "JED"
+      },
+      "hotels": [
+        {
+          "city": "makkah",
+          "name": "Hotel A",
+          "room": "Double",
+          "checkin": "2027-01-04",
+          "checkout": "2027-01-08",
+          "nights": 4,
+          "hotelId": "hotel-a"
+        },
+        {
+          "city": "madinah",
+          "name": "Hotel B",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": 3,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": "Flight Co",
+          "number": "HY 100 · HY 200",
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-01T10:00:00+05:00",
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": "HY 200",
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": true,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": true
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "no payload",
+    "row": {
+      "status": "paid",
+      "payload_json": "broken JSON"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "booking_confirmed",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "null booking fallback",
+    "row": {
+      "status": "",
+      "payload_json": "{\"booking\":null,\"status\":\"pending\"}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "availability_check",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "legacy selection",
+    "row": {
+      "status": "ready",
+      "payload_json": "{\"hotelSelection\":{\"hotelName\":\"Legacy\"},\"madinahHotelSelection\":{\"hotelName\":\"Legacy B\"},\"stay\":{\"makkahNights\":0,\"madinahNights\":2}}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "ready_to_travel",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [
+        {
+          "city": "madinah",
+          "name": "Legacy B",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": 2,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "malformed values",
+    "row": {
+      "status": "UNKNOWN",
+      "payload_json": "{\"input\":{\"startDate\":\"2027-12-01Tgarbage\",\"originCode\":\"tas\"},\"hotelNames\":{\"makkah\":42},\"hotelSelection\":{\"hotelName\":\"Ignored fallback\"},\"stay\":{\"makkahNights\":2},\"generatorTrace\":{\"outbound\":{\"flightNumber\":\"<script>\",\"arrivalAt\":\"2027-02-01\"}},\"customization\":{\"meals\":1}}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "unknown",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": "2027-02-01"
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "null nights",
+    "row": {
+      "status": "paid",
+      "payload_json": "{\"hotelNames\":{\"makkah\":\"A\"},\"stay\":{\"makkahNights\":\"4\"},\"selectionDetails\":{\"madinahHotel\":{\"name\":\"B\"}}}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "booking_confirmed",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [
+        {
+          "city": "makkah",
+          "name": "A",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": null,
+          "hotelId": null
+        },
+        {
+          "city": "madinah",
+          "name": "B",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": null,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "unicode and cap",
+    "row": {
+      "status": "in_trip",
+      "payload_json": "{\"hotelNames\":{\"makkah\":\"  éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé  \"},\"stay\":{\"makkahNights\":4}}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "in_trip",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [
+        {
+          "city": "makkah",
+          "name": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": 4,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias new",
+    "row": {
+      "status": "new",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "availability_check",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias pending",
+    "row": {
+      "status": "pending",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "availability_check",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias requested",
+    "row": {
+      "status": "requested",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "availability_check",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias checking",
+    "row": {
+      "status": "checking",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "availability_check",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias availability_confirmed",
+    "row": {
+      "status": "availability_confirmed",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "payment_pending",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias awaiting_payment",
+    "row": {
+      "status": "awaiting_payment",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "payment_pending",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias pending_payment",
+    "row": {
+      "status": "pending_payment",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "payment_pending",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias paid",
+    "row": {
+      "status": "paid",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "booking_confirmed",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias confirmed",
+    "row": {
+      "status": "confirmed",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "booking_confirmed",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias paid_confirmed",
+    "row": {
+      "status": "paid_confirmed",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "booking_confirmed",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias payment_confirmed",
+    "row": {
+      "status": "payment_confirmed",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "booking_confirmed",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias documents_ready",
+    "row": {
+      "status": "documents_ready",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "ready_to_travel",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias ready",
+    "row": {
+      "status": "ready",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "ready_to_travel",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias traveling",
+    "row": {
+      "status": "traveling",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "in_trip",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias cancelled",
+    "row": {
+      "status": "cancelled",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "cancelled",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "alias completed",
+    "row": {
+      "status": "completed",
+      "payload_json": "{}"
+    },
+    "expected": {
+      "schemaVersion": 1,
+      "status": "completed",
+      "dates": {
+        "start": null,
+        "end": null
+      },
+      "route": {
+        "origin": null,
+        "arrival": null,
+        "returnOrigin": null
+      },
+      "hotels": [],
+      "flights": {
+        "outbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        },
+        "inbound": {
+          "airline": null,
+          "number": null,
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": false,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": false
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "all ready",
+    "row": {
+      "status": "paid",
+      "payload_json": "{\"booking\":{\"status\":\"paid\",\"input\":{\"startDate\":\"2027-01-01\",\"endDate\":\"2027-01-08\",\"originCode\":\"TAS\",\"travelers\":[{\"passport\":\"PRIVATE\"}]},\"route\":{\"outboundDestination\":\"MED\",\"returnOrigin\":\"JED\"},\"hotelNames\":{\"makkah\":\"Hotel A\",\"madinah\":\"Hotel B\"},\"stay\":{\"makkahNights\":4,\"madinahNights\":3,\"makkahCheckIn\":\"2027-01-04\",\"makkahCheckOut\":\"2027-01-08\"},\"selection\":{\"makkahHotelId\":\"hotel-a\"},\"generatorTrace\":{\"makkahHotel\":{\"roomName\":\"Double\"},\"outbound\":{\"airline\":\"Flight Co\",\"flightNumbers\":[\"HY 100\",5,\"HY 200\"],\"origin\":\"TAS\",\"destination\":\"MED\",\"departureAt\":\"2027-01-01T10:00:00+05:00\"},\"inbound\":{\"flightNumber\":\"HY 200\"}},\"customization\":{\"accompaniment\":true,\"meals\":\"true\",\"esim\":true},\"documents\":{\"visa\":{\"type\":\"tourist_multiple\",\"status\":\"issued\"},\"tickets\":{\"pnr\":\"PRIVATE-PNR\"}},\"passport\":\"PRIVATE\",\"email\":\"private@example.invalid\"}}"
+    },
+    "operation": {
+      "status": "ready"
+    },
+    "flights": [
+      {
+        "direction": "outbound",
+        "airline_name": "Verified",
+        "flight_number": "SV 222",
+        "departure_airport_iata": "TAS",
+        "arrival_airport_iata": "MED",
+        "scheduled_departure_local": "2027-01-01T12:00:00+05:00",
+        "scheduled_arrival_local": "2027-01-01T15:00:00+03:00",
+        "verified_at": "2026-12-01"
+      },
+      {
+        "direction": "return",
+        "flight_number": "UNVERIFIED",
+        "verified_at": null
+      }
+    ],
+    "docs": [
+      {
+        "kind": "visa",
+        "state": "published",
+        "slots": "[\"visa:1\",\"visa:2\"]"
+      },
+      {
+        "kind": "ticket",
+        "state": "published",
+        "slots": "[\"ticket:inbound:1\",\"ticket:outbound:1\",\"ticket:inbound:2\",\"ticket:outbound:2\"]"
+      }
+    ],
+    "count": 2,
+    "expected": {
+      "schemaVersion": 1,
+      "status": "ready_to_travel",
+      "dates": {
+        "start": "2027-01-01",
+        "end": "2027-01-08"
+      },
+      "route": {
+        "origin": "TAS",
+        "arrival": "MED",
+        "returnOrigin": "JED"
+      },
+      "hotels": [
+        {
+          "city": "makkah",
+          "name": "Hotel A",
+          "room": "Double",
+          "checkin": "2027-01-04",
+          "checkout": "2027-01-08",
+          "nights": 4,
+          "hotelId": "hotel-a"
+        },
+        {
+          "city": "madinah",
+          "name": "Hotel B",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": 3,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": "Verified",
+          "number": "SV 222",
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-01T12:00:00+05:00",
+          "arrivalAt": "2027-01-01T15:00:00+03:00"
+        },
+        "inbound": {
+          "airline": null,
+          "number": "HY 200",
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": true,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": true
+      },
+      "documents": {
+        "visa": {
+          "status": "ready",
+          "type": "tourist_multiple",
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "ready"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "missing passenger",
+    "row": {
+      "status": "paid",
+      "payload_json": "{\"booking\":{\"status\":\"paid\",\"input\":{\"startDate\":\"2027-01-01\",\"endDate\":\"2027-01-08\",\"originCode\":\"TAS\",\"travelers\":[{\"passport\":\"PRIVATE\"}]},\"route\":{\"outboundDestination\":\"MED\",\"returnOrigin\":\"JED\"},\"hotelNames\":{\"makkah\":\"Hotel A\",\"madinah\":\"Hotel B\"},\"stay\":{\"makkahNights\":4,\"madinahNights\":3,\"makkahCheckIn\":\"2027-01-04\",\"makkahCheckOut\":\"2027-01-08\"},\"selection\":{\"makkahHotelId\":\"hotel-a\"},\"generatorTrace\":{\"makkahHotel\":{\"roomName\":\"Double\"},\"outbound\":{\"airline\":\"Flight Co\",\"flightNumbers\":[\"HY 100\",5,\"HY 200\"],\"origin\":\"TAS\",\"destination\":\"MED\",\"departureAt\":\"2027-01-01T10:00:00+05:00\"},\"inbound\":{\"flightNumber\":\"HY 200\"}},\"customization\":{\"accompaniment\":true,\"meals\":\"true\",\"esim\":true},\"documents\":{\"visa\":{\"type\":\"tourist_multiple\",\"status\":\"issued\"},\"tickets\":{\"pnr\":\"PRIVATE-PNR\"}},\"passport\":\"PRIVATE\",\"email\":\"private@example.invalid\"}}"
+    },
+    "operation": {
+      "status": "ready"
+    },
+    "flights": [
+      {
+        "direction": "outbound",
+        "airline_name": "Verified",
+        "flight_number": "SV 222",
+        "departure_airport_iata": "TAS",
+        "arrival_airport_iata": "MED",
+        "scheduled_departure_local": "2027-01-01T12:00:00+05:00",
+        "scheduled_arrival_local": "2027-01-01T15:00:00+03:00",
+        "verified_at": "2026-12-01"
+      },
+      {
+        "direction": "return",
+        "flight_number": "UNVERIFIED",
+        "verified_at": null
+      }
+    ],
+    "docs": [
+      {
+        "kind": "visa",
+        "state": "published",
+        "slots": "[\"visa:1\",\"visa:2\"]"
+      },
+      {
+        "kind": "ticket",
+        "state": "published",
+        "slots": "[\"ticket:inbound:1\",\"ticket:outbound:1\",\"ticket:inbound:2\",\"ticket:outbound:2\"]"
+      }
+    ],
+    "count": 3,
+    "expected": {
+      "schemaVersion": 1,
+      "status": "ready_to_travel",
+      "dates": {
+        "start": "2027-01-01",
+        "end": "2027-01-08"
+      },
+      "route": {
+        "origin": "TAS",
+        "arrival": "MED",
+        "returnOrigin": "JED"
+      },
+      "hotels": [
+        {
+          "city": "makkah",
+          "name": "Hotel A",
+          "room": "Double",
+          "checkin": "2027-01-04",
+          "checkout": "2027-01-08",
+          "nights": 4,
+          "hotelId": "hotel-a"
+        },
+        {
+          "city": "madinah",
+          "name": "Hotel B",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": 3,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": "Verified",
+          "number": "SV 222",
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-01T12:00:00+05:00",
+          "arrivalAt": "2027-01-01T15:00:00+03:00"
+        },
+        "inbound": {
+          "airline": null,
+          "number": "HY 200",
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": true,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": true
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "not published",
+    "row": {
+      "status": "paid",
+      "payload_json": "{\"booking\":{\"status\":\"paid\",\"input\":{\"startDate\":\"2027-01-01\",\"endDate\":\"2027-01-08\",\"originCode\":\"TAS\",\"travelers\":[{\"passport\":\"PRIVATE\"}]},\"route\":{\"outboundDestination\":\"MED\",\"returnOrigin\":\"JED\"},\"hotelNames\":{\"makkah\":\"Hotel A\",\"madinah\":\"Hotel B\"},\"stay\":{\"makkahNights\":4,\"madinahNights\":3,\"makkahCheckIn\":\"2027-01-04\",\"makkahCheckOut\":\"2027-01-08\"},\"selection\":{\"makkahHotelId\":\"hotel-a\"},\"generatorTrace\":{\"makkahHotel\":{\"roomName\":\"Double\"},\"outbound\":{\"airline\":\"Flight Co\",\"flightNumbers\":[\"HY 100\",5,\"HY 200\"],\"origin\":\"TAS\",\"destination\":\"MED\",\"departureAt\":\"2027-01-01T10:00:00+05:00\"},\"inbound\":{\"flightNumber\":\"HY 200\"}},\"customization\":{\"accompaniment\":true,\"meals\":\"true\",\"esim\":true},\"documents\":{\"visa\":{\"type\":\"tourist_multiple\",\"status\":\"issued\"},\"tickets\":{\"pnr\":\"PRIVATE-PNR\"}},\"passport\":\"PRIVATE\",\"email\":\"private@example.invalid\"}}"
+    },
+    "operation": {
+      "status": "ready"
+    },
+    "flights": [
+      {
+        "direction": "outbound",
+        "airline_name": "Verified",
+        "flight_number": "SV 222",
+        "departure_airport_iata": "TAS",
+        "arrival_airport_iata": "MED",
+        "scheduled_departure_local": "2027-01-01T12:00:00+05:00",
+        "scheduled_arrival_local": "2027-01-01T15:00:00+03:00",
+        "verified_at": "2026-12-01"
+      },
+      {
+        "direction": "return",
+        "flight_number": "UNVERIFIED",
+        "verified_at": null
+      }
+    ],
+    "docs": [
+      {
+        "kind": "visa",
+        "state": "draft",
+        "slots": "[\"visa:1\"]"
+      },
+      {
+        "kind": "ticket",
+        "state": "draft",
+        "slots": "[\"ticket:inbound:1\",\"ticket:outbound:1\"]"
+      }
+    ],
+    "count": 1,
+    "expected": {
+      "schemaVersion": 1,
+      "status": "ready_to_travel",
+      "dates": {
+        "start": "2027-01-01",
+        "end": "2027-01-08"
+      },
+      "route": {
+        "origin": "TAS",
+        "arrival": "MED",
+        "returnOrigin": "JED"
+      },
+      "hotels": [
+        {
+          "city": "makkah",
+          "name": "Hotel A",
+          "room": "Double",
+          "checkin": "2027-01-04",
+          "checkout": "2027-01-08",
+          "nights": 4,
+          "hotelId": "hotel-a"
+        },
+        {
+          "city": "madinah",
+          "name": "Hotel B",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": 3,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": "Verified",
+          "number": "SV 222",
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-01T12:00:00+05:00",
+          "arrivalAt": "2027-01-01T15:00:00+03:00"
+        },
+        "inbound": {
+          "airline": null,
+          "number": "HY 200",
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": true,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": true
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "no travelers",
+    "row": {
+      "status": "paid",
+      "payload_json": "{\"booking\":{\"status\":\"paid\",\"input\":{\"startDate\":\"2027-01-01\",\"endDate\":\"2027-01-08\",\"originCode\":\"TAS\",\"travelers\":[{\"passport\":\"PRIVATE\"}]},\"route\":{\"outboundDestination\":\"MED\",\"returnOrigin\":\"JED\"},\"hotelNames\":{\"makkah\":\"Hotel A\",\"madinah\":\"Hotel B\"},\"stay\":{\"makkahNights\":4,\"madinahNights\":3,\"makkahCheckIn\":\"2027-01-04\",\"makkahCheckOut\":\"2027-01-08\"},\"selection\":{\"makkahHotelId\":\"hotel-a\"},\"generatorTrace\":{\"makkahHotel\":{\"roomName\":\"Double\"},\"outbound\":{\"airline\":\"Flight Co\",\"flightNumbers\":[\"HY 100\",5,\"HY 200\"],\"origin\":\"TAS\",\"destination\":\"MED\",\"departureAt\":\"2027-01-01T10:00:00+05:00\"},\"inbound\":{\"flightNumber\":\"HY 200\"}},\"customization\":{\"accompaniment\":true,\"meals\":\"true\",\"esim\":true},\"documents\":{\"visa\":{\"type\":\"tourist_multiple\",\"status\":\"issued\"},\"tickets\":{\"pnr\":\"PRIVATE-PNR\"}},\"passport\":\"PRIVATE\",\"email\":\"private@example.invalid\"}}"
+    },
+    "operation": {
+      "status": "ready"
+    },
+    "flights": [
+      {
+        "direction": "outbound",
+        "airline_name": "Verified",
+        "flight_number": "SV 222",
+        "departure_airport_iata": "TAS",
+        "arrival_airport_iata": "MED",
+        "scheduled_departure_local": "2027-01-01T12:00:00+05:00",
+        "scheduled_arrival_local": "2027-01-01T15:00:00+03:00",
+        "verified_at": "2026-12-01"
+      },
+      {
+        "direction": "return",
+        "flight_number": "UNVERIFIED",
+        "verified_at": null
+      }
+    ],
+    "docs": [
+      {
+        "kind": "visa",
+        "state": "published",
+        "slots": "[\"visa:1\",\"visa:2\"]"
+      },
+      {
+        "kind": "ticket",
+        "state": "published",
+        "slots": "[\"ticket:inbound:1\",\"ticket:outbound:1\",\"ticket:inbound:2\",\"ticket:outbound:2\"]"
+      }
+    ],
+    "count": 0,
+    "expected": {
+      "schemaVersion": 1,
+      "status": "ready_to_travel",
+      "dates": {
+        "start": "2027-01-01",
+        "end": "2027-01-08"
+      },
+      "route": {
+        "origin": "TAS",
+        "arrival": "MED",
+        "returnOrigin": "JED"
+      },
+      "hotels": [
+        {
+          "city": "makkah",
+          "name": "Hotel A",
+          "room": "Double",
+          "checkin": "2027-01-04",
+          "checkout": "2027-01-08",
+          "nights": 4,
+          "hotelId": "hotel-a"
+        },
+        {
+          "city": "madinah",
+          "name": "Hotel B",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": 3,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": "Verified",
+          "number": "SV 222",
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-01T12:00:00+05:00",
+          "arrivalAt": "2027-01-01T15:00:00+03:00"
+        },
+        "inbound": {
+          "airline": null,
+          "number": "HY 200",
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": true,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": true
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "too many travelers",
+    "row": {
+      "status": "paid",
+      "payload_json": "{\"booking\":{\"status\":\"paid\",\"input\":{\"startDate\":\"2027-01-01\",\"endDate\":\"2027-01-08\",\"originCode\":\"TAS\",\"travelers\":[{\"passport\":\"PRIVATE\"}]},\"route\":{\"outboundDestination\":\"MED\",\"returnOrigin\":\"JED\"},\"hotelNames\":{\"makkah\":\"Hotel A\",\"madinah\":\"Hotel B\"},\"stay\":{\"makkahNights\":4,\"madinahNights\":3,\"makkahCheckIn\":\"2027-01-04\",\"makkahCheckOut\":\"2027-01-08\"},\"selection\":{\"makkahHotelId\":\"hotel-a\"},\"generatorTrace\":{\"makkahHotel\":{\"roomName\":\"Double\"},\"outbound\":{\"airline\":\"Flight Co\",\"flightNumbers\":[\"HY 100\",5,\"HY 200\"],\"origin\":\"TAS\",\"destination\":\"MED\",\"departureAt\":\"2027-01-01T10:00:00+05:00\"},\"inbound\":{\"flightNumber\":\"HY 200\"}},\"customization\":{\"accompaniment\":true,\"meals\":\"true\",\"esim\":true},\"documents\":{\"visa\":{\"type\":\"tourist_multiple\",\"status\":\"issued\"},\"tickets\":{\"pnr\":\"PRIVATE-PNR\"}},\"passport\":\"PRIVATE\",\"email\":\"private@example.invalid\"}}"
+    },
+    "operation": {
+      "status": "ready"
+    },
+    "flights": [
+      {
+        "direction": "outbound",
+        "airline_name": "Verified",
+        "flight_number": "SV 222",
+        "departure_airport_iata": "TAS",
+        "arrival_airport_iata": "MED",
+        "scheduled_departure_local": "2027-01-01T12:00:00+05:00",
+        "scheduled_arrival_local": "2027-01-01T15:00:00+03:00",
+        "verified_at": "2026-12-01"
+      },
+      {
+        "direction": "return",
+        "flight_number": "UNVERIFIED",
+        "verified_at": null
+      }
+    ],
+    "docs": [
+      {
+        "kind": "visa",
+        "state": "published",
+        "slots": "[\"visa:1\",\"visa:2\"]"
+      },
+      {
+        "kind": "ticket",
+        "state": "published",
+        "slots": "[\"ticket:inbound:1\",\"ticket:outbound:1\",\"ticket:inbound:2\",\"ticket:outbound:2\"]"
+      }
+    ],
+    "count": 61,
+    "expected": {
+      "schemaVersion": 1,
+      "status": "ready_to_travel",
+      "dates": {
+        "start": "2027-01-01",
+        "end": "2027-01-08"
+      },
+      "route": {
+        "origin": "TAS",
+        "arrival": "MED",
+        "returnOrigin": "JED"
+      },
+      "hotels": [
+        {
+          "city": "makkah",
+          "name": "Hotel A",
+          "room": "Double",
+          "checkin": "2027-01-04",
+          "checkout": "2027-01-08",
+          "nights": 4,
+          "hotelId": "hotel-a"
+        },
+        {
+          "city": "madinah",
+          "name": "Hotel B",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": 3,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": "Verified",
+          "number": "SV 222",
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-01T12:00:00+05:00",
+          "arrivalAt": "2027-01-01T15:00:00+03:00"
+        },
+        "inbound": {
+          "airline": null,
+          "number": "HY 200",
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": true,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": true
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "invalid slots",
+    "row": {
+      "status": "paid",
+      "payload_json": "{\"booking\":{\"status\":\"paid\",\"input\":{\"startDate\":\"2027-01-01\",\"endDate\":\"2027-01-08\",\"originCode\":\"TAS\",\"travelers\":[{\"passport\":\"PRIVATE\"}]},\"route\":{\"outboundDestination\":\"MED\",\"returnOrigin\":\"JED\"},\"hotelNames\":{\"makkah\":\"Hotel A\",\"madinah\":\"Hotel B\"},\"stay\":{\"makkahNights\":4,\"madinahNights\":3,\"makkahCheckIn\":\"2027-01-04\",\"makkahCheckOut\":\"2027-01-08\"},\"selection\":{\"makkahHotelId\":\"hotel-a\"},\"generatorTrace\":{\"makkahHotel\":{\"roomName\":\"Double\"},\"outbound\":{\"airline\":\"Flight Co\",\"flightNumbers\":[\"HY 100\",5,\"HY 200\"],\"origin\":\"TAS\",\"destination\":\"MED\",\"departureAt\":\"2027-01-01T10:00:00+05:00\"},\"inbound\":{\"flightNumber\":\"HY 200\"}},\"customization\":{\"accompaniment\":true,\"meals\":\"true\",\"esim\":true},\"documents\":{\"visa\":{\"type\":\"tourist_multiple\",\"status\":\"issued\"},\"tickets\":{\"pnr\":\"PRIVATE-PNR\"}},\"passport\":\"PRIVATE\",\"email\":\"private@example.invalid\"}}"
+    },
+    "operation": {
+      "status": "ready"
+    },
+    "flights": [
+      {
+        "direction": "outbound",
+        "airline_name": "Verified",
+        "flight_number": "SV 222",
+        "departure_airport_iata": "TAS",
+        "arrival_airport_iata": "MED",
+        "scheduled_departure_local": "2027-01-01T12:00:00+05:00",
+        "scheduled_arrival_local": "2027-01-01T15:00:00+03:00",
+        "verified_at": "2026-12-01"
+      },
+      {
+        "direction": "return",
+        "flight_number": "UNVERIFIED",
+        "verified_at": null
+      }
+    ],
+    "docs": [
+      {
+        "kind": "visa",
+        "state": "published",
+        "slots": "[\"visa:01\",\"visa:0\",\"ticket:inbound:1\"]"
+      },
+      {
+        "kind": "ticket",
+        "state": "published",
+        "slots": "[\"visa:1\"]"
+      }
+    ],
+    "count": 1,
+    "expected": {
+      "schemaVersion": 1,
+      "status": "ready_to_travel",
+      "dates": {
+        "start": "2027-01-01",
+        "end": "2027-01-08"
+      },
+      "route": {
+        "origin": "TAS",
+        "arrival": "MED",
+        "returnOrigin": "JED"
+      },
+      "hotels": [
+        {
+          "city": "makkah",
+          "name": "Hotel A",
+          "room": "Double",
+          "checkin": "2027-01-04",
+          "checkout": "2027-01-08",
+          "nights": 4,
+          "hotelId": "hotel-a"
+        },
+        {
+          "city": "madinah",
+          "name": "Hotel B",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": 3,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": "Verified",
+          "number": "SV 222",
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-01T12:00:00+05:00",
+          "arrivalAt": "2027-01-01T15:00:00+03:00"
+        },
+        "inbound": {
+          "airline": null,
+          "number": "HY 200",
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": true,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": true
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  },
+  {
+    "name": "malformed slots",
+    "row": {
+      "status": "paid",
+      "payload_json": "{\"booking\":{\"status\":\"paid\",\"input\":{\"startDate\":\"2027-01-01\",\"endDate\":\"2027-01-08\",\"originCode\":\"TAS\",\"travelers\":[{\"passport\":\"PRIVATE\"}]},\"route\":{\"outboundDestination\":\"MED\",\"returnOrigin\":\"JED\"},\"hotelNames\":{\"makkah\":\"Hotel A\",\"madinah\":\"Hotel B\"},\"stay\":{\"makkahNights\":4,\"madinahNights\":3,\"makkahCheckIn\":\"2027-01-04\",\"makkahCheckOut\":\"2027-01-08\"},\"selection\":{\"makkahHotelId\":\"hotel-a\"},\"generatorTrace\":{\"makkahHotel\":{\"roomName\":\"Double\"},\"outbound\":{\"airline\":\"Flight Co\",\"flightNumbers\":[\"HY 100\",5,\"HY 200\"],\"origin\":\"TAS\",\"destination\":\"MED\",\"departureAt\":\"2027-01-01T10:00:00+05:00\"},\"inbound\":{\"flightNumber\":\"HY 200\"}},\"customization\":{\"accompaniment\":true,\"meals\":\"true\",\"esim\":true},\"documents\":{\"visa\":{\"type\":\"tourist_multiple\",\"status\":\"issued\"},\"tickets\":{\"pnr\":\"PRIVATE-PNR\"}},\"passport\":\"PRIVATE\",\"email\":\"private@example.invalid\"}}"
+    },
+    "operation": {
+      "status": "ready"
+    },
+    "flights": [
+      {
+        "direction": "outbound",
+        "airline_name": "Verified",
+        "flight_number": "SV 222",
+        "departure_airport_iata": "TAS",
+        "arrival_airport_iata": "MED",
+        "scheduled_departure_local": "2027-01-01T12:00:00+05:00",
+        "scheduled_arrival_local": "2027-01-01T15:00:00+03:00",
+        "verified_at": "2026-12-01"
+      },
+      {
+        "direction": "return",
+        "flight_number": "UNVERIFIED",
+        "verified_at": null
+      }
+    ],
+    "docs": [
+      {
+        "kind": "visa",
+        "state": "published",
+        "slots": "bad json"
+      }
+    ],
+    "count": 1,
+    "expected": {
+      "schemaVersion": 1,
+      "status": "ready_to_travel",
+      "dates": {
+        "start": "2027-01-01",
+        "end": "2027-01-08"
+      },
+      "route": {
+        "origin": "TAS",
+        "arrival": "MED",
+        "returnOrigin": "JED"
+      },
+      "hotels": [
+        {
+          "city": "makkah",
+          "name": "Hotel A",
+          "room": "Double",
+          "checkin": "2027-01-04",
+          "checkout": "2027-01-08",
+          "nights": 4,
+          "hotelId": "hotel-a"
+        },
+        {
+          "city": "madinah",
+          "name": "Hotel B",
+          "room": null,
+          "checkin": null,
+          "checkout": null,
+          "nights": 3,
+          "hotelId": null
+        }
+      ],
+      "flights": {
+        "outbound": {
+          "airline": "Verified",
+          "number": "SV 222",
+          "origin": "TAS",
+          "destination": "MED",
+          "departureAt": "2027-01-01T12:00:00+05:00",
+          "arrivalAt": "2027-01-01T15:00:00+03:00"
+        },
+        "inbound": {
+          "airline": null,
+          "number": "HY 200",
+          "origin": null,
+          "destination": null,
+          "departureAt": null,
+          "arrivalAt": null
+        }
+      },
+      "services": {
+        "guide": true,
+        "makkahZiyarat": false,
+        "madinahZiyarat": false,
+        "meals": false,
+        "esim": true
+      },
+      "documents": {
+        "visa": {
+          "status": "not_confirmed",
+          "type": null,
+          "generalRulesOnly": true
+        },
+        "flightTickets": {
+          "status": "not_confirmed"
+        }
+      },
+      "permissions": {
+        "viewer": true,
+        "canManage": false,
+        "canPay": false,
+        "canEdit": false,
+        "canViewDocuments": false
+      }
+    }
+  }
+]

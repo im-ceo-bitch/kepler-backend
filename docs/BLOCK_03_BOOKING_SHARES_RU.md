@@ -1,0 +1,13 @@
+# Block 03 — Transaction Engine: Public Booking Shares
+
+Накопительный кандидат на базе kepler-backend-main 4.zip, включает всё из предыдущего blocks-01-02-cumulative.zip. Stage 06, production запрещён. Это не завершение всего Block 03 и не закрытие блоков 01–02.
+
+Источник: Lattice Mobile Backend/IumrahBackend/package-engine/src/booking-share.ts (SHA-256 a51404b432e3c3956851200a4479d462da4535826baaea8cb0048849f941b5d7), оригинальные migration 0002_booking_public_shares.sql, bootstrap-v21 и public-trip-shares.test.mjs. Извлечённый источник сверён с оригинальным ZIP Lattice.
+
+Перенесены три операции: POST /api/package/booking/:id/share, DELETE того же пути, GET /api/package/shares/:token. Rust-код проверяет владение по SHA-256 booking token либо активной сессии и записи pilgrim_trips; создаёт 32 случайных байта с base64url без padding; хранит только SHA-256; срок 180 дней; отзыв всех ссылок. Публичная проекция whitelisted, статус, отели, перелёты, услуги и готовность документов по реестру. Не возвращаются содержимое документов, контакты, платежные данные, booking access token. Изменения staff-flight учитываются только при наличии verified_at. Сохранены HTTP-статусы и referrer-policy/no-store.
+
+Ограничения и сознательные отличия: preview fixture gate; некорректная дата окончания ссылки отклоняется (legacy Date.parse NaN может пропустить); при разрезании UTF-16 суррогатной пары Rust заменяет одиночный суррогат на U+FFFD. Точные JS edge cases не исчерпаны. Чтение ownership между двумя D1 сохраняет исходную межбазовую семантику, не является общей атомарной транзакцией. Схемы добавлены только в локальные fixtures; реальная миграция D1/конфигурация не менялась. Production требует отдельной проверки фактической схемы publication_v3 (fixture из оригинального теста, отсутствует в bootstrap-v21), авторизации и соответствия.
+
+Проверки: 277 Python/SQLite тестов, включая 11 новых; 484 статических сравнения маршрутов; локальные SQL seed fixtures всех трёх баз. 30 эталонных векторов реально получены запуском оригинального TypeScript; Rust-сравнение и HTTP smoke добавлены в существующий CI, но не запущены здесь (нет Rust toolchain/Wrangler). CI/CD YAML, Cargo dependencies и production gate не изменены. Скорость/компиляция/deploy не измерены.
+
+Остаток Block 03: полноценные booking/quote/payment, документы и wallet, операционные сценарии и провайдеры; остатки Block 01/02 перечислены в BLOCK_01_02_MIGRATION_PROGRESS_RU.md. Старый сервер не выключать. Загружать только один накопительный ZIP, рассчитанный на base 4 либо точное состояние предыдущего cumulative; если были независимые изменения, нужна сверка с текущим GitHub.

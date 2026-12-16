@@ -29,11 +29,13 @@
     },
     {
       "path": "/api/package/client/account/apple/link",
-      "state": "not-migrated"
+      "state": "Unverified Rust worktree candidate: provider JWKS RS256 verification, atomic assertion replay protection, link/session/proof; SQLite tests passed; native/WASM and positive provider parity pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/apple/sign-in",
-      "state": "not-migrated"
+      "state": "Unverified Rust worktree candidate: provider JWKS RS256 verification, atomic assertion replay protection, link/session/proof; SQLite tests passed; native/WASM and positive provider parity pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/apple/unlink",
@@ -61,11 +63,13 @@
     },
     {
       "path": "/api/package/client/account/google/link",
-      "state": "not-migrated"
+      "state": "Unverified Rust worktree candidate: provider JWKS RS256 verification, atomic assertion replay protection, link/session/proof; SQLite tests passed; native/WASM and positive provider parity pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/google/sign-in",
-      "state": "not-migrated"
+      "state": "Unverified Rust worktree candidate: provider JWKS RS256 verification, atomic assertion replay protection, link/session/proof; SQLite tests passed; native/WASM and positive provider parity pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/google/unlink",
@@ -154,11 +158,13 @@
     },
     {
       "path": "/api/package/client/account/security/authorize/apple",
-      "state": "not-migrated"
+      "state": "Unverified Rust worktree candidate: provider JWKS RS256 verification, atomic assertion replay protection, link/session/proof; SQLite tests passed; native/WASM and positive provider parity pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/security/authorize/google",
-      "state": "not-migrated"
+      "state": "Unverified Rust worktree candidate: provider JWKS RS256 verification, atomic assertion replay protection, link/session/proof; SQLite tests passed; native/WASM and positive provider parity pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/security/authorize/password",
@@ -232,6 +238,117 @@
       "path": "/api/package/public/id/:iumrahID",
       "method": "GET",
       "state": "Rust candidate: signed public projection from canonical Business resolver, local SQL and source oracle fixtures; WASM/HTTP pending"
+    }
+  ],
+  "web_account_routes": [
+    {
+      "path": "/api/account/login",
+      "method": "POST",
+      "state": "unverified Rust worktree candidate; HTTP parity pending"
+    },
+    {
+      "path": "/api/account/register/start",
+      "method": "POST",
+      "state": "unverified Rust worktree candidate; HTTP parity pending"
+    },
+    {
+      "path": "/api/account/register/confirm",
+      "method": "POST",
+      "state": "unverified Rust worktree candidate; HTTP parity pending"
+    },
+    {
+      "path": "/api/account/recovery/start",
+      "method": "POST",
+      "state": "unverified Rust worktree candidate; HTTP parity pending"
+    },
+    {
+      "path": "/api/account/recovery/confirm",
+      "method": "POST",
+      "state": "unverified Rust worktree candidate; HTTP parity pending"
+    },
+    {
+      "path": "/api/account/apple/sign-in",
+      "method": "POST",
+      "state": "unverified Rust worktree candidate; HTTP parity pending"
+    },
+    {
+      "path": "/api/account/google/sign-in",
+      "method": "POST",
+      "state": "unverified Rust worktree candidate; HTTP parity pending"
+    },
+    {
+      "path": "/api/account/public-card",
+      "method": "GET",
+      "state": "unverified Rust worktree candidate; HTTP parity pending"
+    },
+    {
+      "path": "/api/account/public/:id",
+      "method": "GET",
+      "state": "unverified Rust worktree candidate; HTTP parity pending"
+    },
+    {
+      "path": "/api/account/session",
+      "method": "GET",
+      "state": "existing Rust candidate; HTTP pending"
+    },
+    {
+      "path": "/api/account/logout",
+      "method": "POST",
+      "state": "existing Rust candidate; HTTP pending"
+    },
+    {
+      "path": "/api/account/dashboard",
+      "method": "GET",
+      "state": "Rust candidate: canonical trip detail and web projection; WASM/HTTP and eSIM parity pending"
+    }
+  ],
+  "hotel_account_routes": [
+    {
+      "path": "/api/catalog/hotels/client/account/activate",
+      "method": "POST",
+      "state": "Rust candidate: booking authorization/sync, atomic account and session writes; SQLite passed; WASM/HTTP pending"
+    },
+    {
+      "path": "/api/catalog/hotels/client/account/login",
+      "method": "POST",
+      "state": "Rust worktree candidate; canonical legacy API, SQL passed; native/WASM and HTTP pending"
+    },
+    {
+      "path": "/api/catalog/hotels/client/account/session",
+      "method": "GET",
+      "state": "existing Rust candidate; HTTP pending"
+    },
+    {
+      "path": "/api/catalog/hotels/client/account/profile",
+      "method": "PUT",
+      "state": "Rust worktree candidate; canonical legacy API, SQL passed; native/WASM and HTTP pending"
+    },
+    {
+      "path": "/api/catalog/hotels/client/account/profile",
+      "method": "DELETE",
+      "state": "Rust worktree candidate; guarded D1 erasure and local R2 branch; SQLite passed; R2 and WASM/HTTP pending; not production-ready"
+    },
+    {
+      "path": "/api/catalog/hotels/client/account/logout",
+      "method": "POST",
+      "state": "existing Rust candidate; HTTP pending"
+    },
+    {
+      "path": "/api/catalog/hotels/client/account/link-booking",
+      "method": "POST",
+      "state": "Rust candidate: canonical owner transfer and booking initialization; SQLite passed; WASM/HTTP pending"
+    }
+  ],
+  "hotel_trip_dependency_routes": [
+    {
+      "path": "/api/catalog/hotels/client/trips",
+      "method": "GET",
+      "state": "Rust candidate: account-scoped list; SQLite passed; WASM/HTTP pending"
+    },
+    {
+      "path": "/api/catalog/hotels/client/trips/:bookingID",
+      "method": "GET",
+      "state": "Rust candidate: account or booking token authorization, trip lifecycle, assignment and eSIM projection; WASM/HTTP and provider parity pending"
     }
   ]
 }

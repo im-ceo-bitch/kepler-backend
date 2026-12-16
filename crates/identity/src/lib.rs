@@ -1,5 +1,7 @@
 //! Legacy-compatible identity primitives. No user secrets in source or logs.
 pub mod public_card;
+pub mod oauth;
+pub mod legacy_hotel;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};

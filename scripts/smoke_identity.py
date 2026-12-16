@@ -20,6 +20,8 @@ def build_seed(tmp, flight):
         db.execute('INSERT INTO iumrah_client_account_emails VALUES(?,?,?,?,?)',(123456,'fixture@example.invalid','fixture@example.invalid',PAST,PAST))
         db.execute('INSERT INTO iumrah_client_account_phones VALUES(?,?,?,?,?)',(123456,'+998901111111','+998901111111',PAST,PAST))
         db.execute('UPDATE pilgrims SET phone=? WHERE id=?',('+998901111111',123456))
+        db.execute("INSERT INTO pilgrims(id,first_name,last_name) VALUES(777003,'Legacy','Fixture')")
+        db.execute('INSERT INTO iumrah_accounts(pilgrim_id,password_salt,password_hash,password_iterations,activated_at,password_updated_at) VALUES(?,?,?,?,?,?)',(777003,V['salt'],V['passwordDigest'],V['iterations'],PAST,PAST))
         # Synthetic OTPs for contact-confirmation HTTP tests. No real email or SMS.
         salt='fixture-contact-salt';digest=base64.urlsafe_b64encode(hashlib.pbkdf2_hmac('sha256',b'012345',salt.encode(),100000)).decode().rstrip('=')
         for table,field,purpose,value,challenge in [('iumrah_client_email_challenges','email','verify_email','updated@example.invalid','fixture-email'),('iumrah_client_sms_challenges','phone','verify_phone','+998901234567','fixture-sms'),('iumrah_client_email_challenges','email','verify_email','fixture@example.invalid','challenge-login-fixture'),('iumrah_client_sms_challenges','phone','login_phone','+998901111111','sms-login-fixture')]:
@@ -53,7 +55,7 @@ def build_seed(tmp, flight):
             quoted=','.join('quote("'+c+'")' for c in columns)
             for row in db.execute(f'SELECT {quoted} FROM {table}'):
                 inserts.append(f'INSERT INTO {table} ('+','.join(columns)+') VALUES ('+','.join(row)+');')
-        (tmp/'hotels.sql').write_text((FIX/'hotels-schema.sql').read_text()+'\n'+(FIX/'flight-schema.sql').read_text()+'\n'+(FIX/'hotel-catalog-schema.sql').read_text()+'\n'+(FIX/'booking-contact-proof-schema.sql').read_text()+'\n'+'\n'.join(inserts)+'\n'+"INSERT INTO hotels(id,slug,name,city,stars,status) VALUES('fixture-hotel','fixture-hotel','Fixture Hotel','Mecca',5,'published');\nINSERT INTO hotel_price_cache(hotel_id,nightly_price_usd,provider,status) VALUES('fixture-hotel',100,'expedia','stale');\nINSERT INTO hotel_price_overrides(hotel_id,nightly_price_usd) VALUES('fixture-hotel',90);\nINSERT INTO primary_hotels(city,star_category,position,hotel_id) VALUES('Mecca',5,1,'fixture-hotel');\nINSERT INTO hotel_room_categories(id,hotel_id,category,display_name,max_guests,bed_configuration,position) VALUES('fixture-hotel:DOUBLE','fixture-hotel','DOUBLE','Double Room',2,'1 King Bed',1);\nINSERT INTO hotel_sources(id,hotel_id,provider,source_url) VALUES('fixture-src','fixture-hotel','booking','https://example.invalid/hotel');\nINSERT INTO flight_calendar_fares VALUES('fixture-out','TAS','JED',NULL,NULL,'a2-c0-s0-l0','economy','2099-01-02',NULL,400,200,'USD','2099-01-01','2099-01-01','2099-01-10');\nINSERT INTO flight_calendar_fares VALUES('fixture-back','JED','TAS',NULL,NULL,'a2-c0-s0-l0','economy','2099-01-09',NULL,400,200,'USD','2099-01-01','2099-01-01','2099-01-10');\n")
+        (tmp/'hotels.sql').write_text((FIX/'hotels-schema.sql').read_text()+'\n'+(FIX/'flight-schema.sql').read_text()+'\n'+(FIX/'hotel-catalog-schema.sql').read_text()+'\n'+(FIX/'booking-contact-proof-schema.sql').read_text()+'\n'+(FIX/'hotel-account-erasure-schema.sql').read_text()+'\n'+'\n'.join(inserts)+'\n'+"INSERT INTO hotels(id,slug,name,city,stars,status) VALUES('fixture-hotel','fixture-hotel','Fixture Hotel','Mecca',5,'published');\nINSERT INTO hotel_price_cache(hotel_id,nightly_price_usd,provider,status) VALUES('fixture-hotel',100,'expedia','stale');\nINSERT INTO hotel_price_overrides(hotel_id,nightly_price_usd) VALUES('fixture-hotel',90);\nINSERT INTO primary_hotels(city,star_category,position,hotel_id) VALUES('Mecca',5,1,'fixture-hotel');\nINSERT INTO hotel_room_categories(id,hotel_id,category,display_name,max_guests,bed_configuration,position) VALUES('fixture-hotel:DOUBLE','fixture-hotel','DOUBLE','Double Room',2,'1 King Bed',1);\nINSERT INTO hotel_sources(id,hotel_id,provider,source_url) VALUES('fixture-src','fixture-hotel','booking','https://example.invalid/hotel');\nINSERT INTO flight_calendar_fares VALUES('fixture-out','TAS','JED',NULL,NULL,'a2-c0-s0-l0','economy','2099-01-02',NULL,400,200,'USD','2099-01-01','2099-01-01','2099-01-10');\nINSERT INTO flight_calendar_fares VALUES('fixture-back','JED','TAS',NULL,NULL,'a2-c0-s0-l0','economy','2099-01-09',NULL,400,200,'USD','2099-01-01','2099-01-01','2099-01-10');\n")
     with sqlite3.connect(':memory:') as db:
         db.executescript((FIX/'bookings-schema.sql').read_text())
         db.execute('INSERT INTO staff_recovery_state(id,credential_version,password_salt,password_hash) VALUES(1,2,?,?)',(V['salt'],V['staffPasswordDigest']))
@@ -70,6 +72,16 @@ def build_seed(tmp, flight):
             for row in db.execute(f'SELECT {quoted} FROM {table}'):
                 output.append(f'INSERT INTO {table} ('+','.join(columns)+') VALUES ('+','.join(row)+');')
         (tmp/'bookings.sql').write_text((FIX/'bookings-schema.sql').read_text()+'\n'+'\n'.join(output)+'\n')
+
+    # Public share fixtures are independent of account registration fixtures.
+    with (tmp/'hotels.sql').open('a') as f:
+        f.write((FIX/'booking-share-operations-schema.sql').read_text())
+        f.write((FIX/'booking-identity-schema.sql').read_text())
+        f.write("\nINSERT INTO pilgrim_trips(id,booking_id,pilgrim_id,status) VALUES('share-fixture','IUM-2026-AB23456',654321,'ready_to_travel');\nINSERT INTO booking_travelers(id,booking_id,position) VALUES('share-person','IUM-2026-AB23456',1);\nINSERT INTO booking_travel_documents(id,booking_id,document_kind,title,object_key,content_type) VALUES('share-visa','IUM-2026-AB23456','visa','Private visa','private-object','application/pdf');\nINSERT INTO booking_document_publication_v3 VALUES('share-visa','IUM-2026-AB23456','published','[\"visa:1\"]');\n")
+    with (tmp/'bookings.sql').open('a') as f:
+        f.write((FIX/'booking-share-schema.sql').read_text())
+        digest=hashlib.sha256(b'fixture-share-owner-token-123456').hexdigest()
+        f.write("\nINSERT INTO bookings(id,access_token_hash,status,created_at,updated_at,lang,plan_id,total_cents,per_pilgrim_cents,traveler_count,rooms,origin_code,outbound_destination,return_origin,start_date,end_date,payload_json) VALUES('IUM-2026-AB23456','"+digest+"','paid','2099-01-01','2099-01-01','en','fixture',100,100,1,1,'TAS','MED','JED','2099-01-01','2099-01-05','{\"visaType\":\"umrah\",\"passport\":\"PRIVATE-FIXTURE\",\"hotelNames\":{\"makkah\":\"Fixture Hotel\"}}');\n")
 
     # FlightHub has its own D1; never put this schema in HOTELS_DB.
     hub_seed="""
@@ -89,6 +101,10 @@ def main():
         flight=json.loads((FIX/'flight-parity.json').read_text())
         p['vars']={'IUMRAH_SUPERADMIN_LOGIN':'fixture-owner','IUMRAH_SUPERADMIN_PASSWORD':'fixture-initial-password','PACKAGE_QUOTE_SEAL_KEY':'fixture-key','KEPLER_IDENTITY_FIXTURE_MODE':'local-fixtures-v1','IUMRAH_SESSION_SECRET':V['fixtureSecret'],'KEPLER_FLIGHT_FIXTURE_MODE':'local-fixtures-v1','KEPLER_FLIGHT_FIXTURE_PAYLOAD':json.dumps(flight['details'][0]['payload']),'KEPLER_FLIGHT_FIXTURE_NOW':str(flight['details'][0]['now']),'KEPLER_HOTEL_FIXTURE_MODE':'local-fixtures-v1'}
         p['vars']['IUMRAH_ADMIN_RECOVERY_EMAIL']='owner@example.invalid'
+        p['vars']['GOOGLE_SERVER_CLIENT_ID']='fixture-client.apps.googleusercontent.com'
+        oauth=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/generate_oauth_smoke.mjs')],cwd=ROOT,timeout=10))
+        p['vars']['KEPLER_OAUTH_FIXTURE_MODE']='local-fixtures-v1'
+        p['vars']['KEPLER_OAUTH_FIXTURE_JWKS']=json.dumps(oauth['jwks'])
         p['vars']['RESEND_API_KEY']='fixture-only-no-delivery'
         avia=next(c for c in json.loads((FIX/'aviasales-parity.json').read_text()) if c['name'].startswith('sparse calendar preserves'))
         p['vars']['KEPLER_AVIASALES_FIXTURE_PAYLOAD']=json.dumps([{'url':url,'body':body} for url,body in zip(avia['expected']['urls'],avia['payloads'])])
@@ -105,12 +121,73 @@ def main():
                 BASE=base
                 package='/api/package/client/account';hotel='/api/catalog/hotels/client/account';web='/api/account';staff='/api/auth/staff'
                 auth={'Authorization':'Bearer '+V['sessionToken']};wc={'Cookie':'iumrah_account_session='+V['sessionToken']};sc={'Cookie':'iumrah_staff_session='+V['staffToken']}
+                # Legacy HotelsWorker contracts: independent synthetic account.
+                assert request('POST',hotel+'/login',body={'iumrahID':'00777003','password':'IncorrectPassword42'})[0]==401
+                code,legacy,_=request('POST',hotel+'/login',body={'iumrahID':'00777003','password':V['password']});assert code==200 and legacy['account']['iumrahID']=='00777003',(code,legacy)
+                legacy_auth={'Authorization':'Bearer '+legacy['session']['token']}
+                assert request('PUT',hotel+'/profile',body={'firstName':'A','lastName':'B'})[0]==401
+                assert request('PUT',hotel+'/profile',legacy_auth,{'firstName':'__typename','lastName':'Fixture'})[1]['error']=='PROFILE_NAME_REQUIRED'
+                code,profile,_=request('PUT',hotel+'/profile',legacy_auth,{'firstName':'  Updated   Name  ','lastName':'Fixture','email':'legacy@example.invalid'});assert code==200 and profile['account']['displayName']=='Updated Name Fixture',(code,profile)
+                assert request('GET',hotel+'/session',legacy_auth)[1]['account']['email']=='legacy@example.invalid'
+                assert request('POST',hotel+'/logout',legacy_auth)[0]==200
+                assert request('PUT',hotel+'/profile',legacy_auth,{'firstName':'A','lastName':'B'})[0]==401
+                assert request('DELETE',hotel+'/profile',legacy_auth)[0]==401
+                code,legacy,_=request('POST',hotel+'/login',body={'iumrahID':'00777003','password':V['password']});assert code==200
+                legacy_auth={'Authorization':'Bearer '+legacy['session']['token']}
+                assert request('DELETE',hotel+'/profile',legacy_auth)[0]==200
+                assert request('GET',hotel+'/session',legacy_auth)[0]==401
+                assert request('POST',hotel+'/login',body={'iumrahID':'00777003','password':V['password']})[0]==401
                 status,hub,_=request('GET','/v1/public/flights?origin=TAS');assert status==200 and hub['total']==1 and hub['flights'][0]['offers'][0]['fresh'] is True,(status,hub)
                 key=hub['flights'][0]['flight_key'];assert request('GET','/v1/public/price-history?flight_key='+urllib.parse.quote(key))[1]['flight']['flight_key']==key
                 status,hub,_=request('GET','/api/flight-hub/v1/public/itineraries?origin=TAS');assert status==200 and hub['total']==1 and hub['itineraries'][0]['detail_status']=='complete' and hub['discoveries'][0]['price_status']=='cached_not_confirmed',(status,hub)
                 assert request('GET','/v1/public/itineraries/direct%3Afixture-hub')[1]['itinerary']['id']=='direct:fixture-hub'
                 assert request('GET','/v1/public/status')[1]['counts']['flights']==1
                 assert request('GET','/v1/public/flights?airline=bad')[0]==400
+                # Public share authorization, document projection and revocation.
+                share='/api/package/booking/IUM-2026-AB23456/share'
+                assert request('POST',share)[0]==404
+                assert request('POST',share,auth)[0]==404 # different pilgrim
+                owner={'X-Booking-Token':'fixture-share-owner-token-123456'}
+                code,made,_=request('POST',share,owner);assert code==201 and made['permissions']=='viewer',(code,made)
+                read='/api/package/shares/'+made['shareURL'].split('/')[-1]
+                assert request('POST',read)[0]==405
+                code,data,headers=request('GET',read);assert code==200 and headers['referrer-policy']=='no-referrer'
+                trip=data['trip'];assert trip['status']=='ready_to_travel' and trip['documents']['visa']=={'status':'ready','type':'umrah','generalRulesOnly':True}
+                assert trip['documents']['flightTickets']['status']=='not_confirmed' and not trip['permissions']['canPay']
+                assert 'PRIVATE-FIXTURE' not in json.dumps(data) and 'private-object' not in json.dumps(data)
+                assert request('DELETE',share,auth)[0]==404
+                assert request('DELETE',share,owner)[0]==200
+                assert request('GET',read)[0]==404
+                # Valid, genuinely signed ephemeral RS256 JWTs exercise the complete
+                # provider flow without network calls or authenticating real users.
+                oauth_device={'installationID':'oauth-fixture-device-123','secret':'o'*32,'name':'OAuth Fixture'}
+                def oauth_body(name):return {'identityToken':oauth['tokens'][name],'nonce':oauth['nonce'],'device':oauth_device}
+                for provider,case in [('apple','forged'),('google','wrongAudience'),('google','wrongNonce')]:
+                    assert request('POST',package+'/'+provider+'/sign-in',body=oauth_body(case))[1]['error']==provider.upper()+'_TOKEN_INVALID'
+                status,created,_=request('POST',package+'/apple/sign-in',body=oauth_body('apple'));assert status==200 and created['account']['email']=='oauth-fixture@example.invalid',(status,created)
+                oauth_id=created['account']['iumrahID'];oauth_token=created['session']['token']
+                assert request('POST',package+'/apple/sign-in',body=oauth_body('apple'))[1]['error']=='APPLE_TOKEN_REPLAYED'
+                status,existing,_=request('POST',package+'/apple/sign-in',body=oauth_body('appleNoEmail'));assert status==200 and existing['account']['iumrahID']==oauth_id,(status,existing)
+                assert request('GET',package+'/session',{'Authorization':'Bearer '+oauth_token})[0]==401
+                oauth_auth={'Authorization':'Bearer '+existing['session']['token'],'X-Iumrah-Device-Id':oauth_device['installationID'],'X-Iumrah-Device-Secret':oauth_device['secret']}
+                status,linked,_=request('POST',package+'/google/link',oauth_auth,oauth_body('googleLink'));assert status==200 and linked['googleLinked'] and linked['iumrahID']==oauth_id,(status,linked)
+                status,reauth,_=request('POST',package+'/security/authorize/google',oauth_auth,oauth_body('googleReauth'));assert status==200 and reauth['securityProof'] and reauth['overview']['currentDeviceIsPrimary'],(status,reauth)
+                status,web_oauth,headers=request('POST',web+'/google/sign-in',body=oauth_body('googleSignIn'));assert status==200 and web_oauth['account']['iumrahID']==oauth_id and 'session' not in web_oauth,(status,web_oauth)
+                assert request('GET',web+'/session',{'Cookie':headers['set-cookie'].split(';',1)[0]})[0]==200
+                # Malformed JWTs and unauthenticated paths must fail before any provider request.
+                for provider in ('apple','google'):
+                    assert request('POST',package+'/'+provider+'/sign-in',body={'identityToken':'not-a-jwt','nonce':'a'*32})[1]['error']==provider.upper()+'_TOKEN_INVALID'
+                    assert request('GET',package+'/'+provider+'/sign-in')[0]==405
+                    assert request('POST',package+'/'+provider+'/link',body={})[0]==401
+                    assert request('POST',package+'/security/authorize/'+provider,body={})[0]==401
+                    assert request('POST',web+'/'+provider+'/sign-in',body={})[1]['error']=='INVALID_REQUEST'
+                assert request('POST',web+'/login',body={})[1]['error']=='MISSING_CREDENTIALS'
+                assert request('POST',web+'/register/start',body={'email':'invalid'})[1]['error']=='EMAIL_INVALID'
+                assert request('POST',web+'/recovery/confirm',body={})[1]['error']=='INVALID_REQUEST'
+                assert request('GET',web+'/public-card')[0]==401
+                assert request('GET',web+'/public-card',wc)[0]==200
+                assert request('GET',web+'/public/00123456')[0]==401
+                assert request('POST',web+'/login',{'Origin':'https://cross-site.invalid'},{})[0]==403
                 # Registration and staff login HTTP tests run in the existing isolated CI job.
                 regdevice={'installationID':'registration-fixture-device-123','secret':'r'*32,'name':'Registration iPhone'}
                 assert request('POST',staff+'/login',body={'login':'fixture-owner','password':'wrong'})[0]==401
@@ -149,7 +226,7 @@ def main():
                 assert request('POST',package+'/booking-session',booking_headers,{**booking_session,'verificationToken':'b'*64})[0]==403
                 status,linked,_=request('POST',package+'/booking-session',booking_headers,booking_session);assert status==200 and linked['account']['iumrahID']=='00777002',(status,linked)
                 assert request('GET',package+'/session',{'Authorization':'Bearer '+linked['session']['token']})[0]==200
-                checks=[('GET',package+'/session',{},401,'ACCOUNT_SESSION_REQUIRED'),('GET',hotel+'/session',{},401,'ACCOUNT_AUTH_REQUIRED'),('GET',package+'/session',{'Authorization':'Bearer unknown'},401,'ACCOUNT_SESSION_INVALID'),('GET',hotel+'/session',{'Authorization':'Bearer unknown'},401,'ACCOUNT_SESSION_EXPIRED'),('GET',package+'/session',auth,200,None),('GET',hotel+'/session',auth,200,None),('GET',web+'/session',wc,200,None),('GET',staff+'/session',sc,200,None),('GET',staff+'/session',{'Cookie':'iumrah_staff_session=forged'},401,None),('POST',web+'/logout',{**wc,'Origin':'https://cross-site.invalid'},403,'ORIGIN_NOT_ALLOWED'),('POST',staff+'/logout',{'Origin':'https://cross-site.invalid'},403,'ORIGIN_NOT_ALLOWED'),('GET',package+'/logout',auth,405,'METHOD_NOT_ALLOWED'),('POST',package+'/apple/sign-in',{},405,'METHOD_NOT_ALLOWED'),('POST',package+'/logout',auth,200,None),('GET',package+'/session',auth,401,'ACCOUNT_SESSION_INVALID'),('GET',hotel+'/session',auth,401,'ACCOUNT_SESSION_EXPIRED'),('POST',web+'/logout',wc,200,None),('POST',staff+'/logout',sc,200,None)]
+                checks=[('GET',package+'/session',{},401,'ACCOUNT_SESSION_REQUIRED'),('GET',hotel+'/session',{},401,'ACCOUNT_AUTH_REQUIRED'),('GET',package+'/session',{'Authorization':'Bearer unknown'},401,'ACCOUNT_SESSION_INVALID'),('GET',hotel+'/session',{'Authorization':'Bearer unknown'},401,'ACCOUNT_SESSION_EXPIRED'),('GET',package+'/session',auth,200,None),('GET',hotel+'/session',auth,200,None),('GET',web+'/session',wc,200,None),('GET',staff+'/session',sc,200,None),('GET',staff+'/session',{'Cookie':'iumrah_staff_session=forged'},401,None),('POST',web+'/logout',{**wc,'Origin':'https://cross-site.invalid'},403,'ORIGIN_NOT_ALLOWED'),('POST',staff+'/logout',{'Origin':'https://cross-site.invalid'},403,'ORIGIN_NOT_ALLOWED'),('GET',package+'/logout',auth,405,'METHOD_NOT_ALLOWED'),('POST',package+'/apple/sign-in',{},401,'APPLE_TOKEN_INVALID'),('POST',package+'/logout',auth,200,None),('GET',package+'/session',auth,401,'ACCOUNT_SESSION_INVALID'),('GET',hotel+'/session',auth,401,'ACCOUNT_SESSION_EXPIRED'),('POST',web+'/logout',wc,200,None),('POST',staff+'/logout',sc,200,None)]
                 for method,path,headers,status,error in checks:
                     actual,data,h=request(method,path,headers);assert actual==status,(method,path,actual,status,data);assert h['cache-control']=='no-store'
                     if error:assert data['error']==error,(path,data)
@@ -174,6 +251,9 @@ def main():
 
                 body={'identifier':'00123456','password':V['password'],'device':{'installationID':INSTALL,'secret':DEVICE_SECRET,'name':'Fixture iPhone'}}
                 status,data,_=request('POST',package+'/login',body={**body,'password':'IncorrectPassword42'});assert status==401,(status,data)
+                status,web_login,headers=request('POST',web+'/login',body=body);assert status==200 and 'session' not in web_login,(status,web_login)
+                web_cookie=headers['set-cookie'].split(';',1)[0];assert request('GET',web+'/session',{'Cookie':web_cookie})[0]==200
+                assert 'HttpOnly' in headers['set-cookie'] and 'Secure' in headers['set-cookie']
                 status,data,_=request('POST',package+'/login',body=body);assert status==200,(status,data)
                 first=data['session']['token'];assert len(first)==43
                 status,data,_=request('POST',package+'/login',body={**body,'identifier':'fixture@example.invalid'});assert status==200,(status,data)

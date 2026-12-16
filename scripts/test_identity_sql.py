@@ -393,5 +393,87 @@ class BookingSessionSQL(unittest.TestCase):
         self.claim('EMAIL');self.db.execute('INSERT INTO iumrah_client_devices(id,pilgrim_id,installation_id,secret_hash,created_at,first_seen_at,last_seen_at) VALUES(?,?,?,?,?,?,?)',('d',1,INSTALL,'wrong',NOW,NOW,NOW));self.assertIsNone(self.guard('EMAIL'))
     def test_account_race(self):
         self.claim('EMAIL');self.assertIsNone(self.guard('EMAIL',active=True));self.db.execute('UPDATE pilgrim_trips SET pilgrim_id=2');self.assertIsNone(self.guard('EMAIL'))
+# Execute the actual provider-independent D1 statements for both providers.
+OAUTH = dict(re.findall(r'pub const (\w+): &str =\s*"([^"]+)";', (ROOT/'src/oauth_http.rs').read_text()))
+class OAuthSQL(unittest.TestCase):
+    def setUp(self):
+        self.db=sqlite3.connect(':memory:');self.db.execute('PRAGMA foreign_keys=ON');fixture_data(self.db);self.addCleanup(self.db.close)
+        self.secret=hashlib.sha256(DEVICE_SECRET.encode()).hexdigest()
+        self.db.execute('INSERT INTO iumrah_accounts(pilgrim_id,password_salt,password_hash,activated_at,password_updated_at) VALUES(123456,?,?,?,?)',('salt','hash',PAST,PAST))
+        self.db.execute('INSERT INTO iumrah_client_account_emails VALUES(123456,?,?,?,?)',('owner@example.invalid','owner@example.invalid',PAST,PAST))
+    def sql(self,provider,key,*args):return self.db.execute(OAUTH[key].replace('@p@',provider),args)
+    def sign_guard(self,provider,subject='external',pid=123456,email='owner@example.invalid',created=0,secret=None,marker='audit'):
+        return self.sql(provider,'SIGN_GUARD',marker,provider+'_sign_in',NOW,pid,subject,created,email,INSTALL,secret or self.secret).fetchone()
+    def link_guard(self,provider,subject='external',email='',marker='audit'):
+        return self.sql(provider,'LINK_GUARD',marker,provider+'_id_linked',NOW,123456,HASH,'fixture-device',self.secret,subject,email).fetchone()
+    def test_replay_and_provider_isolation(self):
+        for provider in ('apple','google'):
+            self.assertEqual(self.sql(provider,'CONSUME','digest',NOW).fetchone(),('digest',))
+            self.assertIsNone(self.sql(provider,'CONSUME','digest',NOW).fetchone())
+    def test_purge_legacy_assertions(self):
+        for provider in ('apple','google'):
+            self.sql(provider,'CONSUME','expired',PAST);self.sql(provider,'CONSUME','active',NOW);self.sql(provider,'PURGE','2025-01-01')
+            self.assertEqual(self.db.execute(f'SELECT token_hash FROM iumrah_client_{provider}_assertions').fetchall(),[('active',)])
+    def test_email_match_required_for_first_link(self):
+        for p in ('apple','google'):
+            self.assertIsNone(self.sign_guard(p,email='other@example.invalid'))
+            self.assertIsNone(self.sign_guard(p,email=''))
+            self.assertIsNotNone(self.sign_guard(p,marker=p))
+    def test_existing_subject_does_not_require_email(self):
+        for p in ('apple','google'):
+            self.db.execute(f'INSERT INTO iumrah_client_{p}_links VALUES(?,?,?,?)',('external',123456,PAST,PAST))
+            self.assertIsNotNone(self.sign_guard(p,email='',marker=p))
+    def test_link_conflict_never_moves_owner(self):
+        for p in ('apple','google'):
+            self.db.execute(f'INSERT INTO iumrah_client_{p}_links VALUES(?,?,?,?)',('external',654321,PAST,PAST))
+            self.assertIsNone(self.sign_guard(p));self.assertIsNone(self.link_guard(p))
+            self.sql(p,'WRITE_LINK','external',123456,NOW,'missing')
+            self.assertEqual(self.sql(p,'SUBJECT','external').fetchone(),(654321,))
+    def test_one_subject_per_account(self):
+        for p in ('apple','google'):
+            self.db.execute(f'INSERT INTO iumrah_client_{p}_links VALUES(?,?,?,?)',('original',123456,PAST,PAST))
+            self.assertIsNone(self.sign_guard(p));self.assertIsNone(self.link_guard(p))
+    def test_link_requires_primary_device(self):
+        self.db.execute('UPDATE iumrah_client_devices SET is_primary=0')
+        for p in ('apple','google'):self.assertIsNone(self.link_guard(p))
+    def test_link_requires_current_session(self):
+        self.db.execute('UPDATE iumrah_account_sessions SET revoked_at=? WHERE token_hash=?',(NOW,HASH))
+        for p in ('apple','google'):self.assertIsNone(self.link_guard(p))
+    def test_email_collision(self):
+        self.db.execute('INSERT INTO iumrah_client_account_emails VALUES(654321,?,?,?,?)',('other@example.invalid','other@example.invalid',PAST,PAST))
+        for p in ('apple','google'):self.assertIsNone(self.link_guard(p,email='other@example.invalid'))
+    def test_existing_device_secret_mismatch(self):
+        for p in ('apple','google'):self.assertIsNone(self.sign_guard(p,secret='wrong'))
+    def test_link_and_email_never_overwrite_existing_email(self):
+        for p in ('apple','google'):
+            self.assertIsNotNone(self.link_guard(p,email='new@example.invalid',marker=p))
+            self.sql(p,'WRITE_LINK','external',123456,NOW,p)
+            self.sql(p,'ADD_EMAIL',123456,'new@example.invalid',NOW,p)
+            self.sql(p,'EMAIL_PROFILE',123456,'new@example.invalid',NOW,p)
+            self.assertEqual(self.sql(p,'SUBJECT','external').fetchone(),(123456,))
+            self.assertEqual(self.db.execute('SELECT email_normalized FROM iumrah_client_account_emails WHERE pilgrim_id=123456').fetchone(),('owner@example.invalid',))
+    def test_reauth_requires_matching_subject_and_device(self):
+        for p in ('apple','google'):
+            self.db.execute(f'INSERT INTO iumrah_client_{p}_links VALUES(?,?,?,?)',('external',123456,PAST,PAST))
+            args=(p,'contact_change_authorized_'+p,NOW,123456,HASH,'fixture-device',self.secret)
+            self.assertIsNone(self.sql(p,'REAUTH_GUARD',*args,'different').fetchone())
+            self.assertIsNotNone(self.sql(p,'REAUTH_GUARD',*args,'external').fetchone())
+    def test_new_account_atomic_guard_and_session(self):
+        for p,pid in [('apple',771001),('google',771002)]:
+            email=p+'@example.invalid';self.db.execute('INSERT INTO pilgrims(id,email) VALUES(?,?)',(pid,email))
+            self.assertIsNotNone(self.sign_guard(p,pid=pid,email=email,created=1,marker=p))
+            self.sql(p,'ADD_EMAIL',pid,email,NOW,p);self.sql(p,'NEW_ACCOUNT',pid,'salt','password-hash',NOW,p);self.sql(p,'WRITE_LINK','external',pid,NOW,p)
+            self.db.execute(REG['ISSUE'],(p+'-token',pid,NOW,FUTURE,p))
+            self.assertEqual(self.sql(p,'SUBJECT','external').fetchone(),(pid,))
+            self.assertEqual(self.db.execute('SELECT pilgrim_id FROM iumrah_account_sessions WHERE token_hash=?',(p+'-token',)).fetchone(),(pid,))
+            self.assertIsNone(self.sign_guard(p,pid=pid,email=email,created=1,marker=p+'2'))
+    def test_cleanup_does_not_delete_trip_or_active_account(self):
+        self.db.execute("INSERT INTO pilgrim_trips(id,booking_id,pilgrim_id) VALUES('t','b',654321)")
+        self.sql('apple','CLEANUP',654321);self.sql('apple','CLEANUP',123456)
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM pilgrims').fetchone(),(2,))
+
+# Exercise the exact booking activation and ownership SQL in the existing CI suite.
+from test_booking_identity_sql import BookingIdentity
+
 if __name__=='__main__': unittest.main(verbosity=2)
 
