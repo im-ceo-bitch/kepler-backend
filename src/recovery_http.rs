@@ -6,7 +6,7 @@ use kepler_identity::{legacy_password_digest,login_identifier,otp_digest,random_
 use serde::Deserialize;
 use serde_json::{json,Value};
 use wasm_bindgen::JsValue;
-use worker::{Env,Fetch,Headers,Method,Request,RequestInit,RequestRedirect,Response,Result};
+use worker::{Env,Request,Response,Result};
 pub const OWNER: &str = "SELECT e.pilgrim_id,e.email_display FROM iumrah_client_account_emails e JOIN iumrah_accounts a ON a.pilgrim_id=e.pilgrim_id WHERE e.email_normalized=?1 AND e.verified_at IS NOT NULL LIMIT 1";
 pub const CREATE: &str = "INSERT INTO iumrah_client_email_challenges(id,purpose,pilgrim_id,email_normalized,email_display,code_salt,code_hash,code_iterations,attempts,max_attempts,expires_at,created_at,request_ip_hash) SELECT ?1,'reset_password',?2,?3,?4,?5,?6,?7,0,5,?8,?9,?10 WHERE EXISTS(SELECT 1 FROM iumrah_client_account_emails e JOIN iumrah_accounts a ON a.pilgrim_id=e.pilgrim_id WHERE e.pilgrim_id=?2 AND e.email_normalized=?3 AND e.verified_at IS NOT NULL) AND (SELECT COUNT(*) FROM iumrah_client_email_challenges WHERE purpose='reset_password' AND created_at>?11 AND (email_normalized=?3 OR (?10<>'' AND request_ip_hash=?10) OR pilgrim_id=?2))<5 RETURNING id";
 pub const CANCEL: &str = "UPDATE iumrah_client_email_challenges SET consumed_at=?1 WHERE id=?2 AND purpose='reset_password' AND consumed_at IS NULL";
@@ -24,26 +24,6 @@ fn random()->Result<String>{random_token().ok_or_else(||worker::Error::RustError
 fn iso(ms:f64)->Result<String>{js_sys::Date::new(&JsValue::from_f64(ms)).to_iso_string().as_string().ok_or_else(||worker::Error::RustError("clock unavailable".into()))}
 fn err(status:u16,error:&str)->Result<Response>{Ok(Response::from_json(&json!({"ok":false,"error":error}))?.with_status(status))}
 pub fn is_path(path:&str)->bool{matches!(path,"/api/package/client/account/password/recovery/start"|"/api/package/client/account/password/recovery/confirm")}
-async fn deliver(env:&Env,to:&str,code:&str,locale:&str)->Result<bool>{
-    let key=env.secret("RESEND_API_KEY")?.to_string();let from=env.var("ACCOUNT_EMAIL_FROM").ok().map(|v|v.to_string()).filter(|v|!v.is_empty()).unwrap_or_else(||"security@iumrah.app".into());
-    let reply=env.var("ACCOUNT_EMAIL_REPLY_TO").ok().map(|v|v.to_string()).filter(|v|!v.is_empty()).unwrap_or_else(||"support@iumrah.app".into());
-    // Russian and English translations in this candidate. Other legacy locale
-    // templates must be ported before production acceptance.
-    let (subject,lead,warning)=if locale.starts_with("ru"){("Восстановление пароля iumrah","Ваш код восстановления:","Код действует 10 минут. Никому его не сообщайте.")}else{("Reset your iumrah password","Your recovery code:","This code expires in 10 minutes. Do not share it.")};
-    let headers=Headers::new();headers.set("authorization",&format!("Bearer {key}"))?;headers.set("content-type","application/json")?;
-    let payload=json!({"from":format!("iumrah <{from}>"),"to":[to],"reply_to":reply,"subject":subject,"text":format!("{lead}\n\n{code}\n\n{warning}")});
-    let mut init=RequestInit::new();init.with_method(Method::Post).with_headers(headers).with_redirect(RequestRedirect::Error).with_body(Some(s(&payload.to_string())));
-    let req=Request::new_with_init("https://api.resend.com/emails",&init)?;
-    let controller=worker::AbortController::default();let signal=controller.signal();
-    let fetch = Fetch::Request(req);
-    let work=Box::pin(fetch.send_with_signal(&signal));let timeout=Box::pin(worker::Delay::from(std::time::Duration::from_secs(8)));
-    // Drop the select temporary before the Fetch and AbortSignal it borrows.
-    let outcome = match futures_util::future::select(work,timeout).await {
-        futures_util::future::Either::Left((res,_))=>Ok((200..300).contains(&res?.status_code())),
-        futures_util::future::Either::Right((_,pending))=>{controller.abort();drop(pending);Ok(false)}
-    };
-    outcome
-}
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     let start=req.path().ends_with("/start");if req.method().to_string()!="POST"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
     let fixtures=env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
@@ -61,7 +41,7 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
         let expires=iso(ms+600_000.0)?;let since=iso(ms-3_600_000.0)?;let ip=req.headers().get("cf-connecting-ip")?.unwrap_or_default();let ip_hash=if ip.is_empty(){String::new()}else{sha256_hex(&ip)};
         let row=db.prepare(CREATE).bind(&[s(&id),pid,s(&email),s(&owner.email_display),s(&salt),s(&digest),n(MAX_PASSWORD_ITERATIONS as u64),s(&expires),s(&now),s(&ip_hash),s(&since)])?.first::<Value>(None).await?;
         if row.is_none(){return err(429,"EMAIL_RATE_LIMITED");}
-        if !deliver(env,&owner.email_display,&code,body["locale"].as_str().unwrap_or("en")).await.unwrap_or(false){db.prepare(CANCEL).bind(&[s(&iso(js_sys::Date::now())?),s(&id)])?.run().await?;return err(503,"EMAIL_DELIVERY_UNAVAILABLE");}
+        if !crate::contact_delivery::email(env,&owner.email_display,&code,body["locale"].as_str().unwrap_or("en"),true).await.unwrap_or(false){db.prepare(CANCEL).bind(&[s(&iso(js_sys::Date::now())?),s(&id)])?.run().await?;return err(503,"EMAIL_DELIVERY_UNAVAILABLE");}
         return Response::from_json(&json!({"ok":true,"challengeID":id,"expiresAt":expires}));
     }
     let password=body["newPassword"].as_str().unwrap_or("");if !(8..=128).contains(&password.encode_utf16().count()){return err(400,"PASSWORD_TOO_WEAK");}

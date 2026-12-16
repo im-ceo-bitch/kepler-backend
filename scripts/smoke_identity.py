@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """CI-only local workerd tests. No remote D1, no secrets or actual user data."""
-import hashlib
+import base64, hashlib
 import json, sqlite3, subprocess, tempfile, urllib.request, urllib.parse
 from pathlib import Path
 from local_runtime import local_env, open_local, free_port, local_worker
-from test_identity_sql import ROOT, FIX, V, fixture_data, INSTALL, DEVICE_SECRET, PAST
+from test_identity_sql import ROOT, FIX, V, fixture_data, INSTALL, DEVICE_SECRET, PAST, FUTURE
 BASE=None
 
 def request(method,path,headers=None,body=None):
@@ -18,6 +18,10 @@ def build_seed(tmp, flight):
         fixture_data(db)
         db.execute('INSERT INTO iumrah_accounts(pilgrim_id,password_salt,password_hash,password_iterations,activated_at,password_updated_at) VALUES(?,?,?,?,?,?)',(123456,V['salt'],V['passwordDigest'],V['iterations'],PAST,PAST))
         db.execute('INSERT INTO iumrah_client_account_emails VALUES(?,?,?,?,?)',(123456,'fixture@example.invalid','fixture@example.invalid',PAST,PAST))
+        # Synthetic OTPs for contact-confirmation HTTP tests. No real email or SMS.
+        salt='fixture-contact-salt';digest=base64.urlsafe_b64encode(hashlib.pbkdf2_hmac('sha256',b'012345',salt.encode(),100000)).decode().rstrip('=')
+        for table,field,purpose,value,challenge in [('iumrah_client_email_challenges','email','verify_email','updated@example.invalid','fixture-email'),('iumrah_client_sms_challenges','phone','verify_phone','+998901234567','fixture-sms')]:
+            db.execute(f'INSERT INTO {table}(id,purpose,pilgrim_id,{field}_normalized,{field}_display,code_salt,code_hash,code_iterations,max_attempts,expires_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',(challenge,purpose,123456,value,value,salt,digest,100000,5,FUTURE,PAST))
         db.executescript((FIX/'flight-schema.sql').read_text())
         row=flight['recommendations'][0]['row']
         db.execute('INSERT INTO curated_flight_offers(id,source_candidate_id,outbound_origin,outbound_destination,outbound_date,airline_codes_json,airline_names_json,flight_numbers_json,itinerary_json,total_fare,per_traveler_fare,currency,traveler_count,observed_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(row['id'],'synthetic','TAS','JED',row['outbound_date'],row['airline_codes_json'],row['airline_names_json'],row['flight_numbers_json'],row['itinerary_json'],111,111,'USD',1,row['observed_at'],PAST,PAST))
@@ -28,7 +32,7 @@ def build_seed(tmp, flight):
         payload=json.dumps({'ok':True,'source':'ignav','itineraries':[{'legs':[{'origin':'TAS','departure_at':'2020-01-01T00:00:00Z'}]},{'legs':[{'origin':'TAS','departure_at':'2099-01-02T12:00:00Z'}]}]})
         db.execute('INSERT INTO flight_search_cache VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(hashlib.sha256(identity.encode()).hexdigest(),identity,payload,'TAS','JED','2099-01-02',None,None,None,'a2-c0-s0-l0','economy',PAST,PAST,'2099-01-01T00:00:00.000Z','2099-01-02'))
         # D1 enforces foreign keys; create and populate parents first.
-        order=['pilgrims','iumrah_accounts','iumrah_client_account_emails','iumrah_account_sessions','iumrah_client_devices','iumrah_client_session_bindings','curated_flight_offers','iumrah_client_apple_links','iumrah_client_google_links','flight_search_cache']
+        order=['pilgrims','iumrah_accounts','iumrah_client_account_emails','iumrah_account_sessions','iumrah_client_devices','iumrah_client_session_bindings','curated_flight_offers','iumrah_client_apple_links','iumrah_client_google_links','flight_search_cache','iumrah_client_email_challenges','iumrah_client_sms_challenges']
         inserts=[]
         for table in order:
             columns=[row[1] for row in db.execute(f'PRAGMA table_info({table})')]
@@ -94,6 +98,17 @@ def main():
                     assert request('POST',package+'/'+provider+'/unlink',device)[0]==200
                 status,data,_=request('GET',package+'/security',device);assert status==200 and not data['apple']['linked'] and not data['google']['linked'],(status,data)
                 status,data,_=request('POST',package+'/security/authorize/password',device,{'password':V['password']});assert status==200 and len(data['securityProof'])==43,(status,data)
+                for path,challenge,field,value in [('/email','fixture-email','email','updated@example.invalid'),('/security/phone','fixture-sms','phone','+998901234567')]:
+                    status,data,_=request('POST',package+'/security/authorize/password',device,{'password':V['password']});assert status==200,(status,data)
+                    verified={**device,'X-Iumrah-Security-Proof':data['securityProof']}
+                    assert request('GET',package+path+'/confirm',device)[0]==405
+                    assert request('POST',package+path+'/confirm',device,{'challengeID':challenge,'code':'012345'})[1]['error']=='SECURITY_REAUTH_REQUIRED'
+                    assert request('POST',package+path+'/start',verified,{field:value})[0]==503  # preview must not deliver
+                    assert request('POST',package+path+'/confirm',verified,{'challengeID':challenge,'code':'999999'})[1]['error']=='VERIFICATION_CODE_INVALID'
+                    status,data,_=request('POST',package+path+'/confirm',verified,{'challengeID':challenge,'code':'012345'});assert status==200 and data[field]==value and data['verifiedAt'],(status,data)
+                    assert request('POST',package+path+'/confirm',verified,{'challengeID':challenge,'code':'012345'})[1]['error']=='SECURITY_REAUTH_REQUIRED'
+                status,data,_=request('GET',package+'/security',device);assert status==200 and data['loginEmail']['email']=='updated@example.invalid' and data['loginPhone']['phone']=='+998901234567',(status,data)
+                status,data,_=request('GET',package+'/session',device);assert status==200 and data['account']['email']=='updated@example.invalid' and data['account']['phone']=='+998901234567',(status,data)
                 status,data,_=request('POST',package+'/security/password/change',device,{'currentPassword':V['password'],'newPassword':'NewFixturePassword42'});assert status==200 and data['sessionsRevoked'],(status,data)
                 assert request('POST',package+'/password/recovery/start',body={'email':'fixture@example.invalid'})[0]==503
                 assert request('POST',package+'/password/recovery/confirm',body={'challengeID':'nonexistent','code':'123456','newPassword':'NewFixturePassword42'})[0]==400

@@ -41,11 +41,13 @@
     },
     {
       "path": "/api/package/client/account/email/confirm",
-      "state": "not-migrated"
+      "state": "Rust candidate: transactional one-use OTP/proof, existing contact/profile/audit tables; fixture SQL passed; WASM/HTTP pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/email/start",
-      "state": "not-migrated"
+      "state": "Rust candidate: authenticated, contact_change proof, legacy OTP rate/expiry and provider transport; live delivery gated; WASM/HTTP pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/friends",
@@ -94,7 +96,7 @@
     },
     {
       "path": "/api/package/client/account/password/recovery/start",
-      "state": "transport-coded; live delivery disabled"
+      "state": "transport-coded; seven legacy email locales and HTML restored via shared Resend transport; live delivery disabled"
     },
     {
       "path": "/api/package/client/account/phone/confirm",
@@ -155,11 +157,13 @@
     },
     {
       "path": "/api/package/client/account/security/phone/confirm",
-      "state": "not-migrated"
+      "state": "Rust candidate: transactional one-use OTP/proof, existing contact/profile/audit tables; fixture SQL passed; WASM/HTTP pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/security/phone/start",
-      "state": "not-migrated"
+      "state": "Rust candidate: authenticated, contact_change proof, legacy OTP rate/expiry and provider transport; live delivery gated; WASM/HTTP pending",
+      "method": "POST"
     },
     {
       "path": "/api/package/client/account/security/recovery/confirm",

@@ -240,3 +240,5 @@ mod public_identity_tests {
         assert_ne!(public_identity_signature("fixture-key", 123456), public_identity_signature("fixture-key", 654321));
     }
 }
+
+pub mod contact;

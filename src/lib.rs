@@ -17,6 +17,10 @@ mod credential_http;
 #[cfg(target_arch = "wasm32")]
 mod recovery_http;
 #[cfg(target_arch = "wasm32")]
+mod contact_http;
+#[cfg(target_arch = "wasm32")]
+mod contact_delivery;
+#[cfg(target_arch = "wasm32")]
 mod flight_http;
 #[cfg(target_arch = "wasm32")]
 mod flight_search_http;
@@ -94,6 +98,11 @@ mod edge {
             match super::login::login(req, &env).await {
                 Ok(response) => response,
                 Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"IDENTITY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::contact_http::is_path(&path) {
+            match super::contact_http::dispatch(req, &env).await {
+                Ok(response) => response,
+                Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"ACCOUNT_SECURITY_UNAVAILABLE"}))?.with_status(503),
             }
         } else if super::recovery_http::is_path(&path) {
             match super::recovery_http::dispatch(req, &env).await {
@@ -174,7 +183,7 @@ mod edge {
         headers.set("x-content-type-options", "nosniff")?;
         headers.set("x-robots-tag", "noindex, nofollow")?;
         headers.set("x-kepler-environment", "preview")?;
-        if status == 405 && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::account_links_http::is_path(&path) && !super::aviasales_http::is_path(&path) && path != "/api/package/flights/search" && !super::device_registration_http::is_path(&path) && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) {
+        if status == 405 && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::account_links_http::is_path(&path) && !super::aviasales_http::is_path(&path) && path != "/api/package/flights/search" && !super::device_registration_http::is_path(&path) && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && !super::contact_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) {
             headers.set("allow", "GET, HEAD")?;
         }
         Ok(response)
