@@ -1,21 +1,15 @@
 name: Deploy iumrah backend
 
-# Stage 06: isolated preview only. Production must remain disabled until acceptance.
-# Manual Run workflow requires no inputs; Apply passes the exact published SHA.
+# Lattice Mobile deploy sequence, adapted for the existing Rust/WASM preview.
+# Manual deployment, one runner. No production route cutover.
 on:
   workflow_dispatch:
-    inputs:
-      expected_sha:
-        description: Exact commit dispatched by ZIP ingestion (leave empty for manual deploy)
-        required: false
-        type: string
-        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: kepler-backend-preview-build
+  group: kepler-backend-main-mutation
   cancel-in-progress: false
 
 env:
@@ -26,31 +20,20 @@ env:
   CARGO_INCREMENTAL: '0'
 
 jobs:
-  build:
+  deploy:
+    name: Deploy iumrah backend
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    outputs:
-      started: ${{ steps.timing.outputs.started }}
-      artifact: ${{ steps.bundle.outputs.name }}
+    environment: preview
     steps:
-      - name: Check requested revision and start timer
-        id: timing
-        env:
-          EXPECTED_SHA: ${{ inputs.expected_sha }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
-          if [[ -n "$EXPECTED_SHA" && "$EXPECTED_SHA" != "$GITHUB_SHA" ]]; then
-            echo '::error::Dispatched revision differs from workflow revision. Run Deploy on current main.'
-            exit 1
-          fi
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || { echo '::error::Stale revision; run Deploy on current main.'; exit 1; }
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Start timer
+        id: timing
+        run: echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
       - name: Release preflight (no Cloudflare credentials)
         run: |
           set -euo pipefail
@@ -149,101 +132,18 @@ jobs:
           cache-on-failure: 'false'
       - name: Run all repository quality gates (native, WASM, SQL and HTTP)
         run: bash scripts/quality_gate.sh
-      - name: Verify and package tested release
-        id: bundle
+      - name: Verify tested Rust release
         run: |
           set -euo pipefail
           sha256sum -c "$RUNNER_TEMP/kepler-lock.sha256"
           python3 scripts/release_foundation.py verify
-          release="$RUNNER_TEMP/kepler-release"
-          mkdir -p "$release"
-          cp -a build "$release/build"
-          cp Cargo.lock "$release/Cargo.lock"
-          cp .wrangler/kepler-release.json "$release/kepler-release.json"
-          echo "name=kepler-worker-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
-      - name: Upload verified Worker, manifest and resolved lock
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.bundle.outputs.name }}
-          path: ${{ runner.temp }}/kepler-release/
-          if-no-files-found: error
-          compression-level: 1
-          retention-days: 7
+          python3 scripts/check_preview.py
       - name: Save successfully tested lockfile when repository has none
         if: steps.lock.outputs.tracked == 'false' && steps.lock_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: Cargo.lock
           key: ${{ steps.lock_cache.outputs.cache-primary-key }}
-      - name: Report build duration
-        if: always()
-        env:
-          STARTED: ${{ steps.timing.outputs.started }}
-          WORKER_CACHE_HIT: ${{ steps.worker_cache.outputs.cache-hit }}
-          BUILD_STATUS: ${{ job.status }}
-        run: |
-          set -euo pipefail
-          [[ "$STARTED" =~ ^[0-9]+$ ]] || exit 0
-          {
-            echo '### Kepler build'
-            echo "Build duration: $(( $(date +%s) - STARTED ))s"
-            echo "worker-build cache hit: ${WORKER_CACHE_HIT:-false}"
-            echo "Build status: $BUILD_STATUS"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    environment: preview
-    # Same mutation lock as ZIP publication. No simultaneous CI update or D1 deployment.
-    concurrency:
-      group: kepler-backend-main-mutation
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Download the exact tested artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ needs.build.outputs.artifact }}
-          path: ${{ runner.temp }}/kepler-release
-      - name: Verify artifact and revision before accessing Cloudflare
-        run: |
-          set -euo pipefail
-          release="$RUNNER_TEMP/kepler-release"
-          test ! -e build
-          if [[ -e Cargo.lock ]]; then cmp Cargo.lock "$release/Cargo.lock"; fi
-          cp -a "$release/build" build
-          cp "$release/Cargo.lock" Cargo.lock
-          python3 scripts/release_foundation.py verify --record "$release/kepler-release.json"
-          python3 scripts/check_preview.py
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Restore pinned Wrangler installation
-        id: wrangler_cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.kepler-ci/wrangler-4.107.0
-          key: kepler-wrangler-v3-ubuntu24-${{ runner.arch }}-node22-4.107.0
-      - name: Prepare Wrangler 4.107.0
-        run: |
-          set -euo pipefail
-          prefix="$HOME/.kepler-ci/wrangler-4.107.0"
-          if ! node -e 'process.exit(require(process.argv[1]).version === "4.107.0" ? 0 : 1)' "$prefix/node_modules/wrangler/package.json" 2>/dev/null || [[ ! -x "$prefix/node_modules/.bin/wrangler" ]]; then
-            npm install --prefix "$prefix" --save-exact wrangler@4.107.0 --no-audit --no-fund
-          fi
-          "$prefix/node_modules/.bin/wrangler" --version
-          echo "$prefix/node_modules/.bin" >> "$GITHUB_PATH"
-      - name: Save Wrangler installation
-        if: steps.wrangler_cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.kepler-ci/wrangler-4.107.0
-          key: ${{ steps.wrangler_cache.outputs.cache-primary-key }}
       - name: Check current main before any Cloudflare mutation
         env:
           GH_TOKEN: ${{ github.token }}
@@ -392,7 +292,7 @@ jobs:
       - name: Report full deployment timing
         if: always()
         env:
-          STARTED: ${{ needs.build.outputs.started }}
+          STARTED: ${{ steps.timing.outputs.started }}
           DEPLOY_STATUS: ${{ job.status }}
         run: |
           set -euo pipefail
