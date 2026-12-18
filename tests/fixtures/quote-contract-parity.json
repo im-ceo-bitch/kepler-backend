@@ -1,0 +1,6709 @@
+{
+  "booking": [
+    {
+      "name": "matching UTC",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "quoteId": "fixture",
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        }
+      },
+      "saved": {
+        "verified": {
+          "quoteId": "fixture",
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680,
+          "tripSummary": {
+            "version": "trip-summary-v2",
+            "currency": "USD",
+            "components": [
+              {
+                "code": "flight_outbound",
+                "label": "Авиабилет туда",
+                "amountUsd": 260.17,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "makkah_hotel",
+                "label": "Отель в Мекке",
+                "amountUsd": 448.65,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "visa",
+                "label": "Визы",
+                "amountUsd": 120,
+                "cancellationPolicy": "visa_submission"
+              },
+              {
+                "code": "meals",
+                "label": "Питание",
+                "amountUsd": 90,
+                "cancellationPolicy": "service_terms"
+              },
+              {
+                "code": "transfers",
+                "label": "Трансфер · Kia Carnival",
+                "amountUsd": 393.59,
+                "cancellationPolicy": "transfer_24h"
+              },
+              {
+                "code": "accompaniment",
+                "label": "Сопровождение",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              },
+              {
+                "code": "ziyarat_makkah",
+                "label": "Зиярат в Мекке",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              }
+            ],
+            "servicesSubtotalUsd": 1512.41,
+            "supportRate": 0.09,
+            "supportAmountUsd": 136.12,
+            "paymentRate": 0.02,
+            "paymentAmountUsd": 33.6,
+            "roundingUsd": -2.13,
+            "totalUsd": 1680,
+            "perPilgrimUsd": 1680
+          }
+        },
+        "report": {
+          "client": {
+            "version": "trip-summary-v2",
+            "currency": "USD",
+            "components": [
+              {
+                "code": "flight_outbound",
+                "label": "Авиабилет туда",
+                "amountUsd": 260.17,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "makkah_hotel",
+                "label": "Отель в Мекке",
+                "amountUsd": 448.65,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "visa",
+                "label": "Визы",
+                "amountUsd": 120,
+                "cancellationPolicy": "visa_submission"
+              },
+              {
+                "code": "meals",
+                "label": "Питание",
+                "amountUsd": 90,
+                "cancellationPolicy": "service_terms"
+              },
+              {
+                "code": "transfers",
+                "label": "Трансфер · Kia Carnival",
+                "amountUsd": 393.59,
+                "cancellationPolicy": "transfer_24h"
+              },
+              {
+                "code": "accompaniment",
+                "label": "Сопровождение",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              },
+              {
+                "code": "ziyarat_makkah",
+                "label": "Зиярат в Мекке",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              }
+            ],
+            "servicesSubtotalUsd": 1512.41,
+            "supportRate": 0.09,
+            "supportAmountUsd": 136.12,
+            "paymentRate": 0.02,
+            "paymentAmountUsd": 33.6,
+            "roundingUsd": -2.13,
+            "totalUsd": 1680,
+            "perPilgrimUsd": 1680
+          },
+          "internal": {
+            "components": [
+              {
+                "code": "flight_outbound",
+                "label": "Авиабилет туда",
+                "supplierCostUsd": 260.17,
+                "retailUsd": 260.17,
+                "marginUsd": 0
+              },
+              {
+                "code": "makkah_hotel",
+                "label": "Отель в Мекке",
+                "supplierCostUsd": 448.65,
+                "retailUsd": 448.65,
+                "marginUsd": 0
+              },
+              {
+                "code": "visa",
+                "label": "Визы",
+                "supplierCostUsd": 120,
+                "retailUsd": 120,
+                "marginUsd": 0
+              },
+              {
+                "code": "meals",
+                "label": "Питание",
+                "supplierCostUsd": 90,
+                "retailUsd": 90,
+                "marginUsd": 0
+              },
+              {
+                "code": "transfers",
+                "label": "Трансфер · Kia Carnival",
+                "supplierCostUsd": 300,
+                "retailUsd": 393.59,
+                "marginUsd": 93.59
+              },
+              {
+                "code": "accompaniment",
+                "label": "Сопровождение",
+                "supplierCostUsd": 100,
+                "retailUsd": 100,
+                "marginUsd": 0
+              },
+              {
+                "code": "ziyarat_makkah",
+                "label": "Зиярат в Мекке",
+                "supplierCostUsd": 0,
+                "retailUsd": 100,
+                "marginUsd": 100
+              }
+            ],
+            "supplierCostUsd": 1318.82,
+            "componentMarginUsd": 193.59,
+            "supportAmountUsd": 136.12,
+            "paymentAmountUsd": 33.6,
+            "roundingUsd": -2.13,
+            "estimatedMarginUsd": 327.58
+          }
+        }
+      }
+    },
+    {
+      "name": "tolerance 60 seconds",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:01:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "quoteId": "fixture",
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        }
+      },
+      "saved": {
+        "verified": {
+          "quoteId": "fixture",
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680,
+          "tripSummary": {
+            "version": "trip-summary-v2",
+            "currency": "USD",
+            "components": [
+              {
+                "code": "flight_outbound",
+                "label": "Авиабилет туда",
+                "amountUsd": 260.17,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "makkah_hotel",
+                "label": "Отель в Мекке",
+                "amountUsd": 448.65,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "visa",
+                "label": "Визы",
+                "amountUsd": 120,
+                "cancellationPolicy": "visa_submission"
+              },
+              {
+                "code": "meals",
+                "label": "Питание",
+                "amountUsd": 90,
+                "cancellationPolicy": "service_terms"
+              },
+              {
+                "code": "transfers",
+                "label": "Трансфер · Kia Carnival",
+                "amountUsd": 393.59,
+                "cancellationPolicy": "transfer_24h"
+              },
+              {
+                "code": "accompaniment",
+                "label": "Сопровождение",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              },
+              {
+                "code": "ziyarat_makkah",
+                "label": "Зиярат в Мекке",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              }
+            ],
+            "servicesSubtotalUsd": 1512.41,
+            "supportRate": 0.09,
+            "supportAmountUsd": 136.12,
+            "paymentRate": 0.02,
+            "paymentAmountUsd": 33.6,
+            "roundingUsd": -2.13,
+            "totalUsd": 1680,
+            "perPilgrimUsd": 1680
+          }
+        },
+        "report": {
+          "client": {
+            "version": "trip-summary-v2",
+            "currency": "USD",
+            "components": [
+              {
+                "code": "flight_outbound",
+                "label": "Авиабилет туда",
+                "amountUsd": 260.17,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "makkah_hotel",
+                "label": "Отель в Мекке",
+                "amountUsd": 448.65,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "visa",
+                "label": "Визы",
+                "amountUsd": 120,
+                "cancellationPolicy": "visa_submission"
+              },
+              {
+                "code": "meals",
+                "label": "Питание",
+                "amountUsd": 90,
+                "cancellationPolicy": "service_terms"
+              },
+              {
+                "code": "transfers",
+                "label": "Трансфер · Kia Carnival",
+                "amountUsd": 393.59,
+                "cancellationPolicy": "transfer_24h"
+              },
+              {
+                "code": "accompaniment",
+                "label": "Сопровождение",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              },
+              {
+                "code": "ziyarat_makkah",
+                "label": "Зиярат в Мекке",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              }
+            ],
+            "servicesSubtotalUsd": 1512.41,
+            "supportRate": 0.09,
+            "supportAmountUsd": 136.12,
+            "paymentRate": 0.02,
+            "paymentAmountUsd": 33.6,
+            "roundingUsd": -2.13,
+            "totalUsd": 1680,
+            "perPilgrimUsd": 1680
+          },
+          "internal": {
+            "components": [
+              {
+                "code": "flight_outbound",
+                "label": "Авиабилет туда",
+                "supplierCostUsd": 260.17,
+                "retailUsd": 260.17,
+                "marginUsd": 0
+              },
+              {
+                "code": "makkah_hotel",
+                "label": "Отель в Мекке",
+                "supplierCostUsd": 448.65,
+                "retailUsd": 448.65,
+                "marginUsd": 0
+              },
+              {
+                "code": "visa",
+                "label": "Визы",
+                "supplierCostUsd": 120,
+                "retailUsd": 120,
+                "marginUsd": 0
+              },
+              {
+                "code": "meals",
+                "label": "Питание",
+                "supplierCostUsd": 90,
+                "retailUsd": 90,
+                "marginUsd": 0
+              },
+              {
+                "code": "transfers",
+                "label": "Трансфер · Kia Carnival",
+                "supplierCostUsd": 300,
+                "retailUsd": 393.59,
+                "marginUsd": 93.59
+              },
+              {
+                "code": "accompaniment",
+                "label": "Сопровождение",
+                "supplierCostUsd": 100,
+                "retailUsd": 100,
+                "marginUsd": 0
+              },
+              {
+                "code": "ziyarat_makkah",
+                "label": "Зиярат в Мекке",
+                "supplierCostUsd": 0,
+                "retailUsd": 100,
+                "marginUsd": 100
+              }
+            ],
+            "supplierCostUsd": 1318.82,
+            "componentMarginUsd": 193.59,
+            "supportAmountUsd": 136.12,
+            "paymentAmountUsd": 33.6,
+            "roundingUsd": -2.13,
+            "estimatedMarginUsd": 327.58
+          }
+        }
+      }
+    },
+    {
+      "name": "tolerance exceeded",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:01:01Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_FLIGHT_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_FLIGHT_MISMATCH"
+      }
+    },
+    {
+      "name": "legacy date fallback",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "quoteId": "fixture",
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        }
+      },
+      "saved": {
+        "verified": {
+          "quoteId": "fixture",
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680,
+          "tripSummary": {
+            "version": "trip-summary-v2",
+            "currency": "USD",
+            "components": [
+              {
+                "code": "flight_outbound",
+                "label": "Авиабилет туда",
+                "amountUsd": 260.17,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "makkah_hotel",
+                "label": "Отель в Мекке",
+                "amountUsd": 448.65,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "visa",
+                "label": "Визы",
+                "amountUsd": 120,
+                "cancellationPolicy": "visa_submission"
+              },
+              {
+                "code": "meals",
+                "label": "Питание",
+                "amountUsd": 90,
+                "cancellationPolicy": "service_terms"
+              },
+              {
+                "code": "transfers",
+                "label": "Трансфер · Kia Carnival",
+                "amountUsd": 393.59,
+                "cancellationPolicy": "transfer_24h"
+              },
+              {
+                "code": "accompaniment",
+                "label": "Сопровождение",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              },
+              {
+                "code": "ziyarat_makkah",
+                "label": "Зиярат в Мекке",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              }
+            ],
+            "servicesSubtotalUsd": 1512.41,
+            "supportRate": 0.09,
+            "supportAmountUsd": 136.12,
+            "paymentRate": 0.02,
+            "paymentAmountUsd": 33.6,
+            "roundingUsd": -2.13,
+            "totalUsd": 1680,
+            "perPilgrimUsd": 1680
+          }
+        },
+        "report": {
+          "client": {
+            "version": "trip-summary-v2",
+            "currency": "USD",
+            "components": [
+              {
+                "code": "flight_outbound",
+                "label": "Авиабилет туда",
+                "amountUsd": 260.17,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "makkah_hotel",
+                "label": "Отель в Мекке",
+                "amountUsd": 448.65,
+                "cancellationPolicy": "supplier_tariff"
+              },
+              {
+                "code": "visa",
+                "label": "Визы",
+                "amountUsd": 120,
+                "cancellationPolicy": "visa_submission"
+              },
+              {
+                "code": "meals",
+                "label": "Питание",
+                "amountUsd": 90,
+                "cancellationPolicy": "service_terms"
+              },
+              {
+                "code": "transfers",
+                "label": "Трансфер · Kia Carnival",
+                "amountUsd": 393.59,
+                "cancellationPolicy": "transfer_24h"
+              },
+              {
+                "code": "accompaniment",
+                "label": "Сопровождение",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              },
+              {
+                "code": "ziyarat_makkah",
+                "label": "Зиярат в Мекке",
+                "amountUsd": 100,
+                "cancellationPolicy": "full_before_service"
+              }
+            ],
+            "servicesSubtotalUsd": 1512.41,
+            "supportRate": 0.09,
+            "supportAmountUsd": 136.12,
+            "paymentRate": 0.02,
+            "paymentAmountUsd": 33.6,
+            "roundingUsd": -2.13,
+            "totalUsd": 1680,
+            "perPilgrimUsd": 1680
+          },
+          "internal": {
+            "components": [
+              {
+                "code": "flight_outbound",
+                "label": "Авиабилет туда",
+                "supplierCostUsd": 260.17,
+                "retailUsd": 260.17,
+                "marginUsd": 0
+              },
+              {
+                "code": "makkah_hotel",
+                "label": "Отель в Мекке",
+                "supplierCostUsd": 448.65,
+                "retailUsd": 448.65,
+                "marginUsd": 0
+              },
+              {
+                "code": "visa",
+                "label": "Визы",
+                "supplierCostUsd": 120,
+                "retailUsd": 120,
+                "marginUsd": 0
+              },
+              {
+                "code": "meals",
+                "label": "Питание",
+                "supplierCostUsd": 90,
+                "retailUsd": 90,
+                "marginUsd": 0
+              },
+              {
+                "code": "transfers",
+                "label": "Трансфер · Kia Carnival",
+                "supplierCostUsd": 300,
+                "retailUsd": 393.59,
+                "marginUsd": 93.59
+              },
+              {
+                "code": "accompaniment",
+                "label": "Сопровождение",
+                "supplierCostUsd": 100,
+                "retailUsd": 100,
+                "marginUsd": 0
+              },
+              {
+                "code": "ziyarat_makkah",
+                "label": "Зиярат в Мекке",
+                "supplierCostUsd": 0,
+                "retailUsd": 100,
+                "marginUsd": 100
+              }
+            ],
+            "supplierCostUsd": 1318.82,
+            "componentMarginUsd": 193.59,
+            "supportAmountUsd": 136.12,
+            "paymentAmountUsd": 33.6,
+            "roundingUsd": -2.13,
+            "estimatedMarginUsd": 327.58
+          }
+        }
+      }
+    },
+    {
+      "name": "missing quote ID",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_ID_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_ID_MISMATCH"
+      }
+    },
+    {
+      "name": "wrong quote ID",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "wrong",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_ID_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_ID_MISMATCH"
+      }
+    },
+    {
+      "name": "wrong total",
+      "booking": {
+        "totalUsd": 1681,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_TOTAL_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_TOTAL_MISMATCH"
+      }
+    },
+    {
+      "name": "per pilgrim",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1681,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_PER_PERSON_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_PER_PERSON_MISMATCH"
+      }
+    },
+    {
+      "name": "wrong tier",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "standard",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_TIER_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_TIER_MISMATCH"
+      }
+    },
+    {
+      "name": "wrong room",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-2"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_ROOM_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_ROOM_MISMATCH"
+      }
+    },
+    {
+      "name": "different hotel",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "other"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_MAKKAH_HOTEL_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_MAKKAH_HOTEL_MISMATCH"
+      }
+    },
+    {
+      "name": "nights",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 6
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_MAKKAH_NIGHTS_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_MAKKAH_NIGHTS_MISMATCH"
+      }
+    },
+    {
+      "name": "scope",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": true,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_SCOPE_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_SCOPE_MISMATCH"
+      }
+    },
+    {
+      "name": "travelers",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 2,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_TRAVELERS_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_TRAVELERS_MISMATCH"
+      }
+    },
+    {
+      "name": "route",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "SKD",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_ROUTE_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_ROUTE_MISMATCH"
+      }
+    },
+    {
+      "name": "supplier route",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "SKD",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_FLIGHT_MISMATCH"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_FLIGHT_MISMATCH"
+      }
+    },
+    {
+      "name": "sandbox disallowed",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        },
+        "bookingAllowed": false
+      },
+      "approved": false,
+      "verified": {
+        "error": "SANDBOX_QUOTE_NOT_BOOKABLE"
+      },
+      "saved": {
+        "error": "SANDBOX_QUOTE_NOT_BOOKABLE"
+      }
+    },
+    {
+      "name": "capacity blocked",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": true
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_ADULT_OCCUPANCY_REQUIRED"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_ADULT_OCCUPANCY_REQUIRED"
+      }
+    },
+    {
+      "name": "missing contract",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_REFRESH_REQUIRED"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_REFRESH_REQUIRED"
+      }
+    },
+    {
+      "name": "stale report",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 1,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1681,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        }
+      },
+      "approved": false,
+      "verified": {
+        "quoteId": "fixture",
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1681,
+          "perPilgrimUsd": 1680
+        }
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_REFRESH_REQUIRED"
+      }
+    },
+    {
+      "name": "approved party",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        },
+        "roomApproval": {
+          "packageID": "fixture",
+          "revision": 1
+        }
+      },
+      "approved": true,
+      "verified": {
+        "quoteId": "fixture",
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        }
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_REFRESH_REQUIRED"
+      }
+    },
+    {
+      "name": "unapproved party",
+      "booking": {
+        "totalUsd": 1680,
+        "perPilgrimUsd": 1680,
+        "planId": "economy",
+        "input": {
+          "includeMadinah": false,
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          }
+        },
+        "selection": {
+          "makkahHotelId": "makkah-test"
+        },
+        "stay": {
+          "makkahNights": 5
+        },
+        "route": {
+          "originCode": "TAS",
+          "outboundDestination": "JED"
+        },
+        "generatorTrace": {
+          "quoteId": "fixture",
+          "outbound": {
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-09T20:00:00Z",
+            "arrivalAt": "2027-01-10T05:00:00+03:00"
+          },
+          "makkahHotel": {
+            "roomId": "room-1"
+          }
+        }
+      },
+      "snapshot": {
+        "quoteId": "fixture",
+        "pricingVersion": "server-expedia-package-v10",
+        "currency": "USD",
+        "context": {
+          "tier": "economy",
+          "tripType": "oneWay",
+          "includeMadinah": false,
+          "totalDays": 6,
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "roomCount": 1,
+          "vehicleCount": 1
+        },
+        "selectedPricingInputs": {
+          "journeyFare": {
+            "candidateId": "fixture",
+            "amount": 260.17,
+            "currency": "USD",
+            "fareScope": "perPassenger",
+            "providerId": "fixture",
+            "observedAt": "2026-12-01T00:00:00Z",
+            "travelDate": "2027-01-10",
+            "normalizedGroupUsd": 260.17
+          },
+          "outbound": null,
+          "inbound": null,
+          "makkahHotel": {
+            "amountUsd": 89.73,
+            "unit": "perRoomNight",
+            "nights": 5,
+            "hotelId": "makkah-test",
+            "roomId": null,
+            "pricingMode": "catalog"
+          },
+          "madinahHotel": null
+        },
+        "components": [
+          {
+            "code": "flight_outbound",
+            "label": "Авиабилет туда",
+            "supplierCostUsd": 260.17
+          },
+          {
+            "code": "makkah_hotel",
+            "label": "Отель в Мекке",
+            "supplierCostUsd": 448.65
+          },
+          {
+            "code": "visa",
+            "label": "Визы",
+            "supplierCostUsd": 120
+          },
+          {
+            "code": "meals",
+            "label": "Питание",
+            "supplierCostUsd": 90
+          },
+          {
+            "code": "transfers",
+            "label": "Трансфер · Kia Carnival",
+            "supplierCostUsd": 300
+          },
+          {
+            "code": "accompaniment",
+            "label": "Сопровождение",
+            "supplierCostUsd": 100
+          },
+          {
+            "code": "ziyarat_makkah",
+            "label": "Зиярат в Мекке",
+            "supplierCostUsd": 0
+          },
+          {
+            "code": "care",
+            "label": "iumrah Care",
+            "supplierCostUsd": 0
+          }
+        ],
+        "totals": {
+          "supplierCostUsd": 1318.82,
+          "markupRate": 0.25,
+          "markupAmountUsd": 329.71,
+          "subtotalAfterMarkupUsd": 1648.53,
+          "paymentFeeRate": 0.02,
+          "paymentFeeAmountUsd": 33.64,
+          "calculatedSellingPriceUsd": 1682.17,
+          "publicPricePerPilgrimUsd": 1680,
+          "publicTotalUsd": 1680,
+          "roundingDifferenceUsd": -2.17,
+          "estimatedProfitUsd": 327.54
+        },
+        "roomPolicy": {
+          "minimumRooms": 1,
+          "requiresAdultException": false
+        },
+        "tripSummaryAddOns": {},
+        "tripSummary": {
+          "version": "trip-summary-v2",
+          "currency": "USD",
+          "components": [
+            {
+              "code": "flight_outbound",
+              "label": "Авиабилет туда",
+              "amountUsd": 260.17,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "makkah_hotel",
+              "label": "Отель в Мекке",
+              "amountUsd": 448.65,
+              "cancellationPolicy": "supplier_tariff"
+            },
+            {
+              "code": "visa",
+              "label": "Визы",
+              "amountUsd": 120,
+              "cancellationPolicy": "visa_submission"
+            },
+            {
+              "code": "meals",
+              "label": "Питание",
+              "amountUsd": 90,
+              "cancellationPolicy": "service_terms"
+            },
+            {
+              "code": "transfers",
+              "label": "Трансфер · Kia Carnival",
+              "amountUsd": 393.59,
+              "cancellationPolicy": "transfer_24h"
+            },
+            {
+              "code": "accompaniment",
+              "label": "Сопровождение",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            },
+            {
+              "code": "ziyarat_makkah",
+              "label": "Зиярат в Мекке",
+              "amountUsd": 100,
+              "cancellationPolicy": "full_before_service"
+            }
+          ],
+          "servicesSubtotalUsd": 1512.41,
+          "supportRate": 0.09,
+          "supportAmountUsd": 136.12,
+          "paymentRate": 0.02,
+          "paymentAmountUsd": 33.6,
+          "roundingUsd": -2.13,
+          "totalUsd": 1680,
+          "perPilgrimUsd": 1680
+        },
+        "bookingContract": {
+          "legs": [
+            {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureDate": "2027-01-10"
+            }
+          ],
+          "schedule": {
+            "outbound": {
+              "origin": "TAS",
+              "destination": "JED",
+              "departureAt": "2027-01-10T01:00:00+05:00",
+              "arrivalAt": "2027-01-10T05:00:00+03:00"
+            }
+          },
+          "makkahRoomId": "room-1"
+        },
+        "roomApproval": {
+          "packageID": "fixture",
+          "revision": 1
+        }
+      },
+      "approved": false,
+      "verified": {
+        "error": "BOOKING_QUOTE_ADULT_OCCUPANCY_REQUIRED"
+      },
+      "saved": {
+        "error": "BOOKING_QUOTE_ADULT_OCCUPANCY_REQUIRED"
+      }
+    }
+  ],
+  "approvals": [
+    {
+      "name": "matching",
+      "saved": {
+        "input": {
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "includeMadinah": false
+        },
+        "stay": {
+          "makkahCheckIn": "2027-01-10",
+          "makkahCheckOut": "2027-01-15"
+        },
+        "selection": {
+          "makkahHotelId": "makkah-1"
+        }
+      },
+      "request": {
+        "adults": 6,
+        "rooms": 1
+      },
+      "travelers": {
+        "adults": 6,
+        "children": 0,
+        "infants": 0,
+        "rooms": 1
+      },
+      "rooms": [
+        {
+          "city": "makkah",
+          "tariffSource": "production",
+          "prebookId": "pre1",
+          "hotelId": "makkah-1",
+          "checkin": "2027-01-10",
+          "checkout": "2027-01-15"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "sandbox",
+      "saved": {
+        "input": {
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "includeMadinah": false
+        },
+        "stay": {
+          "makkahCheckIn": "2027-01-10",
+          "makkahCheckOut": "2027-01-15"
+        },
+        "selection": {
+          "makkahHotelId": "makkah-1"
+        }
+      },
+      "request": {
+        "adults": 6,
+        "rooms": 1
+      },
+      "travelers": {
+        "adults": 6,
+        "children": 0,
+        "infants": 0,
+        "rooms": 1
+      },
+      "rooms": [
+        {
+          "city": "makkah",
+          "tariffSource": "sandbox",
+          "prebookId": "pre1",
+          "hotelId": "makkah-1",
+          "checkin": "2027-01-10",
+          "checkout": "2027-01-15"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "no prebook",
+      "saved": {
+        "input": {
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "includeMadinah": false
+        },
+        "stay": {
+          "makkahCheckIn": "2027-01-10",
+          "makkahCheckOut": "2027-01-15"
+        },
+        "selection": {
+          "makkahHotelId": "makkah-1"
+        }
+      },
+      "request": {
+        "adults": 6,
+        "rooms": 1
+      },
+      "travelers": {
+        "adults": 6,
+        "children": 0,
+        "infants": 0,
+        "rooms": 1
+      },
+      "rooms": [
+        {
+          "city": "makkah",
+          "tariffSource": "production",
+          "hotelId": "makkah-1",
+          "checkin": "2027-01-10",
+          "checkout": "2027-01-15"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "wrong hotel",
+      "saved": {
+        "input": {
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "includeMadinah": false
+        },
+        "stay": {
+          "makkahCheckIn": "2027-01-10",
+          "makkahCheckOut": "2027-01-15"
+        },
+        "selection": {
+          "makkahHotelId": "makkah-1"
+        }
+      },
+      "request": {
+        "adults": 6,
+        "rooms": 1
+      },
+      "travelers": {
+        "adults": 6,
+        "children": 0,
+        "infants": 0,
+        "rooms": 1
+      },
+      "rooms": [
+        {
+          "city": "makkah",
+          "tariffSource": "production",
+          "prebookId": "pre1",
+          "hotelId": "other",
+          "checkin": "2027-01-10",
+          "checkout": "2027-01-15"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "wrong dates",
+      "saved": {
+        "input": {
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "includeMadinah": false
+        },
+        "stay": {
+          "makkahCheckIn": "2027-01-10",
+          "makkahCheckOut": "2027-01-15"
+        },
+        "selection": {
+          "makkahHotelId": "makkah-1"
+        }
+      },
+      "request": {
+        "adults": 6,
+        "rooms": 1
+      },
+      "travelers": {
+        "adults": 6,
+        "children": 0,
+        "infants": 0,
+        "rooms": 1
+      },
+      "rooms": [
+        {
+          "city": "makkah",
+          "tariffSource": "production",
+          "prebookId": "pre1",
+          "hotelId": "makkah-1",
+          "checkin": "2027-01-11",
+          "checkout": "2027-01-15"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "wrong travelers",
+      "saved": {
+        "input": {
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "includeMadinah": false
+        },
+        "stay": {
+          "makkahCheckIn": "2027-01-10",
+          "makkahCheckOut": "2027-01-15"
+        },
+        "selection": {
+          "makkahHotelId": "makkah-1"
+        }
+      },
+      "request": {
+        "adults": 7,
+        "rooms": 1
+      },
+      "travelers": {
+        "adults": 6,
+        "children": 0,
+        "infants": 0,
+        "rooms": 1
+      },
+      "rooms": [
+        {
+          "city": "makkah",
+          "tariffSource": "production",
+          "prebookId": "pre1",
+          "hotelId": "makkah-1",
+          "checkin": "2027-01-10",
+          "checkout": "2027-01-15"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "two cities",
+      "saved": {
+        "input": {
+          "travelers": {
+            "adults": 6,
+            "children": 0,
+            "infants": 0,
+            "rooms": 1
+          },
+          "includeMadinah": true
+        },
+        "stay": {
+          "makkahCheckIn": "2027-01-10",
+          "makkahCheckOut": "2027-01-15"
+        },
+        "selection": {
+          "makkahHotelId": "makkah-1"
+        }
+      },
+      "request": {
+        "adults": 6,
+        "rooms": 1
+      },
+      "travelers": {
+        "adults": 6,
+        "children": 0,
+        "infants": 0,
+        "rooms": 1
+      },
+      "rooms": [
+        {
+          "city": "makkah",
+          "tariffSource": "production",
+          "prebookId": "pre1",
+          "hotelId": "makkah-1",
+          "checkin": "2027-01-10",
+          "checkout": "2027-01-15"
+        }
+      ],
+      "expected": false
+    }
+  ],
+  "data": [
+    {
+      "query": {
+        "origin": "TAS",
+        "month": "2027-01",
+        "durationDays": 7,
+        "both": true,
+        "firstCity": "JED"
+      },
+      "out": [
+        {
+          "id": "o1",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 90
+        },
+        {
+          "id": "o2",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 1,
+          "price": 80
+        },
+        {
+          "id": "night",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T23:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 60
+        },
+        {
+          "id": "wrong",
+          "origin": "SKD",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1
+        },
+        {
+          "id": "expired",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2026-12-31T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1
+        },
+        {
+          "id": "rt",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1,
+          "returnAt": "2027-01-09"
+        }
+      ],
+      "back": [
+        {
+          "id": "b1",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-08T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 100
+        },
+        {
+          "id": "b2",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-09T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 80
+        },
+        {
+          "id": "b3",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-04T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 20
+        },
+        {
+          "id": "b4",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-08T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 1,
+          "price": 1
+        },
+        {
+          "id": "b5",
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-08T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1
+        }
+      ],
+      "today": "2027-01-01",
+      "expected": [
+        {
+          "outbound": {
+            "id": "night",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T23:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 60
+          },
+          "inbound": {
+            "id": "b1",
+            "origin": "MED",
+            "destination": "TAS",
+            "departureAt": "2027-01-08T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 100
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-08",
+          "deviation": 0,
+          "stops": 0
+        },
+        {
+          "outbound": {
+            "id": "o1",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T10:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 90
+          },
+          "inbound": {
+            "id": "b1",
+            "origin": "MED",
+            "destination": "TAS",
+            "departureAt": "2027-01-08T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 100
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-08",
+          "deviation": 0,
+          "stops": 0
+        },
+        {
+          "outbound": {
+            "id": "night",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T23:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 60
+          },
+          "inbound": {
+            "id": "b2",
+            "origin": "MED",
+            "destination": "TAS",
+            "departureAt": "2027-01-09T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 80
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-09",
+          "deviation": 1,
+          "stops": 0
+        },
+        {
+          "outbound": {
+            "id": "o1",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T10:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 90
+          },
+          "inbound": {
+            "id": "b2",
+            "origin": "MED",
+            "destination": "TAS",
+            "departureAt": "2027-01-09T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 80
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-09",
+          "deviation": 1,
+          "stops": 0
+        },
+        {
+          "outbound": {
+            "id": "o1",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T10:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 90
+          },
+          "inbound": {
+            "id": "b3",
+            "origin": "MED",
+            "destination": "TAS",
+            "departureAt": "2027-01-04T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 20
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-04",
+          "deviation": 4,
+          "stops": 0
+        },
+        {
+          "outbound": {
+            "id": "night",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T23:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 60
+          },
+          "inbound": {
+            "id": "b4",
+            "origin": "MED",
+            "destination": "TAS",
+            "departureAt": "2027-01-08T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 1,
+            "price": 1
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-08",
+          "deviation": 0,
+          "stops": 1
+        },
+        {
+          "outbound": {
+            "id": "o1",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T10:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 90
+          },
+          "inbound": {
+            "id": "b4",
+            "origin": "MED",
+            "destination": "TAS",
+            "departureAt": "2027-01-08T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 1,
+            "price": 1
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-08",
+          "deviation": 0,
+          "stops": 1
+        },
+        {
+          "outbound": {
+            "id": "o2",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T10:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 1,
+            "price": 80
+          },
+          "inbound": {
+            "id": "b1",
+            "origin": "MED",
+            "destination": "TAS",
+            "departureAt": "2027-01-08T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 100
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-08",
+          "deviation": 0,
+          "stops": 1
+        }
+      ]
+    },
+    {
+      "query": {
+        "origin": "TAS",
+        "month": "2027-01",
+        "durationDays": 7,
+        "both": false,
+        "firstCity": "JED"
+      },
+      "out": [
+        {
+          "id": "o1",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 90
+        },
+        {
+          "id": "o2",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 1,
+          "price": 80
+        },
+        {
+          "id": "night",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T23:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 60
+        },
+        {
+          "id": "wrong",
+          "origin": "SKD",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1
+        },
+        {
+          "id": "expired",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2026-12-31T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1
+        },
+        {
+          "id": "rt",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1,
+          "returnAt": "2027-01-09"
+        }
+      ],
+      "back": [
+        {
+          "id": "b1",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-08T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 100
+        },
+        {
+          "id": "b2",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-09T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 80
+        },
+        {
+          "id": "b3",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-04T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 20
+        },
+        {
+          "id": "b4",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-08T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 1,
+          "price": 1
+        },
+        {
+          "id": "b5",
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-08T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1
+        }
+      ],
+      "today": "2027-01-01",
+      "expected": [
+        {
+          "outbound": {
+            "id": "night",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T23:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 60
+          },
+          "inbound": {
+            "id": "b5",
+            "origin": "JED",
+            "destination": "TAS",
+            "departureAt": "2027-01-08T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 1
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-08",
+          "deviation": 0,
+          "stops": 0
+        },
+        {
+          "outbound": {
+            "id": "o1",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T10:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 90
+          },
+          "inbound": {
+            "id": "b5",
+            "origin": "JED",
+            "destination": "TAS",
+            "departureAt": "2027-01-08T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 1
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-08",
+          "deviation": 0,
+          "stops": 0
+        },
+        {
+          "outbound": {
+            "id": "o2",
+            "origin": "TAS",
+            "destination": "JED",
+            "departureAt": "2027-01-02T10:00:00+05:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 1,
+            "price": 80
+          },
+          "inbound": {
+            "id": "b5",
+            "origin": "JED",
+            "destination": "TAS",
+            "departureAt": "2027-01-08T10:00:00+03:00",
+            "airlineCode": "HY",
+            "flightNumber": "335",
+            "durationMinutes": 360,
+            "transfers": 0,
+            "price": 1
+          },
+          "departureDay": "2027-01-02",
+          "returnDay": "2027-01-08",
+          "deviation": 0,
+          "stops": 1
+        }
+      ]
+    },
+    {
+      "query": {
+        "origin": "TAS",
+        "month": "2027-02",
+        "durationDays": 7,
+        "both": true,
+        "firstCity": "JED"
+      },
+      "out": [
+        {
+          "id": "o1",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 90
+        },
+        {
+          "id": "o2",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 1,
+          "price": 80
+        },
+        {
+          "id": "night",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T23:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 60
+        },
+        {
+          "id": "wrong",
+          "origin": "SKD",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1
+        },
+        {
+          "id": "expired",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2026-12-31T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1
+        },
+        {
+          "id": "rt",
+          "origin": "TAS",
+          "destination": "JED",
+          "departureAt": "2027-01-02T10:00:00+05:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1,
+          "returnAt": "2027-01-09"
+        }
+      ],
+      "back": [
+        {
+          "id": "b1",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-08T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 100
+        },
+        {
+          "id": "b2",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-09T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 80
+        },
+        {
+          "id": "b3",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-04T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 20
+        },
+        {
+          "id": "b4",
+          "origin": "MED",
+          "destination": "TAS",
+          "departureAt": "2027-01-08T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 1,
+          "price": 1
+        },
+        {
+          "id": "b5",
+          "origin": "JED",
+          "destination": "TAS",
+          "departureAt": "2027-01-08T10:00:00+03:00",
+          "airlineCode": "HY",
+          "flightNumber": "335",
+          "durationMinutes": 360,
+          "transfers": 0,
+          "price": 1
+        }
+      ],
+      "today": "2027-01-01",
+      "expected": []
+    }
+  ]
+}

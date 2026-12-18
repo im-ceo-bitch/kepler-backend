@@ -87,3 +87,37 @@ pub async fn dispatch(req:&Request,env:&Env)->Result<Response>{
     if live{response.headers_mut().set("cache-control",q.cache_control())?;}
     Ok(response)
 }
+
+/// The quotation branch resolves exact date/identity, not the public board.
+/// Only fixed-origin URLs created by the parsed Avia identity are accepted.
+pub async fn quote_rows(env:&Env,url:&str)->std::result::Result<Vec<Value>,&'static str>{
+ if !url.starts_with("https://api.travelpayouts.com/aviasales/v3/prices_for_dates?"){return Err("AVIASALES_IDENTITY_INVALID")}
+ let live=PRODUCTION_READY&&env.var("KEPLER_FLIGHT_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
+ let fixture=if !PRODUCTION_READY&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1"){env.var("KEPLER_AVIASALES_QUOTE_FIXTURE").ok().and_then(|v|serde_json::from_str::<Value>(&v.to_string()).ok())}else{None};
+ let bytes=if let Some(f)=fixture{
+  let entry=f.as_array().and_then(|a|a.iter().find(|v|v["url"]==url)).ok_or("AVIASALES_DATA_ERROR")?;
+  entry["body"].as_str().ok_or("AVIASALES_DATA_ERROR")?.as_bytes().to_vec()
+ }else if live{
+  let token=env.secret("TRAVELPAYOUTS_API_TOKEN").ok().map(|v|v.to_string()).filter(|v|!v.trim().is_empty()).ok_or("TRAVELPAYOUTS_API_TOKEN_NOT_CONFIGURED")?;
+  fetch_payload(url,&token).await.map_err(|_|"AVIASALES_DATA_ERROR")?
+ }else{return Err("TRAVELPAYOUTS_API_TOKEN_NOT_CONFIGURED")};
+ let data:Value=serde_json::from_slice(&bytes).map_err(|_|"AVIASALES_DATA_ERROR")?;
+ if data["success"]==false{return Err("AVIASALES_DATA_ERROR")}
+ if data["currency"].as_str().is_some_and(|v|!v.eq_ignore_ascii_case("usd"))||(!data["currency"].is_null()&&!data["currency"].is_string()){return Err("FLIGHT_CURRENCY_UNSUPPORTED")}
+ Ok(data["data"].as_array().cloned().unwrap_or_default())
+}
+
+/// Smart Data uses the same normalized response and exact upstream URL as the board.
+pub async fn smart_offers(env:&Env,q:&Query)->std::result::Result<Vec<Value>,&'static str>{
+ let url=q.upstream(false);
+ let f=if !PRODUCTION_READY&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1"){env.var("KEPLER_SMART_DATA_FIXTURE").ok().and_then(|v|serde_json::from_str::<Value>(&v.to_string()).ok())}else{None};
+ let bytes=if let Some(fixtures)=f{
+  fixtures.as_array().and_then(|a|a.iter().find(|v|v["url"]==url)).and_then(|v|v["body"].as_str()).ok_or("SMART_DATA_UNAVAILABLE")?.as_bytes().to_vec()
+ }else if PRODUCTION_READY&&env.var("KEPLER_FLIGHT_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1"){
+  let token=env.secret("TRAVELPAYOUTS_API_TOKEN").ok().map(|v|v.to_string()).filter(|v|!v.trim().is_empty()).ok_or("SMART_DATA_UNAVAILABLE")?;
+  fetch_payload(&url,&token).await.map_err(|_|"SMART_DATA_UNAVAILABLE")?
+ }else{return Err("SMART_DATA_UNAVAILABLE")};
+ let data:Value=serde_json::from_slice(&bytes).map_err(|_|"SMART_DATA_UNAVAILABLE")?;
+ if data["success"]==false||data["currency"].as_str().is_some_and(|c|!c.eq_ignore_ascii_case("usd"))||(!data["currency"].is_null()&&!data["currency"].is_string()){return Err("SMART_DATA_UNAVAILABLE")}
+ Ok(offers(&data))
+}

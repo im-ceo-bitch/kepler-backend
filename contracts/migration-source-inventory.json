@@ -1,0 +1,315 @@
+{
+  "canonical_repository": "lattice-mobile",
+  "commit": "9fe2cd1eacf0bbb026bc4567d806e9f1ccbf4caf",
+  "legacy_ios_commit": "c69ed38cc7526ebf81fbe79f18173e5dd511095d",
+  "rust_base_commit": "dc072ca8c5b9faf96a3f27e4293dfaf82ae93e13",
+  "scope": "package-engine/src; no claim of parity for pre-existing preview modules",
+  "source_files": [
+    {
+      "file": "admin-auth.ts",
+      "sha256": "a8a3d9e95d6d084eef488946276d824f042eed7991e9727e03e2d1b6fff811a1",
+      "bytes": 1612,
+      "migration_status": "partial: existing signed superadmin local session; Care only, no production bridge"
+    },
+    {
+      "file": "admin.ts",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "migration_status": "empty source"
+    },
+    {
+      "file": "aviasales-data.ts",
+      "sha256": "c0659ab7ad65add2adf744e9f1922e234f06e32de4c97c5534665ab8cca1018f",
+      "bytes": 15157,
+      "migration_status": "public board and quote exact-URL fixtures; Smart Data fixture HTTP; live validation pending"
+    },
+    {
+      "file": "booking-contact-verification.ts",
+      "sha256": "df5c65b09e27fb4436efaa88fe8eca26ad666b4efa063df5e170e75a1130d957",
+      "bytes": 9854,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "booking-control.ts",
+      "sha256": "710586d871c6379f1201c8a41c80645f21a8774177e240c4e16e12b0b9911113",
+      "bytes": 32479,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "booking-email-avatar.ts",
+      "sha256": "c1cd7a99a6e0a1b2acd6814fa6e1ab99e1c292f707b33179db209dcf3267831f",
+      "bytes": 282584,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "booking-email-logo.ts",
+      "sha256": "1c0f7acbe693f229829e07fe22e8340da0f0dbb652bb55963b6ea835a6b67e69",
+      "bytes": 18276,
+      "migration_status": "public asset, exact original bytes"
+    },
+    {
+      "file": "booking-email-verification.ts",
+      "sha256": "13adffcfa3f28742fa401e7610152134929fbd4fb86f4dc74005634c1d2167da",
+      "bytes": 11147,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "booking-email.ts",
+      "sha256": "d9cf5ec9f3fca824b08b1ff0f852e01b18ef69f658df7901898a103ae4f841c5",
+      "bytes": 48216,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "booking-gateway.ts",
+      "sha256": "83e10502462d36ec355f87cc92324cdfbe717dad89694eba23e48b4f2ceda766",
+      "bytes": 15580,
+      "migration_status": "partial: booking contract + saved report validation oracle, grant-authorized atomic commit HTTP; booking creation and pending consumer integration pending"
+    },
+    {
+      "file": "booking-grants.ts",
+      "sha256": "3eac38dc620ff7206d0723d8fce9355346cc9db7f6ba079307b11be88d5a2baf",
+      "bytes": 1286,
+      "migration_status": "fixture runtime; primary and secondary token reads (recovery and itinerary)"
+    },
+    {
+      "file": "booking-recovery.ts",
+      "sha256": "485b3ba41f9b37d52407ea812744666fb286245c228046f7fbb0027faf6419f2",
+      "bytes": 4307,
+      "migration_status": "fixture runtime; one-use proof and device grant"
+    },
+    {
+      "file": "booking-share.ts",
+      "sha256": "a51404b432e3c3956851200a4479d462da4535826baaea8cb0048849f941b5d7",
+      "bytes": 16172,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "booking-sms.ts",
+      "sha256": "bf014a591d7038a21d10d5f5e7de4283cda8e0f89fc6c279b25b8a588fcbc32f",
+      "bytes": 9172,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "care-requests.ts",
+      "sha256": "500f55d121c611da5147f5ac3338ab784fe458263bd3959e2e00cfeac4aee687",
+      "bytes": 14347,
+      "migration_status": "fixture runtime; normalize, create, list, patch, idempotency"
+    },
+    {
+      "file": "client-account-security.ts",
+      "sha256": "04a51ede234ab2eb790973925fb94a9740aa86e14916a9440600bbd7fc585c77",
+      "bytes": 145505,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "curated-flights.ts",
+      "sha256": "66a10ace5a2105e9ea88fa36e0694aaa9bfae01133b6c003b6bf075627840ee5",
+      "bytes": 39182,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "d1.ts",
+      "sha256": "919fdd0f7aa7abb53cf9cadbfb1eadfe8033e5dbc16e99d7d8c61c1f60a38df5",
+      "bytes": 413,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "env.ts",
+      "sha256": "77577974e35741f2f514a0f6f69aba869a1e260dca8ceacdb8a75d36daaf5e86",
+      "bytes": 1344,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "flight-cache.ts",
+      "sha256": "51c956e1567b5441beaf030c4207b64b32168d7136d3f36b716e10b32c65c88a",
+      "bytes": 16350,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "flight-detail.ts",
+      "sha256": "90526ff960f8c4816fd1bfe37f18b7df47da4f2f43670ed72cca35b22fddc1a2",
+      "bytes": 10487,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "flight-expiration.mjs",
+      "sha256": "0705ac94e6c165a19323547a2a92f0e4e812c4fe05c38d9cd5b13ee4d0e9a3ac",
+      "bytes": 6803,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "flight-options.ts",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "migration_status": "empty source"
+    },
+    {
+      "file": "fx.ts",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "migration_status": "empty source"
+    },
+    {
+      "file": "generator-components.ts",
+      "sha256": "77aba6cbbe2b89d5434e1d00c3a321cfed2456be5a1993e882dde42dc3b221ce",
+      "bytes": 5336,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "hotel-costs.ts",
+      "sha256": "cee8007d092e8f2531743c1cf9ebbc655f38962e8fafbe006d9ae0728101129f",
+      "bytes": 3159,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "hotel-fallback.ts",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "migration_status": "empty source"
+    },
+    {
+      "file": "hotel-localization.ts",
+      "sha256": "7d1889e496c07d75641d8571e94f2938feafcb8a18f069dc1d3028f0036794c2",
+      "bytes": 10582,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "hotel-pricing-sources.ts",
+      "sha256": "818ff4ebcb782e987d13c014bd777993701e6abe9d1916d26d9b96bb963aafb2",
+      "bytes": 2142,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "ignav-flights.ts",
+      "sha256": "eb421b37d0cddba9acdf367bd4941f6479e04507a6bcb885d875be200cc27c24",
+      "bytes": 38511,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "index.ts",
+      "sha256": "8cbc21a22fb08c2b45b85abcb952a10dc8cb60481ca4abb9ea40b1419d78ffc1",
+      "bytes": 18986,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "itinerary-planner.ts",
+      "sha256": "ed987413ea495a70cc86c8b3578a4a11c476fc0fa643acf5f5ed02cd7c10097e",
+      "bytes": 32413,
+      "migration_status": "fixture runtime; stay planner and localized events"
+    },
+    {
+      "file": "nuitee-hotels.ts",
+      "sha256": "2c794922ba5dbc961dfbf5e2e7d525cfb42004d150b3fc93791c22c09fec14fc",
+      "bytes": 54985,
+      "migration_status": "partial: selected-room anchor and production-shape prebook fixture; live catalog/rates/prebook and jobs pending"
+    },
+    {
+      "file": "package-schedule.ts",
+      "sha256": "5f07b15640b4c64a6b95e6b250592cc3e4a7aa60d06edd9cd6dd783c4e0afa0a",
+      "bytes": 1763,
+      "migration_status": "pure UTC job selection only; no live cron"
+    },
+    {
+      "file": "package-search.ts",
+      "sha256": "200a4f58d7bcdf395365974c30cb2bd7eac72091288af3838348ef4f878e28bc",
+      "bytes": 54591,
+      "migration_status": "partial: dated quote, curated/IGNAV/Aviasales/mixed selection, supplier stays and encrypted contract via local fixture HTTP; search/estimate and production integration pending"
+    },
+    {
+      "file": "pricing.ts",
+      "sha256": "e25cecb5ab3096a812df027df5a0574e46a6d40fba858077835341e448e48a2b",
+      "bytes": 16313,
+      "migration_status": "deterministic pricing and trip-summary oracle verified; quote endpoint fixture tested"
+    },
+    {
+      "file": "primary-hotels.ts",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "migration_status": "empty source"
+    },
+    {
+      "file": "public-identity.ts",
+      "sha256": "0c8b779a3a3ce60af5379afd41cf66feafe587edf78a7ce836be5bbca5e86ff6",
+      "bytes": 10828,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "quote-audit.ts",
+      "sha256": "43ad10da6b30a905baff2052902c75ca4f7c10094af879ab2a68722c4caf9a02",
+      "bytes": 3842,
+      "migration_status": "q1 AES-GCM compatibility tested against canonical proof; TTL and dedicated/fallback key format"
+    },
+    {
+      "file": "referral-rewards.ts",
+      "sha256": "558e2af006ea52a4aa4e92944f458db6b875fb3903993467417cdab3d8b12341",
+      "bytes": 12064,
+      "migration_status": "pending reward ledger and cancellation handling"
+    },
+    {
+      "file": "room-approval.ts",
+      "sha256": "9b84fed51a2a63616ac8bac1860f1bf541826c4aaaac5236d29d92a683004f0f",
+      "bytes": 3260,
+      "migration_status": "fixture: exact party/tariff/date match and D1 approval query; live workflow pending"
+    },
+    {
+      "file": "room-categories.ts",
+      "sha256": "9ed21a2a21d3a639a768a00985099878b09164dfe7d6c7120599ce3f4738b020",
+      "bytes": 4874,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "server-flight-bots.ts",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "migration_status": "empty source"
+    },
+    {
+      "file": "smart-configurator.ts",
+      "sha256": "f3a275d4cee59d739a2e549154d703160910faea1a633cfb37f0b6bdacdd0f39",
+      "bytes": 8616,
+      "migration_status": "published and recent-data ranking parity; direct Smart HTTP fixture; live source and full search pending"
+    },
+    {
+      "file": "storefront.ts",
+      "sha256": "474ce48964e63549a742078a1b2f81a5806e92316aefa390eef55ec6c5187782",
+      "bytes": 15821,
+      "migration_status": "partial: AASA, hotel and booking landing pages; existing quote preview not full storefront"
+    },
+    {
+      "file": "telegram-bridge.ts",
+      "sha256": "4561931d068ca8ed5d3f1d0f88448e013f13a909c0abc4ab009e22cd1019eac7",
+      "bytes": 1160,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "trip-summary-pricing.d.mts",
+      "sha256": "e73c65fa2c3ef948ce4c817be37c38fe6c9ac37fca9f95d6fc7561193c054392",
+      "bytes": 1028,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "trip-summary-pricing.mjs",
+      "sha256": "b80d555390bfce8a22b7ba78e883822421a3b3c580ae6e4d7f80b534ff6d7272",
+      "bytes": 6934,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "types.ts",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "migration_status": "empty source"
+    },
+    {
+      "file": "wallet-pass-assets.ts",
+      "sha256": "9c19c76d8bd230fc343619953ed2594f667e6d2b27271a203386b9bea0fc0672",
+      "bytes": 210669,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    },
+    {
+      "file": "wallet-pass.ts",
+      "sha256": "866512e98585a71133dbb3831132d0b96043816d6d529ac7025f9653fccaae04",
+      "bytes": 15364,
+      "migration_status": "existing Rust preview or not certified; requires contract audit"
+    }
+  ]
+}

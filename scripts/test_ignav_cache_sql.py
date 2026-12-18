@@ -5,8 +5,8 @@ import sqlite3
 import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-SQL=dict(re.findall(r'pub const (\w+): &str = "([^"]+)";', (ROOT/'src/flight_search_http.rs').read_text()))
-SQL.update(dict(re.findall(r'pub const (\w+): &str = "([^"]+)";', (ROOT/'src/flight_catalog_http.rs').read_text())))
+SQL=dict(re.findall(r'pub const (\w+):\s*&str\s*=\s*"([^"]+)";', (ROOT/'src/flight_search_http.rs').read_text()))
+SQL.update(dict(re.findall(r'pub const (\w+):\s*&str\s*=\s*"([^"]+)";', (ROOT/'src/flight_catalog_http.rs').read_text())))
 T0='2026-12-16T08:00:00.000Z'
 T1='2026-12-16T08:00:35.000Z'
 T2='2026-12-16T08:01:10.000Z'

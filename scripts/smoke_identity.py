@@ -341,7 +341,7 @@ def main():
                 status,data,_=request('POST','/api/package/storefront/quote',body={'tier':'economy','travelers':2,'rooms':1,'hotelId':'fixture-hotel','hotelNights':7,'flight':{'outboundOrigin':'TAS','outboundDestination':'JED','outboundDate':'2099-01-02','inboundOrigin':'JED','inboundDestination':'TAS','inboundDate':'2099-01-09'},'price':1});assert status==200,(status,data)
                 assert data['quote']['totalPackagePrice']==3200,(status,data)
                 assert 'snapshot' not in data['quote'] and 'quoteProof' not in data['quote']
-                assert request('POST','/api/package/quote',body={})[0]==405
+                assert request('POST','/api/package/quote',body={})[0]==400
                 status,data,_=request('GET','/api/catalog/hotels?city=Makkah');assert status==200 and data['hotels'][0]['price']['nightlyUSD']==90,(status,data)
                 print('8 local hotel/package HTTP cases passed')
         finally:config.unlink(missing_ok=True)

@@ -4,5 +4,5 @@ version = "0.6.0"
 edition = "2021"
 publish = false
 [dependencies]
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
 chrono = { version = "0.4", default-features = false, features = ["std"] }

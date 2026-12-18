@@ -68,6 +68,22 @@ mod aero_provider;
 mod hotel_http;
 #[cfg(target_arch = "wasm32")]
 mod package_http;
+#[cfg(target_arch = "wasm32")]
+mod quote_gateway_http;
+#[cfg(target_arch = "wasm32")]
+mod quote_http;
+#[cfg(target_arch = "wasm32")]
+mod nuitee_quote_http;
+#[cfg(target_arch = "wasm32")]
+mod smart_data_http;
+#[cfg(target_arch = "wasm32")]
+mod care_http;
+#[cfg(target_arch = "wasm32")]
+mod booking_recovery_http;
+#[cfg(target_arch = "wasm32")]
+mod itinerary_http;
+#[cfg(target_arch = "wasm32")]
+mod storefront_assets;
 
 use kepler_routing::{classify, Route};
 use serde_json::{json, Value};
@@ -127,6 +143,10 @@ mod edge {
     pub async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
         let method = req.method().to_string();
         let path = req.path();
+        if method=="GET" && super::storefront_assets::is_path(&path) {
+            return super::storefront_assets::dispatch(&path);
+        }
+
         let reply = handle(&method, &path);
         let mut response = if path == "/api/package/client/account/login" {
             match super::login::login(req, &env).await {
@@ -239,6 +259,31 @@ mod edge {
             match super::hotel_http::dispatch(&req, &env).await {
                 Ok(response) => response,
                 Err(_) => Response::from_json(&serde_json::json!({"ok":false,"error":"HOTEL_PREVIEW_UNAVAILABLE"}))?.with_status(503),
+            }
+           } else if super::itinerary_http::is_path(&path) {
+            match super::itinerary_http::dispatch(&req,&env).await {
+                Ok(r)=>r,
+                Err(_)=>Response::from_json(&serde_json::json!({"ok":false,"error":"ITINERARY_PLAN_FAILED"}))?.with_status(500),
+            }
+        } else if super::booking_recovery_http::is_path(&path) {
+            match super::booking_recovery_http::dispatch(req,&env).await {
+                Ok(r)=>r,
+                Err(_)=>Response::from_json(&serde_json::json!({"ok":false,"error":"BOOKING_RECOVERY_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::care_http::is_path(&path) {
+            match super::care_http::dispatch(req,&env).await {
+                Ok(r)=>r,
+                Err(_)=>Response::from_json(&serde_json::json!({"ok":false,"error":match method.as_str(){"GET"=>"CARE_REQUEST_LIST_FAILED","PATCH"=>"CARE_REQUEST_UPDATE_FAILED",_=>"CARE_REQUEST_CREATE_FAILED"}}))?.with_status(500),
+            }
+          } else if super::quote_http::is_path(&path) {
+            match super::quote_http::dispatch(req,&env).await {
+                Ok(r)=>r,
+                Err(_)=>Response::from_json(&serde_json::json!({"ok":false,"error":"PACKAGE_PREVIEW_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if super::quote_gateway_http::is_path(&path) {
+            match super::quote_gateway_http::dispatch(req,&env).await {
+                Ok(r)=>r,
+                Err(_)=>Response::from_json(&serde_json::json!({"ok":false,"error":"QUOTE_COMMIT_FAILED"}))?.with_status(503),
             }
         } else if super::package_http::is_path(&path) {
             match super::package_http::dispatch(req, &env).await {

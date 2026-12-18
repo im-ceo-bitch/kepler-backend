@@ -270,3 +270,9 @@ mod public_identity_tests {
 }
 
 pub mod contact;
+/// Original guest device grant: 32 random bytes, lowercase hex.
+pub fn random_hex_32()->Option<String>{
+    let mut bytes=[0u8;32];
+    getrandom::getrandom(&mut bytes).ok()?;
+    Some(bytes.iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join(""))
+}

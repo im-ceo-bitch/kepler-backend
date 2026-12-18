@@ -27,3 +27,21 @@ pub fn rank_published(rows:&[Value],q:&Value,today:NaiveDate)->Result<Vec<Value>
  for r in rows{if r["nonstop"]!=true||!outbound_ok(&r["outbound"]){continue;}if !r["inbound"].is_null()&&r["journeyRole"]=="complete"{add(&r["outbound"],&r["inbound"],json!({"completeID":r["id"]}));}else if r["inbound"].is_null()&&r["offerType"]=="one_way"&&r["journeyRole"]=="outbound"{for b in rows.iter().filter(|b|b["nonstop"]==true&&b["inbound"].is_null()&&b["offerType"]=="one_way"&&b["journeyRole"]=="return"){add(&r["outbound"],&b["outbound"],json!({"outboundID":r["id"],"returnID":b["id"]}));}}}
  result.sort_by(|a,b|a["deviation"].as_i64().cmp(&b["deviation"].as_i64()).then_with(||a["departureDay"].as_str().cmp(&b["departureDay"].as_str())).then_with(||a["returnDay"].as_str().cmp(&b["returnDay"].as_str())));result.truncate(8);Ok(result)}
 #[cfg(test)]mod tests{use super::*;#[test]fn stay_parity(){let fixtures:Value=serde_json::from_str(include_str!("../../../tests/fixtures/stay-parity.json")).unwrap();for f in fixtures.as_array().unwrap(){assert_eq!(stay_plan(&f["input"],day("2026-12-15").unwrap()).unwrap(),f["expected"],"{}",f["name"]);}}#[test]fn smart_parity(){let fixtures:Value=serde_json::from_str(include_str!("../../../tests/fixtures/smart-parity.json")).unwrap();for f in fixtures.as_array().unwrap(){assert_eq!(Value::Array(rank_published(f["rows"].as_array().unwrap(),&f["query"],day("2026-12-15").unwrap()).unwrap()),f["expected"],"{}",f["name"]);}}}
+
+pub mod care;
+
+pub mod itinerary;
+
+pub mod schedule;
+#[cfg(test)]
+mod migration_parity {
+ use super::*;
+ fn fixtures()->Value{serde_json::from_str(include_str!("../../../tests/fixtures/migration-parity.json")).unwrap()}
+ #[test]fn care_vectors(){for f in fixtures()["care"].as_array().unwrap(){let actual=care::normalize(&f["input"]).unwrap_or_else(|e|json!({"error":e}));assert_eq!(actual,f["expected"],"{}",f["name"]);}}
+ #[test]fn itinerary_vectors(){for f in fixtures()["itinerary"].as_array().unwrap(){let actual=itinerary::build("IUM-2026-ABCDEFG",&f["booking"],f["lang"].as_str().unwrap(),day("2026-12-18").unwrap()).unwrap();assert_eq!(actual,f["expected"],"{}",f["name"]);}}
+ #[test]fn schedule_all_minutes(){for (i,f) in fixtures()["schedule"].as_array().unwrap().iter().enumerate(){assert_eq!(json!(schedule::jobs(i as u32/60,i as u32%60)),*f,"minute {i}");}}
+}
+
+pub mod quote_flights;
+
+pub mod smart_data;

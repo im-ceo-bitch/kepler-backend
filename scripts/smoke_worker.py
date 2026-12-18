@@ -93,6 +93,8 @@ def main():
                     ('GET', '/api/package/hotel/fixture/room-categories', 503, 'HOTEL_PREVIEW_DISABLED'),
                     ('POST', '/api/package/smart/plan', 503, 'PACKAGE_PREVIEW_DISABLED'),
                     ('POST', '/api/package/storefront/quote', 503, 'PACKAGE_PREVIEW_DISABLED'),
+                    ('POST', '/api/package/quote', 503, 'PACKAGE_PREVIEW_DISABLED'),
+                    ('POST', '/api/package/quote/commit/IUM-2026-ABCDEFG', 503, 'PACKAGE_PREVIEW_DISABLED'),
                     ('POST', '/api/package/flights/recommendations/resolve', 503, 'FLIGHT_PREVIEW_DISABLED'),
                     ('GET', '/api/package/flights/detail?number=HY335&date=2026-11-12&origin=TAS&destination=JED&time=09:30', 200, None),
                     ('GET', '/api/package/flights/recommendations?umrah_origin=TAS', 503, 'HOTELS_DB_NOT_CONFIGURED'),

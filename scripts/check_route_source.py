@@ -13,12 +13,14 @@ fixtures = json.loads((root / 'contracts/router-fixtures.json').read_text())
 
 
 def array(name):
-    found = re.search(r'const ' + name + r': &\[&str\] = &\[(.*?)\];', source, re.S)
+    found = re.search(r'const ' + name + r':\s*&\[\s*&str\s*\]\s*=\s*&\[(.*?)\];', source, re.S)
+    assert found, f"Missing route array {name}"
     return re.findall(r'"([^"]+)"', found.group(1))
 
 
 def regex(name):
-    found = re.search(r'static ' + name + r': LazyLock<Regex> =.*?Regex::new\(r"([^"]+)"\)', source, re.S)
+    found = re.search(r'static ' + name + r':\s*LazyLock<Regex>\s*=.*?Regex::new\(\s*r"([^"]+)"\s*,?\s*\)', source, re.S)
+    assert found, f"Missing route regex {name}"
     return re.compile(found.group(1).replace(r'\u{2028}', r'\u2028').replace(r'\u{2029}', r'\u2029'))
 
 
