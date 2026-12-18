@@ -1,0 +1,146 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/services/health",
+    "status": 200,
+    "error": null,
+    "upstream": null,
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/prayer?city=makkah&date=29-02-2024",
+    "status": 502,
+    "error": "UPSTREAM_UNAVAILABLE",
+    "upstream": "https://api.aladhan.com/v1/timings/29-02-2024?latitude=21.4225&longitude=39.8262&method=4&school=0",
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/prayer?city=madinah&date=29-02-2100",
+    "status": 400,
+    "error": "INVALID_DATE",
+    "upstream": null,
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/prayer?city=makkah&date=31-02-2026",
+    "status": 400,
+    "error": "INVALID_DATE",
+    "upstream": null,
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/prayer?city=makkah&date=01-01-2019",
+    "status": 400,
+    "error": "INVALID_DATE",
+    "upstream": null,
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/weather?city=madinah",
+    "status": 502,
+    "error": "UPSTREAM_UNAVAILABLE",
+    "upstream": "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=24.4672&lon=39.6111",
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/weather?city=constructor",
+    "status": 400,
+    "error": "INVALID_CITY",
+    "upstream": null,
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/fx",
+    "status": 502,
+    "error": "UPSTREAM_UNAVAILABLE",
+    "upstream": "https://cbu.uz/en/arkhiv-kursov-valyut/json/",
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/advisor/translations?lang=en",
+    "status": 200,
+    "error": null,
+    "upstream": null,
+    "bodyCount": 170
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/advisor/translations?lang=fr",
+    "status": 200,
+    "error": null,
+    "upstream": null,
+    "bodyCount": 170
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/advisor/audio?lang=fr",
+    "status": 200,
+    "error": null,
+    "upstream": null,
+    "bodyCount": 0
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/advisor/audio?lang=__proto__",
+    "status": 400,
+    "error": "INVALID_LANGUAGE",
+    "upstream": null,
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/advisor/audio/en/unknown",
+    "status": 404,
+    "error": "AUDIO_NOT_FOUND",
+    "upstream": null,
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/advisor/audio/xx/tawaf_1",
+    "status": 404,
+    "error": "AUDIO_NOT_FOUND",
+    "upstream": null,
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/advisor/audio/en/tawaf_1",
+    "status": 502,
+    "error": "UPSTREAM_UNAVAILABLE",
+    "upstream": "https://coaqrsapnpyutsxflsru.supabase.co/storage/v1/object/public/audio%20EN/en_tawaf_1.mp3",
+    "bodyCount": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/services/unknown",
+    "status": 404,
+    "error": "NOT_FOUND",
+    "upstream": null,
+    "bodyCount": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/services/fx",
+    "status": 405,
+    "error": "METHOD_NOT_ALLOWED",
+    "upstream": null,
+    "bodyCount": null
+  },
+  {
+    "method": "HEAD",
+    "path": "/api/services/health",
+    "status": 405,
+    "error": "METHOD_NOT_ALLOWED",
+    "upstream": null,
+    "bodyCount": null
+  }
+]

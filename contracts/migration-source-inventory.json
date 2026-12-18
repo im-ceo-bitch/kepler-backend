@@ -33,7 +33,7 @@
       "file": "booking-control.ts",
       "sha256": "710586d871c6379f1201c8a41c80645f21a8774177e240c4e16e12b0b9911113",
       "bytes": 32479,
-      "migration_status": "existing Rust preview or not certified; requires contract audit"
+      "migration_status": "partial fixture runtime: grant/owner authorized contact, customization, hotel update, Friends amounts/gift/credit, mutation lock, safeguarded unconfirmed deletion and admin cancellation gate; production and cross-store fault recovery pending"
     },
     {
       "file": "booking-email-avatar.ts",
@@ -99,7 +99,7 @@
       "file": "client-account-security.ts",
       "sha256": "04a51ede234ab2eb790973925fb94a9740aa86e14916a9440600bbd7fc585c77",
       "bytes": 145505,
-      "migration_status": "existing Rust preview or not certified; requires contract audit"
+      "migration_status": "partial existing identity preview plus device-authenticated Friends dashboard, gift issuance and financial settlement; full legacy parity unverified"
     },
     {
       "file": "curated-flights.ts",
@@ -243,7 +243,7 @@
       "file": "referral-rewards.ts",
       "sha256": "558e2af006ea52a4aa4e92944f458db6b875fb3903993467417cdab3d8b12341",
       "bytes": 12064,
-      "migration_status": "pending reward ledger and cancellation handling"
+      "migration_status": "fixture runtime: approved-receipt referrals, idempotent ledger reversals and unused-credit return, invitation landing; integration with migrated Business status writer pending"
     },
     {
       "file": "room-approval.ts",

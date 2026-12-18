@@ -131,3 +131,16 @@ CREATE TABLE IF NOT EXISTS booking_esims (
 CREATE UNIQUE INDEX IF NOT EXISTS idx_pilgrim_trips_booking_number
 ON pilgrim_trips(booking_number)
 WHERE booking_number IS NOT NULL;
+
+-- Isolated fixtures for existing Business identity and booking mutation contracts.
+-- Not an automatic production schema migration.
+CREATE TABLE IF NOT EXISTS iumrah_identity_confirmations (
+  id TEXT PRIMARY KEY, booking_id TEXT NOT NULL UNIQUE,
+  identity_fingerprint TEXT NOT NULL, first_name TEXT NOT NULL DEFAULT '',
+  last_name TEXT NOT NULL DEFAULT '', passport_last4 TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL, verification_method TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS booking_mutation_lock_v3 (
+  booking_id TEXT PRIMARY KEY, token TEXT NOT NULL, expires_at INTEGER NOT NULL
+);

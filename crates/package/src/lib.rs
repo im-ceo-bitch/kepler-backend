@@ -45,3 +45,5 @@ mod migration_parity {
 pub mod quote_flights;
 
 pub mod smart_data;
+
+pub mod booking_control;

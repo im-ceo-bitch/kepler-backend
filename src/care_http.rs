@@ -109,7 +109,7 @@ async fn schema(db: &D1Database) -> Result<()> {
     }
     Ok(())
 }
-async fn staff(req: &Request, env: &Env) -> Result<bool> {
+pub(crate) async fn staff(req: &Request, env: &Env) -> Result<bool> {
     let Some(token) = cookie(
         &req.headers().get("cookie")?.unwrap_or_default(),
         STAFF_COOKIE,

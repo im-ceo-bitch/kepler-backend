@@ -90,4 +90,80 @@ class Recovery(unittest.TestCase):
             with self.db:self.mark();self.reset();raise RuntimeError('fail')
         except RuntimeError:pass
         self.assertIsNotNone(self.db.execute(SQL['READ'],('challenge-a',NOW)).fetchone());self.assertEqual(self.db.execute('SELECT password_hash FROM iumrah_accounts').fetchone()[0],'old-hash')
+# Booking control: execute the exact Rust SQL against isolated fixture D1 schemas.
+for name in ['booking_control_http','referral_http']:
+    SQL.update(dict(re.findall(r'pub const (\w+):\s*&str\s*=\s*"([^"]+)";', (ROOT/'src'/f'{name}.rs').read_text())))
+class BookingControl(unittest.TestCase):
+    bid='IUM-2026-ABC2345'
+    def setUp(self):
+        self.db=sqlite3.connect(':memory:');self.addCleanup(self.db.close);self.db.execute('PRAGMA foreign_keys=ON');fixture_data(self.db)
+        self.db.executescript((ROOT/'tests/fixtures/booking-identity-schema.sql').read_text())
+        self.db.execute("INSERT INTO pilgrim_trips(id,booking_id,pilgrim_id,status) VALUES('trip',?,123456,'payment_pending')",(self.bid,))
+        self.db.execute("INSERT INTO iumrah_identity_confirmations(id,booking_id,identity_fingerprint,status,created_at,updated_at) VALUES('identity',?,'finger','confirmed',?,?)",(self.bid,PAST,PAST))
+        self.db.execute("INSERT INTO iumrah_friends_credit_ledger VALUES('seed',123456,300,'fixture','opening',NULL,?)",(PAST,))
+        self.db.execute("INSERT INTO iumrah_friends_gifts(id,gift_token,referrer_pilgrim_id,position,created_at) VALUES('gift','IUMG-ABC234XYZ',654321,1,?)",(PAST,))
+    def sql(self,name,args):return self.db.execute(SQL[name],args)
+    def spend(self,amount=100,pid=123456,limit=200,ident='credit'):return self.sql('CREDIT_SPEND',(ident,pid,-amount,self.bid,NOW,limit)).rowcount
+    def gift(self,pid=123456,limit=200,ident='redeem'):return self.sql('GIFT_INSERT',(ident,pid,self.bid,'finger',NOW,'IUMG-ABC234XYZ',limit)).rowcount
+    def mark(self):return self.sql('GIFT_MARK',('redeem',self.bid,NOW,'IUMG-ABC234XYZ')).rowcount
+    def test_duplicate_credit(self):self.assertEqual(self.spend(),1);self.assertEqual(self.spend(ident='retry'),0)
+    def test_credit_cap(self):self.assertEqual(self.spend(200,limit=100),0)
+    def test_credit_owner(self):self.assertEqual(self.spend(pid=654321),0)
+    def test_credit_balance(self):self.assertEqual(self.spend(400,limit=500),0)
+    def test_credit_requires_identity(self):self.db.execute('DELETE FROM iumrah_identity_confirmations');self.assertEqual(self.spend(),0)
+    def test_gift_atomic(self):
+        with self.db:self.assertEqual(self.gift(),1);self.assertEqual(self.mark(),1)
+        self.assertEqual(self.gift(ident='retry'),0);self.assertEqual(self.mark(),0)
+    def test_gift_cap_with_credit(self):self.assertEqual(self.spend(200),1);self.assertEqual(self.gift(),0)
+    def test_credit_cap_with_gift(self):self.assertEqual(self.gift(),1);self.assertEqual(self.spend(200),0)
+    def test_gift_self(self):self.assertEqual(self.gift(pid=654321),0)
+    def test_referral_excludes_gift(self):self.db.execute("INSERT INTO iumrah_referrals VALUES(123456,654321,?,100)",(PAST,));self.assertEqual(self.gift(),0)
+    def test_receipt_closes_rewards(self):
+        self.db.execute("INSERT INTO booking_payment_receipts(id,booking_id,payment_method,object_key,content_type) VALUES('r',?,'visa','obj','image/jpeg')",(self.bid,))
+        self.assertEqual(self.spend(),0);self.assertEqual(self.gift(),0)
+    def test_closed_trip(self):self.db.execute("UPDATE pilgrim_trips SET status='booking_confirmed'");self.assertEqual(self.spend(),0);self.assertEqual(self.gift(),0)
+    def test_tombstone_closes_rewards(self):self.sql('TOMBSTONE_INSERT',(self.bid,));self.assertEqual(self.spend(),0);self.assertEqual(self.gift(),0)
+    def test_lock_acquire_release(self):
+        self.assertEqual(self.sql('LOCK',(self.bid,'A',300,0)).rowcount,1)
+        self.assertEqual(self.sql('LOCK',(self.bid,'B',301,1)).rowcount,0)
+        self.assertEqual(self.sql('UNLOCK',(self.bid,'B')).rowcount,0)
+        self.assertEqual(self.sql('LOCK',(self.bid,'B',600,300)).rowcount,1)
+        self.assertEqual(self.sql('UNLOCK',(self.bid,'A')).rowcount,0)
+        self.assertEqual(self.sql('UNLOCK',(self.bid,'B')).rowcount,1)
+    def test_cancelled_credit_return_once(self):
+        self.assertEqual(self.spend(),1);self.db.execute("UPDATE pilgrim_trips SET status='cancelled'")
+        self.assertEqual(self.sql('CREDIT_RETURN',(self.bid,NOW)).rowcount,1);self.assertEqual(self.sql('CREDIT_RETURN',(self.bid,NOW)).rowcount,0)
+        self.assertEqual(self.sql('BALANCE',(123456,)).fetchone()[0],300)
+    def test_paid_history_blocks_credit_return(self):
+        self.assertEqual(self.spend(),1);self.db.execute("UPDATE pilgrim_trips SET status='cancelled'")
+        self.db.execute("INSERT INTO booking_status_history(id,booking_id,new_status) VALUES('h',?,'booking_confirmed')",(self.bid,))
+        self.assertEqual(self.sql('CREDIT_RETURN',(self.bid,NOW)).rowcount,0)
+    def approve(self):
+        self.db.execute("UPDATE pilgrim_trips SET status='booking_confirmed',payment_status='paid'")
+        self.db.execute("INSERT INTO booking_payment_receipts(id,booking_id,payment_method,object_key,content_type,review_status,created_at,reviewed_at) VALUES('r',?,'visa','obj','image/jpeg','approved',?,?)",(self.bid,NOW,NOW))
+    def test_referral_earned_reversed_once(self):
+        self.db.execute("INSERT INTO iumrah_referrals VALUES(123456,654321,?,100)",(PAST,))
+        args=('reward',654321,self.bid,NOW,123456)
+        self.assertEqual(self.sql('REFERRAL_EARN',args).rowcount,0);self.approve()
+        self.assertEqual(self.sql('REFERRAL_EARN',args).rowcount,1);self.assertEqual(self.sql('REFERRAL_EARN',('duplicate',*args[1:])).rowcount,0)
+        self.assertEqual(self.sql('REFERRAL_REVERSE',('undo',NOW,'123456',654321)).rowcount,1)
+        self.assertEqual(self.sql('REFERRAL_REVERSE',('again',NOW,'123456',654321)).rowcount,0)
+        self.assertEqual(self.sql('BALANCE',(654321,)).fetchone()[0],0)
+    def test_gift_earned_reversed_once(self):
+        self.assertEqual(self.gift(),1);self.mark();self.approve()
+        self.assertEqual(self.sql('GIFT_EARN',('earn',NOW,'redeem',654321)).rowcount,1)
+        self.assertEqual(self.sql('GIFT_EARN_MARK',(NOW,'redeem')).rowcount,1)
+        self.assertEqual(self.sql('GIFT_EARN',('again',NOW,'redeem',654321)).rowcount,0)
+        self.assertEqual(self.sql('GIFT_REVERSE',('reverse',NOW,'redeem',654321)).rowcount,1)
+        self.assertEqual(self.sql('GIFT_CANCEL',(NOW,'redeem',654321)).rowcount,1)
+        self.assertEqual(self.sql('GIFT_REVERSE',('reverse2',NOW,'redeem',654321)).rowcount,0)
+    def test_payload_compare_and_swap(self):
+        db=sqlite3.connect(':memory:');self.addCleanup(db.close);db.executescript((ROOT/'tests/fixtures/bookings-schema.sql').read_text())
+        db.execute("INSERT INTO bookings(id,access_token_hash,status,created_at,updated_at,lang,plan_id,total_cents,per_pilgrim_cents,traveler_count,rooms,origin_code,outbound_destination,return_origin,start_date,end_date,payload_json) VALUES(?, 'hash','NEW',?,?,'ru','p',1,1,1,1,'TAS','JED','JED','2026-01-01','2026-01-05','{}')",(self.bid,PAST,PAST))
+        self.assertEqual(db.execute(SQL['CAS'],('{"x":1}',NOW,self.bid,'{}','wrong','NEW')).fetchall(),[])
+        self.assertEqual(db.execute(SQL['CAS'],('{"x":1}',NOW,self.bid,'{}','hash','NEW')).fetchall(),[(self.bid,)])
+        self.assertEqual(db.execute(SQL['CAS'],('{"y":2}',NOW,self.bid,'{}','hash','NEW')).fetchall(),[])
+        self.assertEqual(db.execute(SQL['SOURCE_DELETE'],(self.bid,'wrong')).rowcount,0)
+        db.execute("UPDATE bookings SET status='PAID'")
+        self.assertEqual(db.execute(SQL['SOURCE_DELETE'],(self.bid,'hash')).rowcount,0)
 if __name__=='__main__':unittest.main(verbosity=2)

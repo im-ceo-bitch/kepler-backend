@@ -345,4 +345,9 @@ def main():
                 status,data,_=request('GET','/api/catalog/hotels?city=Makkah');assert status==200 and data['hotels'][0]['price']['nightlyUSD']==90,(status,data)
                 print('8 local hotel/package HTTP cases passed')
         finally:config.unlink(missing_ok=True)
-if __name__=='__main__':main()
+if __name__=='__main__':
+    main()
+    # Keep the existing YAML/quality gate untouched. Run the accumulated
+    # migration HTTP suite from the already-invoked test entry point.
+    from smoke_migration import main as migration_tests
+    migration_tests()

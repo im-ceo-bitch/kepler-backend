@@ -488,6 +488,7 @@ dependencies = [
  "kepler-routing",
  "serde",
  "serde_json",
+ "url",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "worker",
@@ -536,6 +537,7 @@ version = "0.6.0"
 dependencies = [
  "chrono",
  "serde_json",
+ "unicode-normalization",
 ]
 
 [[package]]
