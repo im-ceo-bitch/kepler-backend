@@ -1,6 +1,7 @@
 //! Legacy server-expedia-package-v10 retail arithmetic; trusted server inputs only.
 //! No booking proof or endpoint accepts these supplier costs from clients.
 pub mod seal;
+pub mod business;
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 fn round(v:f64)->f64{(v+0.5).floor()}

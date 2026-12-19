@@ -1,0 +1,11 @@
+scope,consumer,kepler,missing_evidence,data_and_rollback
+Backend/IumrahBackend,Business and public clients,src/lib.rs and routing,End-to-end parity of public and staff routes including recovery 2FA Telegram notifications and payments,BOOKINGS_DB and service assets snapshot then single writer rollback
+Backend/HotelsWorker,Business CRM and client configurator,staff_inbox operations gateway hotel modules,Real Nuitee import optimization of images APNs and historical data reconciliation,HOTELS_DB HOTELS_MEDIA PASSPORTS and outbox reconciliation before restoring route
+Backend/FlightHubWorker,Business flights and search,flight_hub_http flight_catalog_http gateway,Actual feed and price freshness contracts and downstream clients,FLIGHTS_DB snapshot and resume only one feeder
+Backend/AirlineMonitors,manual workflow and catalog,gateway observe and monitor,Real collectors and source credentials absent,Keep manually paused and reconcile observations before restart
+Backend/CloudflareD1Deploy,deployment operator,tools/kepler-data and migrations,No remote provisioning tested,Restore checked snapshots to new databases
+Backend/CloudflareMigration,cloud operations,tools/kepler-data and gateway archive,Full D1 and R2 transfer and restore missing,Retain previous objects and read mappings
+Backend/CoreMigration,legacy split consumers,baseline BOOKINGS_DB and kepler-data,Actual legacy split and data ownership need proof,Preserve old mappings until reconciliation
+.github/workflows/deploy-iumrah-backend.yml,release operator,Kepler preview workflow,No production traffic or approval,Keep previous workflow available and avoid concurrent writers
+.github/workflows/airline-price-monitors.yml,manual monitors,manual collector replacement pending,No verified replacement job,Leave manual and avoid overlap
+Sources and ClientConfigurator,Swift consumers,contracts 01-08,Check dynamic routes server pricing and role migration on devices,Keep existing endpoint until accepted

@@ -276,3 +276,22 @@ pub fn random_hex_32()->Option<String>{
     getrandom::getrandom(&mut bytes).ok()?;
     Some(bytes.iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join(""))
 }
+
+/// Stable retry for the same staff login and installation. Never persist the raw token.
+pub fn business_token(key: &str, cookie_hash: &str, proof_hash: &str) -> Option<String> {
+    let input = format!("kepler/business/device/v1:{cookie_hash}:{proof_hash}");
+    Some(URL_SAFE_NO_PAD.encode(mac(key, &input)?.finalize().into_bytes()))
+}
+
+/// Decode unpadded base64url from the private Business file endpoint.
+pub fn business_file(value: &str) -> Option<Vec<u8>> {
+    URL_SAFE_NO_PAD.decode(value).ok()
+}
+
+/// Verify an authenticated sandbox bridge envelope using a provider-specific key.
+pub fn bridge_verified(key:&str,route:&str,provider:&str,time:&str,body:&[u8],signature:&str)->bool{
+    if key.len()<32{return false}
+    let Some(mut h)=mac(key,&format!("kepler-bridge-v1\nsandbox\n{route}\n{provider}\n{time}\n"))else{return false};
+    h.update(body);
+    URL_SAFE_NO_PAD.decode(signature).is_ok_and(|s|h.verify_slice(&s).is_ok())
+}

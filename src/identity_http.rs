@@ -37,7 +37,12 @@ pub async fn dispatch(route: IdentityRoute, req: &Request, env: &Env) -> Result<
     }
     let storage = Storage::new(env);
     let cookie_header = req.headers().get("cookie")?.unwrap_or_default();
-    if route == IdentityRoute::StaffLogout { return clear_cookie(STAFF_COOKIE); }
+    if route == IdentityRoute::StaffLogout {
+        if let Some(token) = cookie(&cookie_header,STAFF_COOKIE) {
+            crate::business_http::logout(env,&token).await?;
+        }
+        return clear_cookie(STAFF_COOKIE);
+    }
     if route == IdentityRoute::StaffSession {
         let unauthorized = || response(401,json!({"authenticated":false}));
         let Some(token) = cookie(&cookie_header,STAFF_COOKIE) else { return unauthorized(); };
@@ -45,7 +50,7 @@ pub async fn dispatch(route: IdentityRoute, req: &Request, env: &Env) -> Result<
         let now = (js_sys::Date::now() / 1000.0) as u64;
         let Some(claims) = verify_staff_token(&token,&secret,now) else { return unauthorized(); };
         let Ok(version) = storage.staff_version().await else { return error(route,503,"IDENTITY_STORAGE_UNAVAILABLE"); };
-        if !staff_version_matches(&claims,version) { return unauthorized(); }
+        if !crate::business_http::active(env,&token).await? || !staff_version_matches(&claims,version) { return unauthorized(); }
         return response(200,json!({"authenticated":true,"user":{"login":claims.sub,"role":claims.role,"displayName":claims.display_name,"authenticatedAt":claims.authenticated_at}}));
     }
     let header = req.headers().get("authorization")?.unwrap_or_default();

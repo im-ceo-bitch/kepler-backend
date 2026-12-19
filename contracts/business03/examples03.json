@@ -1,0 +1,110 @@
+{
+  "groups": {
+    "requestID": "example-request-groups",
+    "revision": 0,
+    "name": "Safa Comfort",
+    "code": "#0021",
+    "start": 1900000000,
+    "end": 1900600000,
+    "cutoff": 1899900000,
+    "capacity": 50,
+    "terms": "version-1"
+  },
+  "clients": {
+    "requestID": "example-request-clients",
+    "revision": 0,
+    "name": "Example",
+    "kind": "adult",
+    "language": "ru",
+    "clientKey": "local-01",
+    "email": "test@example.invalid",
+    "phone": "",
+    "guardian": "",
+    "room": "together",
+    "reviewed": true
+  },
+  "bookings": {
+    "requestID": "example-request-bookings",
+    "revision": 0,
+    "group": "group-id",
+    "people": [
+      "client-id"
+    ]
+  },
+  "transition": {
+    "requestID": "example-request-transition",
+    "revision": 0,
+    "id": "booking-id",
+    "status": "confirmed"
+  },
+  "tasks": {
+    "requestID": "example-request-tasks",
+    "revision": 0,
+    "group": "group-id",
+    "title": "Review seats",
+    "due": 1899900000
+  },
+  "complete": {
+    "requestID": "example-request-complete",
+    "revision": 0,
+    "id": "task-id"
+  },
+  "documents": {
+    "requestID": "example-request-documents",
+    "revision": 0,
+    "booking": "booking-id",
+    "client": "client-id",
+    "label": "Visa"
+  },
+  "upload": {
+    "requestID": "example-request-upload",
+    "revision": 0,
+    "id": "document-id",
+    "content": "JVBERi0xLjQKJSVFT0Y"
+  },
+  "review": {
+    "requestID": "example-request-review",
+    "revision": 0,
+    "id": "document-id",
+    "status": "approved"
+  },
+  "invite": {
+    "requestID": "example-request-invite",
+    "revision": 0,
+    "booking": "booking-id",
+    "client": "client-id"
+  },
+  "withdraw": {
+    "requestID": "example-request-withdraw",
+    "revision": 0,
+    "booking": "booking-id",
+    "client": "client-id"
+  },
+  "participate": {
+    "booking": "booking-id",
+    "client": "client-id",
+    "token": "example-only"
+  },
+  "read": {
+    "requestID": "example-request-read",
+    "revision": 0,
+    "id": "notification-id"
+  },
+  "offers": {
+    "requestID": "example-request-offers",
+    "revision": 0,
+    "group": "group-id",
+    "people": [
+      "client-id"
+    ],
+    "tier": "comfort",
+    "rooms": 1,
+    "mode": "individual",
+    "previous": "previous-id"
+  },
+  "void-offer": {
+    "requestID": "example-request-void-offer",
+    "revision": 0,
+    "id": "offer-id"
+  }
+}

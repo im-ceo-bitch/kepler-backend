@@ -1,0 +1,37 @@
+{
+  "access": {
+    "password": "test-only-example"
+  },
+  "create": {
+    "name": "Example",
+    "slug": "example",
+    "requestID": "request-123456789"
+  },
+  "update": {
+    "version": 1,
+    "name": "Updated",
+    "slug": "example"
+  },
+  "save": {
+    "version": 0,
+    "draft": {
+      "name": "Example",
+      "country": "UZ",
+      "family": true
+    }
+  },
+  "invite": {
+    "email": "person@example.invalid",
+    "role": "viewer"
+  },
+  "accept": {
+    "token": "illustration-only"
+  },
+  "changeRole": {
+    "version": 2,
+    "role": "operator"
+  },
+  "revokeMember": {
+    "version": 3
+  }
+}

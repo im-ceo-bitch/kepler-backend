@@ -1,0 +1,19 @@
+{
+  "removed_in_mirror": 544,
+  "unchanged": 670,
+  "restored": 1214,
+  "source_unchanged": true,
+  "patch_exported": false,
+  "release": "BLOCKED",
+  "embedded_backend": {
+    "lattice-mobile-main-esim-store-004-build-fix-full.zip": 32,
+    "lattice-mobile-main-esim-store-006-cumulative-full.zip": 32
+  },
+  "dependencies": [
+    "INSTALL_UNIFIED_BACKEND/deploy-iumrah-backend.yml",
+    "Tests/Architecture/test_kelvin_core_merge.py",
+    "Tests/Architecture/test_kelvin_threads.py",
+    "Tests/Architecture/test_kelvin_voice.py",
+    "scripts/verify_root_identity.py"
+  ]
+}

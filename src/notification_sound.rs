@@ -1,5 +1,16 @@
 //! Device-scoped APNs sound preference contract. Not an APNs transport.
 //! Callers must authorize the device registration or checkout before writing.
+pub const BUSINESS_TOPIC: &str = "com.iumrah.root";
+pub const PILGRIM_TOPIC: &str = "com.iumrah.app";
+
+#[cfg(test)]
+#[test]
+fn independent_topics() {
+    assert_eq!(BUSINESS_TOPIC, "com.iumrah.root");
+    assert_eq!(PILGRIM_TOPIC, "com.iumrah.app");
+    assert_ne!(BUSINESS_TOPIC, PILGRIM_TOPIC);
+}
+
 pub const BRAND_NOTIFICATION_SOUND: &str = "iumrah-notification.wav";
 pub fn valid_mode(mode: &str) -> bool { matches!(mode, "iumrah" | "system") }
 pub fn valid_token(token: &str) -> bool { (32..=256).contains(&token.len()) && token.bytes().all(|b| b.is_ascii_hexdigit()) }

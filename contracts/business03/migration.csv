@@ -1,0 +1,71 @@
+method,path,operation,permission,auth,retry,status
+POST,/api/auth/staff/login,login,Configured superadmin,public,Manual login only,local fixture
+GET,/api/auth/staff/session,staffSession,Staff identity,staff,Read again,local fixture
+POST,/api/auth/staff/logout,logout,Clear cookie and revoke grant,staff,Repeatable,local fixture
+POST,/api/auth/staff/recovery/start,startRecovery,Owner only. Preview delivery disabled,public,No automatic retry,preview 503
+POST,/api/auth/staff/recovery/confirm,reset,Owner with one-time code,public,After timeout verify by login,local fixture
+POST,/api/admin/hotels/security/sessions/register,register,Staff with device proof,staff,Retry same cookie and installation proof,local fixture
+GET,/api/admin/hotels/security/sessions,sessions,Own sessions,staff device,Read again,local fixture
+GET,/api/admin/hotels/security/events,events,Own login events,staff device,Read again,local fixture
+DELETE,/api/admin/hotels/security/sessions/current,leave,Self,staff device,Read sessions before retry. 401 after self-revocation.,local fixture
+DELETE,/api/admin/hotels/security/sessions/others,revokeOthers,Primary,staff device,Read sessions before retry. 401 after self-revocation.,local fixture
+DELETE,/api/admin/hotels/security/sessions/{id},revoke,Self or primary,staff device,Read sessions before retry. 401 after self-revocation.,local fixture
+POST,/api/admin/hotels/security/sessions/{id}/approve,approve,Primary,staff device,Read sessions before retry. 401 after self-revocation.,local fixture
+POST,/api/business/v1/access,access,Personal,personal + device,See CONTRACT_02,local fixture
+GET,/api/business/v1/organizations,organizations,Member,personal + device,See CONTRACT_02,local fixture
+POST,/api/business/v1/organizations,create,Personal,personal + device,See CONTRACT_02,local fixture
+PATCH,/api/business/v1/organizations/{org},update,Owner or admin,personal + device,See CONTRACT_02,local fixture
+GET,/api/business/v1/organizations/{org}/draft,draft,Owner,personal + device,See CONTRACT_02,local fixture
+PUT,/api/business/v1/organizations/{org}/draft,save,Owner,personal + device,See CONTRACT_02,local fixture
+GET,/api/business/v1/organizations/{org}/team,team,Owner,personal + device,See CONTRACT_02,local fixture
+POST,/api/business/v1/organizations/{org}/invites,invite,Owner,personal + device,See CONTRACT_02,local fixture
+POST,/api/business/v1/accept,accept,Recipient,personal + device,See CONTRACT_02,local fixture
+PATCH,/api/business/v1/organizations/{org}/team/{id},changeRole,Owner,personal + device,See CONTRACT_02,local fixture
+POST,/api/business/v1/organizations/{org}/team/{id}/revoke,revokeMember,Owner,personal + device,See CONTRACT_02,local fixture
+GET,/api/business/v1/organizations/{org}/ops/overview,ops_get_overview,Member,personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/groups,ops_get_groups,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/calendar,ops_get_calendar,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/clients,ops_get_clients,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/tasks,ops_get_tasks,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/notifications,ops_get_notifications,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/history/{id},ops_get_history,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/roster/{id},ops_get_roster,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/bookings,ops_get_bookings,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/documents/{id},ops_get_documents,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/files/{id},ops_get_files,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/groups,ops_post_groups,"Admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/clients,ops_post_clients,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/bookings,ops_post_bookings,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/transition,ops_post_transition,Operator cancellation or manager,personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/tasks,ops_post_tasks,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/complete,ops_post_complete,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/documents,ops_post_documents,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/upload,ops_post_upload,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/review,ops_post_review,"Admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/invite,ops_post_invite,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/withdraw,ops_post_withdraw,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/participate,ops_post_participate,Authenticated recipient,personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/read,ops_post_read,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/offers,ops_get_offers,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/offers,ops_post_offers,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+POST,/api/business/v1/organizations/{org}/ops/void-offer,ops_post_void-offer,"Operator, admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/margin/{id},ops_get_margin,"Admin, owner",personal + device,CONTRACT_03,local fixture
+GET,/api/business/v1/organizations/{org}/ops/providers/{booking},bookingProviderStates,see contract,personal + device,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/internal/kepler/v1/rates,bridge_rates,see contract,service HMAC,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/internal/kepler/v1/claim,bridge_claim,see contract,service HMAC,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/internal/kepler/v1/event,bridge_event,see contract,service HMAC,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/internal/kepler/v1/observe,bridge_observe,see contract,service HMAC,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/internal/kepler/v1/monitor,bridge_monitor,see contract,service HMAC,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/internal/kepler/v1/tick,bridge_tick,see contract,service HMAC,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/internal/kepler/v1/archive,bridge_archive,see contract,service HMAC,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/internal/kepler/v1/status,bridge_status,see contract,service HMAC,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+GET,/api/admin/hotels/chats,staffThreads,see contract,staff device,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+GET,/api/admin/hotels/chats/{booking},staffChat,see contract,staff device,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+GET,/api/admin/hotels/chats/{booking}/messages,staffMessages,see contract,staff device,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/api/admin/hotels/chats/{booking}/messages,staffSend,see contract,staff device,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/api/admin/hotels/chats/{booking}/read,staffRead,see contract,staff device,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/api/admin/hotels/chats/{booking}/attachments,staffUpload,see contract,staff device,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+GET,/api/admin/hotels/chats/{booking}/media/{id},staffMedia,see contract,staff device,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/api/admin/hotels/push/devices,staffPushDevice,see contract,staff device,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+GET,/api/admin/hotels/push/status,staffPushStatus,see contract,staff device,CONTRACT_05_06 or CONTRACT_07_08,local fixture
+POST,/api/admin/hotels/push/test,staffPushTest,see contract,staff device,CONTRACT_05_06 or CONTRACT_07_08,disabled

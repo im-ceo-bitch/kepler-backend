@@ -1,0 +1,266 @@
+{
+  "contracts/business03/CONTRACT_01.md": {
+    "base": null,
+    "sha256": "6f602fd328d78747528b311d23251d0fe69d2c97de870cd76554a3e1a85a4a5a"
+  },
+  "contracts/business03/CONTRACT_02.md": {
+    "base": null,
+    "sha256": "03f33efea5110179960f277e946587339f02f7e1803fbccadec1874c75e76455"
+  },
+  "contracts/business03/CONTRACT_03.md": {
+    "base": null,
+    "sha256": "11c29639277136458ff9d8944346cc9a8e2768287c97ec0d139904c2203ccaae"
+  },
+  "contracts/business03/CONTRACT_04.md": {
+    "base": null,
+    "sha256": "aed764793ff216a605774b7de248aff487796728ec0534d37f2cd058cd2c1bc4"
+  },
+  "contracts/business03/CONTRACT_05_06.md": {
+    "base": null,
+    "sha256": "aefa0bfee6f8861442b459d8d329d07d4c1805ad7902a9a4c53c742d74409327"
+  },
+  "contracts/business03/CONTRACT_07_08.md": {
+    "base": null,
+    "sha256": "82dbadaaaf6b54eff8991f8c9893c8bd538833107b797787097eb3fa11da106e"
+  },
+  "contracts/business03/VERIFY_02.md": {
+    "base": null,
+    "sha256": "7e0a2848b3f2622e5017861dc751f99c23a104bd02aff4ec590e4f8668de9ac3"
+  },
+  "contracts/business03/client-inventory.csv": {
+    "base": null,
+    "sha256": "59549b23e913db244b6313fa0cc24d5fa4b24b30adeb8c0230268263a30c5ade"
+  },
+  "contracts/business03/examples.json": {
+    "base": null,
+    "sha256": "f871c29956a3288527d0f805d86daae36138e1107757ecdce72e96001825044a"
+  },
+  "contracts/business03/examples02.json": {
+    "base": null,
+    "sha256": "5c25f8e596b5dcdcffa1db043237b9b751ee8c2aa73817c4a5b83d0ad22f6dca"
+  },
+  "contracts/business03/examples03.json": {
+    "base": null,
+    "sha256": "0fd05f592abadfc63686e51a7944c9ee1a4a870106d2a7ca704a143b4f9f51c9"
+  },
+  "contracts/business03/legacy06.csv": {
+    "base": null,
+    "sha256": "9c388108fe60a76b35948672cb40aa8e83aceaccfcc0aff25648d060ca96d309"
+  },
+  "contracts/business03/migration.csv": {
+    "base": null,
+    "sha256": "a7a046bdde141e261378dbff0165ad500c5cea366d3b179a6d8c772f5c8c25f6"
+  },
+  "contracts/business03/openapi.yaml": {
+    "base": null,
+    "sha256": "c6bb2064bacb28f8de7e1ec09fa15f1cead10b3b88b947986bcd9c94729c8a99"
+  },
+  "contracts/business03/outstanding08.csv": {
+    "base": null,
+    "sha256": "32614fe129f4a51b8e1c8603e9c224dcb34342906f1643d2cedbaf9428f71ab8"
+  },
+  "contracts/business03/rehearsal08.json": {
+    "base": null,
+    "sha256": "2a690860b8ad8431f10a9449b5b8d5a090d2e2a8fa21f9780c45a6fdd95bd772"
+  },
+  "contracts/business03/scope08.json": {
+    "base": null,
+    "sha256": "cfb25b3037ed165c4a1d69dd7951ea587115fe356f48dda9d23ffcc943536bf0"
+  },
+  "crates/identity/src/lib.rs": {
+    "base": "345a52e37d666d9da9bd81b720198aea526748a9ddf80f70a99c7052c49166c7",
+    "sha256": "fbcedf7200a02e4b047eb0cb31346e6df4d9cdd5d9ce9d71c63ca4740f28523e"
+  },
+  "crates/pricing/src/business.rs": {
+    "base": null,
+    "sha256": "4eff78535090c1d0ee28b859e98d0a24c220585764e73f65b231f97217beda9b"
+  },
+  "crates/pricing/src/lib.rs": {
+    "base": "2cc1f7e8c774a785e9ea6590c3fc0d0fdb46f2946392112941fe1bf9642f37ef",
+    "sha256": "6492cbfc4a698f430c30c86190a4cc1a80ed570ac06c7773ba8a4b7df3e9c606"
+  },
+  "docs/business01.md": {
+    "base": null,
+    "sha256": "48f657eb3bf2e3a1fdde10cd944b9cb41c3cfe0133c305ced8be96ac3e8550ec"
+  },
+  "docs/business02.md": {
+    "base": null,
+    "sha256": "7e0a2848b3f2622e5017861dc751f99c23a104bd02aff4ec590e4f8668de9ac3"
+  },
+  "docs/business03.md": {
+    "base": null,
+    "sha256": "58868f71fe38692ffbba4e3ccb694a7905e0d328bcfef8b5cd1537c7d9fcb4a3"
+  },
+  "docs/business04.md": {
+    "base": null,
+    "sha256": "88ff47ad139d4349e1cad45d5c1f0ee4f0fff0e778662f4db454a6200d265a18"
+  },
+  "docs/business05.md": {
+    "base": null,
+    "sha256": "39ec0cf1ce5a29c6b6104b6facbeeaf53c65651f6f8ffee459e07513f8acad14"
+  },
+  "docs/business06.md": {
+    "base": null,
+    "sha256": "58e9a82232c1208d1a480b03abd91b092148e1dda82259c92f5bdf3b61a3b566"
+  },
+  "docs/business07.md": {
+    "base": null,
+    "sha256": "60c6de04712ff55fc6a69508a620a018eba5a6ccbf7c30f90a93a63885bfa16e"
+  },
+  "docs/business08.md": {
+    "base": null,
+    "sha256": "15d035f0ed4bf1d274dcc9506b8453a9c134cff9a94826d8418c96d2ecf60af5"
+  },
+  "migrations/baseline/BOOKINGS_DB.sql": {
+    "base": null,
+    "sha256": "a98764a2445c2b0e7f0af39b5143b53608b9b991826b38ae9b60403a404cca50"
+  },
+  "migrations/baseline/FLIGHTS_DB.sql": {
+    "base": null,
+    "sha256": "d875550ddfe49a7f5277f818696594f6fa0eafec6758a12aea98840c4f8dca0a"
+  },
+  "migrations/baseline/HOTELS_DB.sql": {
+    "base": null,
+    "sha256": "cdc935c6ff92821737395d13dc5ce23b5c617949172199366bac7c351295a24c"
+  },
+  "migrations/baseline/team.sql": {
+    "base": null,
+    "sha256": "a85c257145fb69d630e97335abc73a88e1e9b40cba0b4e08a531aece5ad6328d"
+  },
+  "migrations/business01.sql": {
+    "base": null,
+    "sha256": "90523a7cbbc828ebf66a32246ef0021cdaca782abe658ee3c3361ef7a037377c"
+  },
+  "migrations/business02.sql": {
+    "base": null,
+    "sha256": "26c4b9ff238290a7a51b095a9b489c90459367f8f61f028190fb4c18d8dfe499"
+  },
+  "migrations/business03.sql": {
+    "base": null,
+    "sha256": "c2a96a8f0b6e8a4729e7038529f3d6800afeea0953603a23cdc1608f3a14d353"
+  },
+  "migrations/business04.sql": {
+    "base": null,
+    "sha256": "1b4859d0f720c77c8f8620e8fd4967f33e0df3129ad6776b59cf917d10208d6d"
+  },
+  "migrations/business05.sql": {
+    "base": null,
+    "sha256": "a8eccbf620d66710b92242f8a12230137b0f44392f58feee79cd27578f4c13fb"
+  },
+  "migrations/business06.sql": {
+    "base": null,
+    "sha256": "cd421108cc6832c613697df49bc2c9b9d395644963b3e9e6cae312025e66e630"
+  },
+  "migrations/business07.sql": {
+    "base": null,
+    "sha256": "0cc85531e2d37395bce80d9aec7d1af4e00b5594a2332b8a7b1bd47901de0bf3"
+  },
+  "scripts/rehearse_business06.py": {
+    "base": null,
+    "sha256": "0bb3c01eea8680854ab744b7ee629197ca97739167588e854b4e21e2b170bfd0"
+  },
+  "scripts/rehearse_business08.py": {
+    "base": null,
+    "sha256": "f593c6303b44d0c0cb0faf61d1ebee6bee96adbf84f1ba30cca68c08058494b4"
+  },
+  "scripts/smoke_business01.py": {
+    "base": null,
+    "sha256": "01c6457bd5ed5fdb375d39fbd7ae0f2fa240ad378eeb14958caea966e2211cf6"
+  },
+  "scripts/smoke_business02.py": {
+    "base": null,
+    "sha256": "1722038178ff6a7296b8b0cf15a40aaee5d68e6910e5079ccd23421382fefa86"
+  },
+  "scripts/smoke_business03.py": {
+    "base": null,
+    "sha256": "40092fae3d9eb89259f8039ce8138353a37ae76ecd3b209f0938dd8d03b2b33f"
+  },
+  "scripts/smoke_business04.py": {
+    "base": null,
+    "sha256": "f3111b29057e1b54178f1722d4e4ab06c38a953ece432e12ca608681b4dace8e"
+  },
+  "scripts/smoke_business07.py": {
+    "base": null,
+    "sha256": "57c04ab430c0652d2628ad81a89b5ebb461e9e13e204dd33c75ff9300aba9366"
+  },
+  "scripts/smoke_business56.py": {
+    "base": null,
+    "sha256": "b653aa776a048310e7aba93c34cc6a65ec9443e76184f93712d64abb51d7df37"
+  },
+  "scripts/test_business01_sql.py": {
+    "base": null,
+    "sha256": "7974a213d318e6373efd64ee7216b3e5099905c906972d9b806f3e0940824da5"
+  },
+  "scripts/test_business02_sql.py": {
+    "base": null,
+    "sha256": "d7ab3980db9cc26c58913519853a4b406d8537d886541f1fd610ffde3640a87c"
+  },
+  "scripts/test_business03_sql.py": {
+    "base": null,
+    "sha256": "5ac45ff01cc7ec128232a111b446e21584477676a2f7cb2183dab5a43cb23bae"
+  },
+  "scripts/test_business04_sql.py": {
+    "base": null,
+    "sha256": "63bb184a0540da97c4261aa83daf16d37812dfb8fe512b08090c556a9457b536"
+  },
+  "scripts/test_business56_sql.py": {
+    "base": null,
+    "sha256": "8613cbee314b8ef31495c520f661e986a826e2dbe14d0f0d57115b253ffc7c18"
+  },
+  "scripts/test_business78.py": {
+    "base": null,
+    "sha256": "d3ec0458bee7ffcd099b4dc48639b9f165c9770f226e759806d3af6bdb5b3bf7"
+  },
+  "src/business_http.rs": {
+    "base": null,
+    "sha256": "2d83a884daf352b6ad686fad11dc8f62c70488e83502b6b3ca282194ad69de40"
+  },
+  "src/care_http.rs": {
+    "base": "7a2217fa07dc465fbd161645308c659c54bc24a381a117eb6b43fcce62131a3b",
+    "sha256": "f88c9a958b1d2d506ac784675867c229cf4cda1cfb283dd82d950ad5a552efae"
+  },
+  "src/gateway.rs": {
+    "base": null,
+    "sha256": "15712bebb74a467ba02737c560f013091f1a7613863ac37bc37de0cc26570c11"
+  },
+  "src/identity_http.rs": {
+    "base": "b2916b564727b7e76ee9524fef45dfeb8e8972039363af094ff614282343fb14",
+    "sha256": "e6abcee0598e9b10e4d50a4ef4510a648faf3e3d97e2eba1436c5f98b6bbb536"
+  },
+  "src/lib.rs": {
+    "base": "76acf5f7581306ef0e253ac0bb44d93b5e73418ad37fbd1b640201d28378dcdf",
+    "sha256": "5b1ec494e02277e426e154e992398795d708773215eae48ff82a1d7d270c265a"
+  },
+  "src/notification_sound.rs": {
+    "base": "14c1cff3c62058b2a0539df49abb496602b40099babe778d78233881689441d2",
+    "sha256": "348dc53fc7e572e6f3b3e1a852f2f09a76c91a9bd69b67efa2ca5fc9759ca965"
+  },
+  "src/operations.rs": {
+    "base": null,
+    "sha256": "a3742c95d48a430c3fdd39417e6c5f69aa72014eed7281bda630821bec7d32ea"
+  },
+  "src/organization_http.rs": {
+    "base": null,
+    "sha256": "b6c87de7912f106aa3f277989d98929d7d5fac3261d4734cbe302796390b3758"
+  },
+  "src/staff_inbox.rs": {
+    "base": null,
+    "sha256": "aac2e43f9c0fdb84021fb25caeec814f2c70e69610d6a86c1e00602be654af1a"
+  },
+  "src/staff_login_http.rs": {
+    "base": "ae497bf3623aaefec5b16f81ad239ff926f33ed453ce6cbf305ed06f6833fdfb",
+    "sha256": "5e17931013616a131f43c9fb56770bd6dca43afa34c1edfbb16110f6f3f11c20"
+  },
+  "tools/kepler-data/Cargo.lock": {
+    "base": null,
+    "sha256": "86f9e5e0e9e518b359bca36248d615e032ec386082b1982015b6de99ac9d32d9"
+  },
+  "tools/kepler-data/Cargo.toml": {
+    "base": null,
+    "sha256": "c47460f35dfcae3f61905c2898af34911f893097692a1f89b671d3f172a6136a"
+  },
+  "tools/kepler-data/src/main.rs": {
+    "base": null,
+    "sha256": "69955b2f53815555e3131799220893857013b51de09da224d6e20f5d98561a6d"
+  }
+}

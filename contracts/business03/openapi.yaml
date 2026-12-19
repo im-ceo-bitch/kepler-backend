@@ -1,0 +1,3372 @@
+openapi: 3.0.3
+info:
+  title: Kepler Business 01–08 · Local
+  version: 0.8.0+c7ecc68549b8
+  description: Local fixtures only. Legacy staff separate from personal organizational
+    access. UTC epoch seconds in v1.
+paths:
+  /api/auth/staff/login:
+    post:
+      operationId: login
+      summary: Configured superadmin
+      description: Manual login only
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  login:
+                    type: string
+                  role:
+                    type: string
+                  ok: &id001
+                    type: boolean
+                required:
+                - login
+                - role
+                - ok
+          headers:
+            Set-Cookie:
+              description: iumrah_staff_session, Secure, HttpOnly, SameSite=Lax, Max-Age=604800
+              schema:
+                type: string
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                login:
+                  type: string
+                password:
+                  type: string
+              required:
+              - login
+              - password
+  /api/auth/staff/session:
+    get:
+      operationId: staffSession
+      summary: Staff identity
+      description: Read again
+      security:
+      - staff: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  authenticated: *id001
+                  user:
+                    type: object
+                    properties:
+                      login:
+                        type: string
+                      role:
+                        type: string
+                      displayName:
+                        type: string
+                      authenticatedAt: &id002
+                        type: integer
+                    required:
+                    - login
+                    - role
+                    - displayName
+                    - authenticatedAt
+                required:
+                - authenticated
+                - user
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+  /api/auth/staff/logout:
+    post:
+      operationId: logout
+      summary: Clear cookie and revoke grant
+      description: Repeatable
+      security:
+      - staff: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: &id003
+                type: object
+                properties:
+                  ok: *id001
+                required:
+                - ok
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+  /api/auth/staff/recovery/start:
+    post:
+      operationId: startRecovery
+      summary: Owner only. Preview delivery disabled
+      description: No automatic retry
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challengeID:
+                    type: string
+                  ok: *id001
+                  expiresIn: *id002
+                required:
+                - challengeID
+                - ok
+                - expiresIn
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+              required:
+              - email
+  /api/auth/staff/recovery/confirm:
+    post:
+      operationId: reset
+      summary: Owner with one-time code
+      description: After timeout verify by login
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: *id003
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                challengeID:
+                  type: string
+                code:
+                  type: string
+                password:
+                  type: string
+              required:
+              - email
+              - challengeID
+              - code
+              - password
+  /api/admin/hotels/security/sessions/register:
+    post:
+      operationId: register
+      summary: Staff with device proof
+      description: Retry same cookie and installation proof
+      security:
+      - staff: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema: &id005
+                type: object
+                properties:
+                  sessionToken:
+                    type: string
+                  currentSession: &id006
+                    type: object
+                    properties:
+                      deviceName:
+                        type: string
+                      deviceModel:
+                        type: string
+                      hardwareIdentifier:
+                        type: string
+                      platform:
+                        type: string
+                      osName:
+                        type: string
+                      osVersion:
+                        type: string
+                      appVersion:
+                        type: string
+                      appBuild:
+                        type: string
+                      locale:
+                        type: string
+                      timeZone:
+                        type: string
+                      id:
+                        type: string
+                      deviceID:
+                        type: string
+                      city:
+                        type: string
+                      countryCode:
+                        type: string
+                      trustLevel:
+                        type: string
+                      isCurrent: *id001
+                      isPrimary: *id001
+                      trusted: *id001
+                      createdAt: &id004
+                        type: string
+                        format: date-time
+                      lastActiveAt: *id004
+                      expiresAt: *id004
+                    required:
+                    - deviceName
+                    - deviceModel
+                    - hardwareIdentifier
+                    - platform
+                    - osName
+                    - osVersion
+                    - appVersion
+                    - appBuild
+                    - locale
+                    - timeZone
+                    - id
+                    - deviceID
+                    - city
+                    - countryCode
+                    - trustLevel
+                    - isCurrent
+                    - isPrimary
+                    - trusted
+                    - createdAt
+                    - lastActiveAt
+                    - expiresAt
+                  ok: *id001
+                required:
+                - sessionToken
+                - currentSession
+                - ok
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+        '200':
+          description: Same grant retry
+          content:
+            application/json:
+              schema: *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deviceName:
+                  type: string
+                deviceModel:
+                  type: string
+                hardwareIdentifier:
+                  type: string
+                platform:
+                  type: string
+                osName:
+                  type: string
+                osVersion:
+                  type: string
+                appVersion:
+                  type: string
+                appBuild:
+                  type: string
+                locale:
+                  type: string
+                timeZone:
+                  type: string
+                installationID:
+                  type: string
+                  pattern: ^[a-zA-Z0-9-]{20,80}$
+                installationSecret:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_-]{32,180}$
+              required:
+              - installationID
+              - installationSecret
+  /api/admin/hotels/security/sessions:
+    get:
+      operationId: sessions
+      summary: Own sessions
+      description: Read again
+      security:
+      - staff: []
+        device: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  currentSessionID:
+                    type: string
+                  policy:
+                    type: string
+                  ok: *id001
+                  inactivityDays: *id002
+                  sessions:
+                    type: array
+                    items: *id006
+                required:
+                - currentSessionID
+                - policy
+                - ok
+                - inactivityDays
+                - sessions
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+  /api/admin/hotels/security/events:
+    get:
+      operationId: events
+      summary: Own login events
+      description: Read again
+      security:
+      - staff: []
+        device: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  currentSessionID:
+                    type: string
+                  ok: *id001
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        deviceName:
+                          type: string
+                        deviceModel:
+                          type: string
+                        hardwareIdentifier:
+                          type: string
+                        platform:
+                          type: string
+                        osName:
+                          type: string
+                        osVersion:
+                          type: string
+                        appVersion:
+                          type: string
+                        appBuild:
+                          type: string
+                        locale:
+                          type: string
+                        timeZone:
+                          type: string
+                        id:
+                          type: string
+                        deviceID:
+                          type: string
+                        city:
+                          type: string
+                        countryCode:
+                          type: string
+                        sessionID:
+                          type: string
+                        isCurrent: *id001
+                        createdAt: *id004
+                      required:
+                      - deviceName
+                      - deviceModel
+                      - hardwareIdentifier
+                      - platform
+                      - osName
+                      - osVersion
+                      - appVersion
+                      - appBuild
+                      - locale
+                      - timeZone
+                      - id
+                      - deviceID
+                      - city
+                      - countryCode
+                      - sessionID
+                      - isCurrent
+                      - createdAt
+                required:
+                - currentSessionID
+                - ok
+                - events
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 8
+  /api/admin/hotels/security/sessions/current:
+    delete:
+      operationId: leave
+      summary: Self
+      description: Read sessions before retry. 401 after self-revocation.
+      security:
+      - staff: []
+        device: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: &id007
+                type: object
+                properties:
+                  ok: *id001
+                  signedOut: *id001
+                required:
+                - ok
+                - signedOut
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+  /api/admin/hotels/security/sessions/others:
+    delete:
+      operationId: revokeOthers
+      summary: Primary
+      description: Read sessions before retry. 401 after self-revocation.
+      security:
+      - staff: []
+        device: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: *id007
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+  /api/admin/hotels/security/sessions/{id}:
+    delete:
+      operationId: revoke
+      summary: Self or primary
+      description: Read sessions before retry. 401 after self-revocation.
+      security:
+      - staff: []
+        device: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: *id007
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+  /api/admin/hotels/security/sessions/{id}/approve:
+    post:
+      operationId: approve
+      summary: Primary
+      description: Read sessions before retry. 401 after self-revocation.
+      security:
+      - staff: []
+        device: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema: *id007
+        default:
+          description: 400/401/403/404/405/413/429/503. Session 401 can return authenticated=false.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  ok: *id001
+                  authenticated: *id001
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+  /api/business/v1/access:
+    post:
+      operationId: access
+      summary: Personal
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  account:
+                    type: object
+                    properties:
+                      uid:
+                        type: string
+                      until_s:
+                        type: integer
+                    required:
+                    - uid
+                    - until_s
+                required:
+                - ok
+                - account
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+              required:
+              - password
+            example:
+              password: test-only-example
+      parameters: []
+  /api/business/v1/organizations:
+    get:
+      operationId: organizations
+      summary: Member
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        slug:
+                          type: string
+                        version:
+                          type: integer
+                        legal:
+                          type: string
+                        role:
+                          type: string
+                      required:
+                      - id
+                      - name
+                      - slug
+                      - version
+                      - legal
+                      - role
+                required:
+                - ok
+                - items
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      parameters: []
+    post:
+      operationId: create
+      summary: Personal
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        slug:
+                          type: string
+                        version:
+                          type: integer
+                        legal:
+                          type: string
+                      required:
+                      - id
+                      - name
+                      - slug
+                      - version
+                      - legal
+                required:
+                - ok
+                - items
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                slug:
+                  type: string
+                requestID:
+                  type: string
+              required:
+              - name
+              - slug
+              - requestID
+            example:
+              name: Example
+              slug: example
+              requestID: request-123456789
+      parameters: []
+  /api/business/v1/organizations/{org}:
+    patch:
+      operationId: update
+      summary: Owner or admin
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        slug:
+                          type: string
+                        version:
+                          type: integer
+                        legal:
+                          type: string
+                      required:
+                      - id
+                      - name
+                      - slug
+                      - version
+                      - legal
+                required:
+                - ok
+                - items
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                name:
+                  type: string
+                slug:
+                  type: string
+              required:
+              - version
+              - name
+              - slug
+            example:
+              version: 1
+              name: Updated
+              slug: example
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema:
+          type: string
+  /api/business/v1/organizations/{org}/draft:
+    get:
+      operationId: draft
+      summary: Owner
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        version:
+                          type: integer
+                        payload:
+                          type: object
+                      required:
+                      - version
+                      - payload
+                required:
+                - ok
+                - items
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: save
+      summary: Owner
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        version:
+                          type: integer
+                      required:
+                      - version
+                required:
+                - ok
+                - items
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                draft:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    country:
+                      type: string
+                  required:
+                  - name
+                  - country
+              required:
+              - version
+              - draft
+            example:
+              version: 0
+              draft:
+                name: Example
+                country: UZ
+                family: true
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema:
+          type: string
+  /api/business/v1/organizations/{org}/team:
+    get:
+      operationId: team
+      summary: Owner
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        recipient:
+                          type: string
+                        role:
+                          type: string
+                        member:
+                          type: string
+                          nullable: true
+                        expiry:
+                          type: integer
+                        version:
+                          type: integer
+                      required:
+                      - id
+                      - recipient
+                      - role
+                      - member
+                      - expiry
+                      - version
+                required:
+                - ok
+                - items
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema:
+          type: string
+  /api/business/v1/organizations/{org}/invites:
+    post:
+      operationId: invite
+      summary: Owner
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        role:
+                          type: string
+                        expiry:
+                          type: integer
+                        version:
+                          type: integer
+                      required:
+                      - id
+                      - role
+                      - expiry
+                      - version
+                  invitationToken:
+                    type: string
+                required:
+                - ok
+                - items
+                - invitationToken
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                role:
+                  type: string
+              required:
+              - email
+              - role
+            example:
+              email: person@example.invalid
+              role: viewer
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema:
+          type: string
+  /api/business/v1/accept:
+    post:
+      operationId: accept
+      summary: Recipient
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        org:
+                          type: string
+                        role:
+                          type: string
+                        version:
+                          type: integer
+                      required:
+                      - id
+                      - org
+                      - role
+                      - version
+                required:
+                - ok
+                - items
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+              required:
+              - token
+            example:
+              token: illustration-only
+      parameters: []
+  /api/business/v1/organizations/{org}/team/{id}:
+    patch:
+      operationId: changeRole
+      summary: Owner
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        role:
+                          type: string
+                        version:
+                          type: integer
+                      required:
+                      - id
+                      - role
+                      - version
+                required:
+                - ok
+                - items
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+                role:
+                  type: string
+              required:
+              - version
+              - role
+            example:
+              version: 2
+              role: operator
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+  /api/business/v1/organizations/{org}/team/{id}/revoke:
+    post:
+      operationId: revokeMember
+      summary: Owner
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Local success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        version:
+                          type: integer
+                      required:
+                      - id
+                      - version
+                required:
+                - ok
+                - items
+        default:
+          description: 400, 401, 403, 409, 413, 429, 503
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: integer
+              required:
+              - version
+            example:
+              version: 3
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+  /api/business/v1/organizations/{org}/ops/overview:
+    get:
+      operationId: ops_get_overview
+      summary: Member
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: &id009
+          type: string
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: &id010
+                    type: boolean
+                  revision: &id008
+                    type: integer
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+  /api/business/v1/organizations/{org}/ops/groups:
+    get:
+      operationId: ops_get_groups
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+    post:
+      operationId: ops_post_groups
+      summary: Admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                name: *id009
+                code: *id009
+                start: *id008
+                end: *id008
+                cutoff: *id008
+                capacity: *id008
+                terms: *id009
+              required:
+              - requestID
+              - revision
+              - name
+              - code
+              - start
+              - end
+              - cutoff
+              - capacity
+              - terms
+            example:
+              requestID: example-request-groups
+              revision: 0
+              name: Safa Comfort
+              code: '#0021'
+              start: 1900000000
+              end: 1900600000
+              cutoff: 1899900000
+              capacity: 50
+              terms: version-1
+  /api/business/v1/organizations/{org}/ops/calendar:
+    get:
+      operationId: ops_get_calendar
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+  /api/business/v1/organizations/{org}/ops/clients:
+    get:
+      operationId: ops_get_clients
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+    post:
+      operationId: ops_post_clients
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                name: *id009
+                kind: *id009
+                language: *id009
+                clientKey: *id009
+                email: *id009
+                phone: *id009
+                guardian: *id009
+                room: *id009
+                reviewed: *id010
+              required:
+              - requestID
+              - revision
+              - name
+              - kind
+              - language
+              - clientKey
+              - reviewed
+            example:
+              requestID: example-request-clients
+              revision: 0
+              name: Example
+              kind: adult
+              language: ru
+              clientKey: local-01
+              email: test@example.invalid
+              phone: ''
+              guardian: ''
+              room: together
+              reviewed: true
+  /api/business/v1/organizations/{org}/ops/tasks:
+    get:
+      operationId: ops_get_tasks
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+    post:
+      operationId: ops_post_tasks
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                group: *id009
+                title: *id009
+                due: *id008
+              required:
+              - requestID
+              - revision
+              - group
+              - title
+              - due
+            example:
+              requestID: example-request-tasks
+              revision: 0
+              group: group-id
+              title: Review seats
+              due: 1899900000
+  /api/business/v1/organizations/{org}/ops/notifications:
+    get:
+      operationId: ops_get_notifications
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+  /api/business/v1/organizations/{org}/ops/history/{id}:
+    get:
+      operationId: ops_get_history
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      - in: path
+        name: id
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+  /api/business/v1/organizations/{org}/ops/roster/{id}:
+    get:
+      operationId: ops_get_roster
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      - in: path
+        name: id
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+  /api/business/v1/organizations/{org}/ops/bookings:
+    get:
+      operationId: ops_get_bookings
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+    post:
+      operationId: ops_post_bookings
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                group: *id009
+                people:
+                  type: array
+                  items: *id009
+                offer: *id009
+              required:
+              - requestID
+              - revision
+              - group
+              - people
+            example:
+              requestID: example-request-bookings
+              revision: 0
+              group: group-id
+              people:
+              - client-id
+  /api/business/v1/organizations/{org}/ops/documents/{id}:
+    get:
+      operationId: ops_get_documents
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      - in: path
+        name: id
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+  /api/business/v1/organizations/{org}/ops/files/{id}:
+    get:
+      operationId: ops_get_files
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      - in: path
+        name: id
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  mime: *id009
+                  content: *id009
+                required:
+                - ok
+                - revision
+                - mime
+                - content
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+  /api/business/v1/organizations/{org}/ops/transition:
+    post:
+      operationId: ops_post_transition
+      summary: Operator cancellation or manager
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                id: *id009
+                status: *id009
+              required:
+              - requestID
+              - revision
+              - id
+              - status
+            example:
+              requestID: example-request-transition
+              revision: 0
+              id: booking-id
+              status: confirmed
+  /api/business/v1/organizations/{org}/ops/complete:
+    post:
+      operationId: ops_post_complete
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                id: *id009
+              required:
+              - requestID
+              - revision
+              - id
+            example:
+              requestID: example-request-complete
+              revision: 0
+              id: task-id
+  /api/business/v1/organizations/{org}/ops/documents:
+    post:
+      operationId: ops_post_documents
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                booking: *id009
+                client: *id009
+                label: *id009
+              required:
+              - requestID
+              - revision
+              - booking
+              - client
+              - label
+            example:
+              requestID: example-request-documents
+              revision: 0
+              booking: booking-id
+              client: client-id
+              label: Visa
+  /api/business/v1/organizations/{org}/ops/upload:
+    post:
+      operationId: ops_post_upload
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                id: *id009
+                content: *id009
+              required:
+              - requestID
+              - revision
+              - id
+              - content
+            example:
+              requestID: example-request-upload
+              revision: 0
+              id: document-id
+              content: JVBERi0xLjQKJSVFT0Y
+  /api/business/v1/organizations/{org}/ops/review:
+    post:
+      operationId: ops_post_review
+      summary: Admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                id: *id009
+                status: *id009
+              required:
+              - requestID
+              - revision
+              - id
+              - status
+            example:
+              requestID: example-request-review
+              revision: 0
+              id: document-id
+              status: approved
+  /api/business/v1/organizations/{org}/ops/invite:
+    post:
+      operationId: ops_post_invite
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                  token: *id009
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                booking: *id009
+                client: *id009
+              required:
+              - requestID
+              - revision
+              - booking
+              - client
+            example:
+              requestID: example-request-invite
+              revision: 0
+              booking: booking-id
+              client: client-id
+  /api/business/v1/organizations/{org}/ops/withdraw:
+    post:
+      operationId: ops_post_withdraw
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                booking: *id009
+                client: *id009
+              required:
+              - requestID
+              - revision
+              - booking
+              - client
+            example:
+              requestID: example-request-withdraw
+              revision: 0
+              booking: booking-id
+              client: client-id
+  /api/business/v1/organizations/{org}/ops/participate:
+    post:
+      operationId: ops_post_participate
+      summary: Authenticated recipient
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  accepted: *id010
+                required:
+                - ok
+                - accepted
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                booking: *id009
+                client: *id009
+                token: *id009
+              required:
+              - booking
+              - client
+              - token
+            example:
+              booking: booking-id
+              client: client-id
+              token: example-only
+  /api/business/v1/organizations/{org}/ops/read:
+    post:
+      operationId: ops_post_read
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_03
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                id: *id009
+              required:
+              - requestID
+              - revision
+              - id
+            example:
+              requestID: example-request-read
+              revision: 0
+              id: notification-id
+  /api/business/v1/organizations/{org}/ops/offers:
+    get:
+      operationId: ops_get_offers
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  updatedAt:
+                    type: integer
+                    nullable: true
+                  data:
+                    type: array
+                    items:
+                      type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - updatedAt
+                - data
+        default:
+          description: See CONTRACT_04
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+    post:
+      operationId: ops_post_offers
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_04
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                group: *id009
+                people:
+                  type: array
+                  items: *id009
+                tier: *id009
+                rooms: *id008
+                mode: *id009
+                previous: *id009
+              required:
+              - requestID
+              - revision
+              - group
+              - people
+              - tier
+              - rooms
+              - mode
+            example:
+              requestID: example-request-offers
+              revision: 0
+              group: group-id
+              people:
+              - client-id
+              tier: comfort
+              rooms: 1
+              mode: individual
+              previous: previous-id
+  /api/business/v1/organizations/{org}/ops/void-offer:
+    post:
+      operationId: ops_post_void-offer
+      summary: Operator, admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  id: *id009
+                  replayed: *id010
+                required:
+                - ok
+                - revision
+                - id
+                - replayed
+        default:
+          description: See CONTRACT_04
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requestID: *id009
+                revision: *id008
+                id: *id009
+              required:
+              - requestID
+              - revision
+              - id
+            example:
+              requestID: example-request-void-offer
+              revision: 0
+              id: offer-id
+  /api/business/v1/organizations/{org}/ops/margin/{id}:
+    get:
+      operationId: ops_get_margin
+      summary: Admin, owner
+      parameters:
+      - in: path
+        name: org
+        required: true
+        schema: *id009
+      - in: path
+        name: id
+        required: true
+        schema: *id009
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: *id010
+                  revision: *id008
+                  asOf: *id008
+                  data:
+                    type: object
+                required:
+                - ok
+                - revision
+                - asOf
+                - data
+        default:
+          description: See CONTRACT_04
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: *id009
+                required:
+                - error
+  /api/business/v1/organizations/{org}/ops/providers/{booking}:
+    get:
+      operationId: bookingProviderStates
+      parameters:
+      - name: org
+        required: true
+        schema:
+          type: string
+        in: path
+      - name: booking
+        required: true
+        schema:
+          type: string
+        in: path
+      security:
+      - personal: []
+        deviceID: []
+        deviceSecret: []
+      responses: &id011
+        '200':
+          description: Success
+        default:
+          description: Rejected request or service error
+  /internal/kepler/v1/rates:
+    post:
+      operationId: bridge_rates
+      description: Internal signed sandbox request. See CONTRACT_05_06.md and scripts/smoke_business56.py.
+      security:
+      - &id012
+        X-Provider: []
+        X-Timestamp: []
+        X-Signature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - environment
+              properties:
+                environment:
+                  type: string
+                  enum:
+                  - sandbox
+      responses: *id011
+  /internal/kepler/v1/claim:
+    post:
+      operationId: bridge_claim
+      description: Internal signed sandbox request. See CONTRACT_05_06.md and scripts/smoke_business56.py.
+      security:
+      - *id012
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - environment
+              properties:
+                environment:
+                  type: string
+                  enum:
+                  - sandbox
+      responses: *id011
+  /internal/kepler/v1/event:
+    post:
+      operationId: bridge_event
+      description: Internal signed sandbox request. See CONTRACT_05_06.md and scripts/smoke_business56.py.
+      security:
+      - *id012
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - environment
+              properties:
+                environment:
+                  type: string
+                  enum:
+                  - sandbox
+      responses: *id011
+  /internal/kepler/v1/observe:
+    post:
+      operationId: bridge_observe
+      description: Internal signed sandbox request. See CONTRACT_05_06.md and scripts/smoke_business56.py.
+      security:
+      - *id012
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - environment
+              properties:
+                environment:
+                  type: string
+                  enum:
+                  - sandbox
+      responses: *id011
+  /internal/kepler/v1/monitor:
+    post:
+      operationId: bridge_monitor
+      description: Internal signed sandbox request. See CONTRACT_05_06.md and scripts/smoke_business56.py.
+      security:
+      - *id012
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - environment
+              properties:
+                environment:
+                  type: string
+                  enum:
+                  - sandbox
+      responses: *id011
+  /internal/kepler/v1/tick:
+    post:
+      operationId: bridge_tick
+      description: Internal signed sandbox request. See CONTRACT_05_06.md and scripts/smoke_business56.py.
+      security: &id013
+      - *id012
+      requestBody: &id014
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - environment
+              properties:
+                environment:
+                  type: string
+                  enum:
+                  - sandbox
+      responses: *id011
+  /internal/kepler/v1/archive:
+    post:
+      operationId: bridge_archive
+      description: Internal signed sandbox request. See CONTRACT_05_06.md and scripts/smoke_business56.py.
+      security:
+      - *id012
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - environment
+              properties:
+                environment:
+                  type: string
+                  enum:
+                  - sandbox
+      responses: *id011
+  /internal/kepler/v1/status:
+    post:
+      operationId: bridge_status
+      description: Signed maintenance, local only. See CONTRACT_07_08.md.
+      security: *id013
+      requestBody: *id014
+      responses: *id011
+  /api/admin/hotels/chats:
+    get:
+      operationId: staffThreads
+      parameters: []
+      security:
+      - staff: []
+        device: []
+      responses:
+        default:
+          description: Error. See CONTRACT_07_08.md.
+        '200':
+          description: Success
+      description: Local, legacy superadmin only. See CONTRACT_07_08.md.
+  /api/admin/hotels/chats/{booking}:
+    get:
+      operationId: staffChat
+      parameters:
+      - name: booking
+        required: true
+        schema:
+          type: string
+        in: path
+      - in: query
+        name: after
+        schema:
+          type: string
+      - in: query
+        name: scope
+        schema:
+          type: string
+      security:
+      - staff: []
+        device: []
+      responses:
+        default:
+          description: Error. See CONTRACT_07_08.md.
+        '200':
+          description: Success
+      description: Local, legacy superadmin only. See CONTRACT_07_08.md.
+  /api/admin/hotels/chats/{booking}/messages:
+    get:
+      operationId: staffMessages
+      parameters:
+      - name: booking
+        required: true
+        schema:
+          type: string
+        in: path
+      - in: query
+        name: after
+        schema:
+          type: string
+      - in: query
+        name: scope
+        schema:
+          type: string
+      security:
+      - staff: []
+        device: []
+      responses:
+        default:
+          description: Error. See CONTRACT_07_08.md.
+        '200':
+          description: Success
+      description: Local, legacy superadmin only. See CONTRACT_07_08.md.
+    post:
+      operationId: staffSend
+      parameters:
+      - name: booking
+        required: true
+        schema:
+          type: string
+        in: path
+      security:
+      - staff: []
+        device: []
+      responses:
+        default:
+          description: Error. See CONTRACT_07_08.md.
+        '200':
+          description: Success
+        '201':
+          description: Message created
+      description: Local, legacy superadmin only. See CONTRACT_07_08.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - body
+              - clientMessageID
+              properties:
+                body:
+                  type: string
+                clientMessageID:
+                  type: string
+  /api/admin/hotels/chats/{booking}/read:
+    post:
+      operationId: staffRead
+      parameters:
+      - name: booking
+        required: true
+        schema:
+          type: string
+        in: path
+      - in: query
+        name: through
+        schema:
+          type: string
+      - in: query
+        name: scope
+        schema:
+          type: string
+      security:
+      - staff: []
+        device: []
+      responses:
+        default:
+          description: Error. See CONTRACT_07_08.md.
+        '200':
+          description: Success
+      description: Local, legacy superadmin only. See CONTRACT_07_08.md.
+  /api/admin/hotels/chats/{booking}/attachments:
+    post:
+      operationId: staffUpload
+      parameters:
+      - name: booking
+        required: true
+        schema:
+          type: string
+        in: path
+      security:
+      - staff: []
+        device: []
+      responses:
+        default:
+          description: Error. See CONTRACT_07_08.md.
+        '201':
+          description: Message created
+      description: Local, legacy superadmin only. See CONTRACT_07_08.md.
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+  /api/admin/hotels/chats/{booking}/media/{id}:
+    get:
+      operationId: staffMedia
+      parameters:
+      - name: booking
+        required: true
+        schema:
+          type: string
+        in: path
+      - name: id
+        required: true
+        schema:
+          type: string
+        in: path
+      security:
+      - staff: []
+        device: []
+      responses:
+        default:
+          description: Error. See CONTRACT_07_08.md.
+        '200':
+          description: Success
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+      description: Local, legacy superadmin only. See CONTRACT_07_08.md.
+  /api/admin/hotels/push/devices:
+    post:
+      operationId: staffPushDevice
+      parameters: []
+      security:
+      - staff: []
+        device: []
+      responses:
+        default:
+          description: Error. See CONTRACT_07_08.md.
+        '200':
+          description: Success
+      description: Local, legacy superadmin only. See CONTRACT_07_08.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - deviceToken
+              - environment
+              - soundMode
+              properties:
+                deviceToken:
+                  type: string
+                environment:
+                  type: string
+                soundMode:
+                  type: string
+  /api/admin/hotels/push/status:
+    get:
+      operationId: staffPushStatus
+      parameters: []
+      security:
+      - staff: []
+        device: []
+      responses:
+        default:
+          description: Error. See CONTRACT_07_08.md.
+        '200':
+          description: Success
+      description: Local, legacy superadmin only. See CONTRACT_07_08.md.
+  /api/admin/hotels/push/test:
+    post:
+      operationId: staffPushTest
+      parameters: []
+      security:
+      - staff: []
+        device: []
+      responses:
+        default:
+          description: Error. See CONTRACT_07_08.md.
+        '503':
+          description: Delivery disabled
+      description: Local, legacy superadmin only. See CONTRACT_07_08.md.
+components:
+  securitySchemes:
+    staff:
+      type: apiKey
+      in: cookie
+      name: iumrah_staff_session
+    device:
+      type: apiKey
+      in: header
+      name: X-Iumrah-Business-Session
+    personal:
+      type: http
+      scheme: bearer
+    deviceID:
+      type: apiKey
+      in: header
+      name: X-Iumrah-Device-ID
+    deviceSecret:
+      type: apiKey
+      in: header
+      name: X-Iumrah-Device-Secret
+    X-Provider:
+      type: apiKey
+      name: X-Provider
+      in: header
+    X-Timestamp:
+      type: apiKey
+      name: X-Timestamp
+      in: header
+    X-Signature:
+      type: apiKey
+      name: X-Signature
+      in: header

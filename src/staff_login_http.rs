@@ -29,6 +29,7 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
  // Reject a credential rotated during verification; session reads also check version.
  if db.prepare(STATE).first::<State>(None).await?!=state{return err(401,"INVALID_CREDENTIALS");}
  let token=create_staff_token(&configured_login,version,&secret,js_sys::Date::now() as u64).ok_or_else(||worker::Error::RustError("staff signing unavailable".into()))?;
+ if crate::business_http::enabled(env){crate::business_http::issue(env,&token).await?;}
  let mut result=Response::from_json(&json!({"ok":true,"role":"superadmin","login":configured_login}))?;
  result.headers_mut().set("set-cookie",&format!("{STAFF_COOKIE}={token}; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax"))?;Ok(result)
 }

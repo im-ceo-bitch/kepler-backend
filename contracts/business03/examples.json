@@ -1,0 +1,99 @@
+{
+  "request": {
+    "deviceName": "Test",
+    "deviceModel": "",
+    "hardwareIdentifier": "",
+    "platform": "iOS",
+    "osName": "",
+    "osVersion": "",
+    "appVersion": "",
+    "appBuild": "",
+    "locale": "ru",
+    "timeZone": "Asia/Tashkent",
+    "installationID": "00000000-0000-4000-8000-000000000001",
+    "installationSecret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "registration": {
+    "ok": true,
+    "sessionToken": "synthetic-only",
+    "currentSession": {
+      "deviceName": "Test",
+      "deviceModel": "",
+      "hardwareIdentifier": "",
+      "platform": "iOS",
+      "osName": "",
+      "osVersion": "",
+      "appVersion": "",
+      "appBuild": "",
+      "locale": "ru",
+      "timeZone": "Asia/Tashkent",
+      "id": "session-test",
+      "deviceID": "device-test",
+      "city": "",
+      "countryCode": "",
+      "trustLevel": "primary",
+      "isCurrent": true,
+      "isPrimary": true,
+      "trusted": true,
+      "createdAt": "2026-12-19T08:00:00Z",
+      "lastActiveAt": "2026-12-19T08:00:00Z",
+      "expiresAt": "2026-12-26T08:00:00Z"
+    }
+  },
+  "sessions": {
+    "ok": true,
+    "currentSessionID": "session-test",
+    "sessions": [
+      {
+        "deviceName": "Test",
+        "deviceModel": "",
+        "hardwareIdentifier": "",
+        "platform": "iOS",
+        "osName": "",
+        "osVersion": "",
+        "appVersion": "",
+        "appBuild": "",
+        "locale": "ru",
+        "timeZone": "Asia/Tashkent",
+        "id": "session-test",
+        "deviceID": "device-test",
+        "city": "",
+        "countryCode": "",
+        "trustLevel": "primary",
+        "isCurrent": true,
+        "isPrimary": true,
+        "trusted": true,
+        "createdAt": "2026-12-19T08:00:00Z",
+        "lastActiveAt": "2026-12-19T08:00:00Z",
+        "expiresAt": "2026-12-26T08:00:00Z"
+      }
+    ],
+    "inactivityDays": 7,
+    "policy": "absolute_7_days"
+  },
+  "events": {
+    "ok": true,
+    "currentSessionID": "session-test",
+    "events": [
+      {
+        "deviceName": "Test",
+        "deviceModel": "",
+        "hardwareIdentifier": "",
+        "platform": "iOS",
+        "osName": "",
+        "osVersion": "",
+        "appVersion": "",
+        "appBuild": "",
+        "locale": "ru",
+        "timeZone": "Asia/Tashkent",
+        "id": "session-test",
+        "deviceID": "device-test",
+        "city": "",
+        "countryCode": "",
+        "isCurrent": true,
+        "createdAt": "2026-12-19T08:00:00Z",
+        "sessionID": "session-test"
+      }
+    ]
+  }
+}

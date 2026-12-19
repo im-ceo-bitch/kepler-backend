@@ -121,6 +121,9 @@ pub(crate) async fn staff(req: &Request, env: &Env) -> Result<bool> {
     else {
         return Ok(false);
     };
+    if !crate::business_http::authorized(req, env, &token).await? {
+        return Ok(false);
+    }
     Ok(staff_version_matches(
         &claims,
         crate::storage::Storage::new(env).staff_version().await?,
