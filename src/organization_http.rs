@@ -166,6 +166,9 @@ pub async fn dispatch(mut req: Request, env: &Env) -> Result<Response> {
     if let ["organizations", org, "ops", rest @ ..] = parts.as_slice() {
         return crate::operations::dispatch(env, &db, h, &dev.device_id, org, rest, req).await;
     }
+    if let ["organizations", org, "planning", rest @ ..] = parts.as_slice() {
+        return crate::operator_planning_http::dispatch(&db,h,&dev.device_id,org,rest,req).await;
+    }
     let body = if verb == "GET" {
         Value::Null
     } else {

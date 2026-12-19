@@ -106,6 +106,12 @@ mod referral_http;
 #[cfg(target_arch = "wasm32")]
 mod storefront_assets;
 
+pub mod operator_boundary;
+#[cfg(target_arch = "wasm32")]
+mod operator_boundary_http;
+#[cfg(target_arch = "wasm32")]
+mod operator_planning_http;
+
 use kepler_routing::{classify, Route};
 use serde_json::{json, Value};
 
@@ -186,7 +192,12 @@ mod edge {
             return super::referral_http::dispatch(&req,&env).await;
         }
         let reply = handle(&method, &path);
-        let mut response = if path.starts_with(super::gateway::ROOT) {
+        let mut response = if super::operator_boundary_http::handles(&path) {
+            match super::operator_boundary_http::dispatch(req,&env).await {
+                Ok(response)=>response,
+                Err(_)=>Response::from_json(&serde_json::json!({"ok":false,"error":"OPERATOR_VALIDATION_UNAVAILABLE"}))?.with_status(503),
+            }
+        } else if path.starts_with(super::gateway::ROOT) {
             match super::gateway::dispatch(req,&env).await {
                 Ok(r)=>r,
                 Err(_)=>Response::from_json(&serde_json::json!({"ok":false,"error":"BRIDGE_UNAVAILABLE"}))?.with_status(503),
@@ -407,7 +418,7 @@ mod edge {
         headers.set("x-content-type-options", "nosniff")?;
         headers.set("x-robots-tag", "noindex, nofollow")?;
         headers.set("x-kepler-environment", "preview")?;
-        if status == 405 && !super::staff_inbox::handles(&path) && !path.starts_with(super::organization_http::ROOT) && !path.starts_with(super::business_http::ROOT) && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::hotel_trip_http::is_path(&path) && !super::hotel_booking_account::is_path(&path) && !super::hotel_account_http::handles(&path, &method) && !super::oauth_http::is_path(&path) && !super::web_account_http::is_path(&path) && !super::account_links_http::is_path(&path) && !super::aviasales_http::is_path(&path) && path != "/api/package/flights/search" && !super::device_registration_http::is_path(&path) && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_hub_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && path != "/api/auth/staff/login" && !super::staff_recovery_http::is_path(&path) && !super::public_identity_http::is_path(&path) && !super::primary_recovery_http::is_path(&path) && path != "/api/package/client/account/booking-session" && !super::booking_share_http::is_path(&path) && !super::booking_phone_http::is_path(&path) && !super::registration_http::is_path(&path) && !super::otp_login_http::is_path(&path) && !super::contact_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) && !super::booking_control_http::is_path(&path,&method) && !super::referral_http::is_path(&path) {
+        if status == 405 && !super::operator_boundary_http::handles(&path) && !super::staff_inbox::handles(&path) && !path.starts_with(super::organization_http::ROOT) && !path.starts_with(super::business_http::ROOT) && IdentityRoute::resolve(&path).is_none() && path != "/api/package/client/account/login" && path != "/api/package/flights/detail" && path != "/api/package/flights/recommendations" && !super::hotel_trip_http::is_path(&path) && !super::hotel_booking_account::is_path(&path) && !super::hotel_account_http::handles(&path, &method) && !super::oauth_http::is_path(&path) && !super::web_account_http::is_path(&path) && !super::account_links_http::is_path(&path) && !super::aviasales_http::is_path(&path) && path != "/api/package/flights/search" && !super::device_registration_http::is_path(&path) && !super::security_http::is_path(&path) && !super::credential_http::is_path(&path) && !super::flight_hub_http::is_path(&path) && !super::flight_catalog_http::is_path(&path) && path != "/api/auth/staff/login" && !super::staff_recovery_http::is_path(&path) && !super::public_identity_http::is_path(&path) && !super::primary_recovery_http::is_path(&path) && path != "/api/package/client/account/booking-session" && !super::booking_share_http::is_path(&path) && !super::booking_phone_http::is_path(&path) && !super::registration_http::is_path(&path) && !super::otp_login_http::is_path(&path) && !super::contact_http::is_path(&path) && !super::recovery_http::is_path(&path) && !super::hotel_http::is_path(&path) && !super::package_http::is_path(&path) && !super::booking_control_http::is_path(&path,&method) && !super::referral_http::is_path(&path) {
             headers.set("allow", "GET, HEAD")?;
         }
         Ok(response)

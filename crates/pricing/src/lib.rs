@@ -55,3 +55,5 @@ pub fn storefront(input:&Value,quote_id:&str)->Result<Value,&'static str>{let t=
 #[cfg(test)]mod tests{use super::*;fn equal(a:&Value,b:&Value)->bool{match(a,b){(Value::Number(x),Value::Number(y))=>(x.as_f64().unwrap()-y.as_f64().unwrap()).abs()<1e-8,(Value::Array(x),Value::Array(y))=>x.len()==y.len()&&x.iter().zip(y).all(|(a,b)|equal(a,b)),(Value::Object(x),Value::Object(y))=>x.len()==y.len()&&x.iter().all(|(k,v)|y.get(k).is_some_and(|w|equal(v,w))),_=>a==b}}#[test]fn legacy_pricing_parity(){let fixtures:Value=serde_json::from_str(include_str!("../../../tests/fixtures/pricing-parity.json")).unwrap();for f in fixtures.as_array().unwrap(){let expected=&f["expected"];let got=match f["kind"].as_str().unwrap(){"quote"=>calculate(&f["input"],false,"fixture").unwrap(),"estimate"=>calculate(&f["input"],true,"fixture").unwrap(),"storefront"=>storefront(&f["input"],"fixture").unwrap(),_=>panic!("unknown fixture")};assert!(equal(&got,expected),"{}: got {} expected {}",f["name"],got,expected);}}}
 
 pub mod booking_quote;
+
+pub mod operator_critical;
