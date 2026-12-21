@@ -1,0 +1,103 @@
+--- a/.github/workflows/deploy-iumrah-backend.yml
++++ b/.github/workflows/deploy-iumrah-backend.yml
+@@ -4,6 +4,11 @@
+ # Manual deployment, one runner. No production route cutover.
+ on:
+   workflow_dispatch:
++    inputs:
++      handoff_only:
++        description: 'Build and publish the verified unified review handoff without any Cloudflare mutation'
++        type: boolean
++        default: false
+ 
+ permissions:
+   contents: read
+@@ -138,6 +143,24 @@
+           sha256sum -c "$RUNNER_TEMP/kepler-lock.sha256"
+           python3 scripts/release_foundation.py verify
+           python3 scripts/check_preview.py
++      - name: Prepare immutable unified Worker handoff (preview only)
++        run: |
++          set -euo pipefail
++          python3 scripts/release_foundation.py verify
++          python3 scripts/check_preview.py
++          out="$RUNNER_TEMP/kepler-unified-handoff"
++          test ! -e "$out"
++          mkdir -p "$out"
++          cp -a build "$out/build"
++          cp .wrangler/kepler-release.json "$out/kepler-release.json"
++          cp wrangler.json STAGE "$out/"
++      - name: Publish tested Rust module for the unified local review
++        uses: actions/upload-artifact@v4
++        with:
++          name: kepler-unified-handoff-${{ github.sha }}
++          path: ${{ runner.temp }}/kepler-unified-handoff/
++          if-no-files-found: error
++          retention-days: 14
+       - name: Save successfully tested lockfile when repository has none
+         if: steps.lock.outputs.tracked == 'false' && steps.lock_cache.outputs.cache-hit != 'true'
+         uses: actions/cache/save@v4
+@@ -145,12 +168,14 @@
+           path: Cargo.lock
+           key: ${{ steps.lock_cache.outputs.cache-primary-key }}
+       - name: Check current main before any Cloudflare mutation
++        if: ${{ !inputs.handoff_only }}
+         env:
+           GH_TOKEN: ${{ github.token }}
+         run: |
+           set -euo pipefail
+           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || { echo '::error::main changed; run Deploy on current main.'; exit 1; }
+       - name: Discover or provision isolated preview D1 databases
++        if: ${{ !inputs.handoff_only }}
+         env:
+           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+@@ -232,16 +257,19 @@
+           Path('.kepler-health-url').write_text(f'https://kepler-backend-preview.{sub}.workers.dev/__kepler/health')
+           PY
+       - name: Check deployment bundle without publishing
++        if: ${{ !inputs.handoff_only }}
+         run: |
+           set -euo pipefail
+           wrangler deploy --dry-run --config wrangler.kepler.generated.json --outdir "$RUNNER_TEMP/kepler-deploy-dry-run"
+       - name: Recheck main immediately before migrations and Worker deployment
++        if: ${{ !inputs.handoff_only }}
+         env:
+           GH_TOKEN: ${{ github.token }}
+         run: |
+           set -euo pipefail
+           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA" || { echo '::error::main changed; run Deploy on current main.'; exit 1; }
+       - name: Apply versioned D1 migrations (remote)
++        if: ${{ !inputs.handoff_only }}
+         env:
+           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+@@ -259,6 +287,7 @@
+             wrangler d1 migrations apply "$binding" --remote --config wrangler.kepler.generated.json
+           done
+       - name: Deploy tested Rust Worker
++        if: ${{ !inputs.handoff_only }}
+         env:
+           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+@@ -266,6 +295,7 @@
+           set -euo pipefail
+           wrangler deploy --config wrangler.kepler.generated.json
+       - name: Verify exact deployed Rust release
++        if: ${{ !inputs.handoff_only }}
+         run: |
+           set -euo pipefail
+           url=$(cat .kepler-health-url)
+@@ -289,8 +319,11 @@
+           done
+           echo '::error::Worker health or revision check failed. Review the deployed Worker and D1 state; do not automatically reverse migrations.'
+           exit 1
++      - name: Report review-only handoff completion
++        if: ${{ success() && inputs.handoff_only }}
++        run: echo 'Verified handoff uploaded; all Cloudflare mutation steps skipped.'
+       - name: Report full deployment timing
+-        if: always()
++        if: ${{ always() && !inputs.handoff_only }}
+         env:
+           STARTED: ${{ steps.timing.outputs.started }}
+           DEPLOY_STATUS: ${{ job.status }}
