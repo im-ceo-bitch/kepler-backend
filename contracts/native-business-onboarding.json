@@ -129,7 +129,17 @@
             "version": 1
           }
         ]
-      }
+      },
+      "optional_workspace_fields": [
+        "country",
+        "city",
+        "currency",
+        "email",
+        "phone",
+        "accent",
+        "logo"
+      ],
+      "workspace_required_for_new_mobile_onboarding": true
     },
     "directory": {
       "method": "GET",
@@ -140,7 +150,8 @@
         "slug",
         "version",
         "legal",
-        "role"
+        "role",
+        "workspaceReady"
       ]
     },
     "join": {
@@ -168,7 +179,11 @@
         "items",
         "invitationToken"
       ],
-      "ttl_seconds": 86400
+      "ttl_seconds": 86400,
+      "code_only_request": [
+        "role"
+      ],
+      "legacy_email_bound_request_supported": true
     },
     "roles": [
       "owner",
@@ -184,7 +199,30 @@
     ],
     "verification_controls_access": false,
     "suspended_is_separate_security_state": true,
-    "profile_team_planning": "existing kb_draft, kb_invitation and kb_planning contracts and stores"
+    "profile_team_planning": "existing kb_draft, kb_invitation and kb_planning contracts and stores",
+    "domain_availability": {
+      "method": "GET",
+      "path": "organizations/domain-availability/{label}",
+      "reply": [
+        "ok",
+        "available"
+      ],
+      "roots": [
+        "iumrah.uz",
+        "iumrah.app"
+      ],
+      "publication": false
+    },
+    "branding": {
+      "path": "organizations/{id}/branding",
+      "GET": "any authorized member; contacts owner-only",
+      "PUT": "owner only; versioned workspace; no DDL",
+      "logo": "bounded base64 PNG, <=256 px and <=33000 bytes",
+      "accent": "#RRGGBB"
+    },
+    "one_company_per_business_account": true,
+    "legacy_multi_company_preserved": true,
+    "verification_submission_connected": false
   },
   "scope": {
     "live_flag": "KEPLER_BUSINESS_IDENTITY_MODE=live-v1",

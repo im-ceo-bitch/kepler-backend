@@ -4,7 +4,7 @@
 The positive OTP confirmation uses a seeded SHA-256/PBKDF2 challenge, not a
 server OTP bypass. Real email start is intentionally unavailable locally.
 """
-import base64,datetime,hashlib,json,subprocess,tempfile
+import base64,datetime,hashlib,json,subprocess,tempfile,struct,zlib
 from pathlib import Path
 from local_runtime import local_env,local_worker,free_port
 from test_identity_sql import ROOT,V,INSTALL,DEVICE_SECRET,PAST
@@ -59,11 +59,27 @@ def main():
             entry=call('POST',BIZ+'access',{},a)['account']
             assert entry['uid'] and entry['until_s']<=session_end(new['session']['expiresAt'])
             assert call('POST',BIZ+'access',{},a)['account']==entry
-            command=dict(name='Native Travel',slug='native-travel',requestID='unique-native-request-01234')
+            def chunk(kind,data):
+                value=kind+data
+                return struct.pack('>I',len(data))+value+struct.pack('>I',zlib.crc32(value)&0xffffffff)
+            png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',1,1,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(b'\x00\x10\x20\x30\xff'))+chunk(b'IEND',b'')
+            brand=dict(country='UZ',city='Tashkent',currency='UZS',email='agency@example.invalid',phone='+998901234567',accent='#176B52',logo=base64.b64encode(png).decode())
+            command=dict(name='Native Travel',slug='native-travel',requestID='unique-native-request-01234',workspace=brand)
+            assert call('GET',BIZ+'organizations/domain-availability/native-travel',headers=a)['available']
+            call('POST',BIZ+'organizations',{**command,'workspace':{**brand,'logo':'invalid'}},a,status=400)
             created=call('POST',BIZ+'organizations',command,a)['items'][0]
             assert call('POST',BIZ+'organizations',command,a)['items'][0]['id']==created['id']
             org= BIZ+'organizations/'+created['id']
-            assert call('GET',BIZ+'organizations',headers=a)['items'][0]['legal']=='unverified'
+            listed=call('GET',BIZ+'organizations',headers=a)['items'][0]
+            assert listed['legal']=='unverified' and listed['workspaceReady']==1
+            assert not call('GET',BIZ+'organizations/domain-availability/native-travel',headers=a)['available']
+            call('POST',BIZ+'organizations',{**command,'requestID':'another-native-request-1234','slug':'another-native'},a,status=409)
+            record=call('GET',org+'/branding',headers=a)['items'][0]
+            assert record['version']==1 and record['payload']==brand
+            changed={**brand,'accent':'#B83356'}
+            assert call('PUT',org+'/branding',{'version':1,'workspace':changed},a)['items'][0]['version']==2
+            call('PUT',org+'/branding',{'version':1,'workspace':brand},a,status=409)
+            assert call('GET',org+'/branding',headers=a)['items'][0]['payload']==changed
             call('POST',BIZ+'organizations',{**command,'legal':'verified'},a,status=400)
             call('GET',org+'/planning',headers=a)
             second=device(INSTALL,DEVICE_SECRET)
@@ -71,10 +87,15 @@ def main():
             b=headers(signed['session']['token'],second)
             assert call('POST',BIZ+'access',{},b)['account']['uid']!=entry['uid']
             call('GET',org+'/team',headers=b,status=403)
-            invite=call('POST',org+'/invites',dict(email='user0@example.invalid',role='operator'),a)
+            call('GET',org+'/branding',headers=b,status=403)
+            invite=call('POST',org+'/invites',dict(role='operator'),a)
             receipt=call('POST',BIZ+'accept',dict(token=invite['invitationToken']),b)['items'][0]
             assert receipt['org']==created['id'] and receipt['role']=='operator'
             assert call('POST',BIZ+'accept',dict(token=invite['invitationToken']),b)['items'][0]==receipt
+            member_brand=call('GET',org+'/branding',headers=b)['items'][0]['payload']
+            assert member_brand['accent']==changed['accent'] and not member_brand['email'] and not member_brand['phone']
+            call('PUT',org+'/branding',{'version':2,'workspace':brand},b,status=403)
+            call('POST',BIZ+'organizations',{**command,'requestID':'member-native-request-1234','slug':'member-native'},b,status=409)
             call('GET',org+'/planning',headers=b)
             call('POST',org+'/team/'+invite['items'][0]['id']+'/revoke',dict(version=receipt['version']),a)
             call('GET',org+'/planning',headers=b,status=403)
