@@ -1,6 +1,6 @@
 -- Local HOTELS_DB, alongside the existing personal account tables.
 CREATE TABLE IF NOT EXISTS kb_people(
- uid TEXT PRIMARY KEY, pid INTEGER UNIQUE NOT NULL REFERENCES pilgrims(id) ON DELETE RESTRICT
+ uid TEXT PRIMARY KEY, pid INTEGER UNIQUE REFERENCES pilgrims(id) ON DELETE SET NULL
 );
 CREATE TABLE IF NOT EXISTS kb_elevation(
  hash TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES kb_people(uid), device TEXT NOT NULL,

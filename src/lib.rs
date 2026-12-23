@@ -52,6 +52,10 @@ mod staff_inbox;
 #[cfg(target_arch = "wasm32")]
 mod organization_http;
 #[cfg(target_arch = "wasm32")]
+mod native_business_release;
+#[cfg(target_arch = "wasm32")]
+mod company_onboarding_http;
+#[cfg(target_arch = "wasm32")]
 mod operations;
 #[cfg(target_arch="wasm32")]
 mod gateway;
@@ -175,7 +179,7 @@ mod edge {
         let method = req.method().to_string();
         let path = req.path();
         if !matches!(req.url()?.host_str(),Some("127.0.0.1"|"localhost"|"[::1]")) &&
-            ["KEPLER_BUSINESS_FIXTURE_MODE","KEPLER_GATEWAY","KEPLER_IDENTITY_FIXTURE_MODE"].iter().any(|name| env.var(name).is_ok()) {
+            ["KEPLER_BUSINESS_FIXTURE_MODE","KEPLER_GATEWAY","KEPLER_IDENTITY_FIXTURE_MODE","KEPLER_BUSINESS_ONBOARDING_FIXTURE_MODE"].iter().any(|name| env.var(name).is_ok()) {
             let mut blocked=super::business_http::fail(503,"LOCAL_CONFIGURATION_ONLY")?;
             blocked.headers_mut().set("cache-control","no-store")?;
             return Ok(blocked);
@@ -192,7 +196,12 @@ mod edge {
             return super::referral_http::dispatch(&req,&env).await;
         }
         let reply = handle(&method, &path);
-        let mut response = if super::operator_boundary_http::handles(&path) {
+        let mut response = if path == "/__kepler/business-onboarding/health" {
+            match super::native_business_release::readiness(&req,&env).await {
+                Ok(response)=>response,
+                Err(_)=>super::business_http::fail(503,"BUSINESS_SCHEMA_UNAVAILABLE")?,
+            }
+        } else if super::operator_boundary_http::handles(&path) {
             match super::operator_boundary_http::dispatch(req,&env).await {
                 Ok(response)=>response,
                 Err(_)=>Response::from_json(&serde_json::json!({"ok":false,"error":"OPERATOR_VALIDATION_UNAVAILABLE"}))?.with_status(503),

@@ -1,4 +1,4 @@
-//! Only isolated fixtures may exercise identity APIs in Stage 03.
+//! Legacy identity remains isolated; native package session/logout use the independent release scope.
 use crate::storage::Storage;
 use kepler_identity::{bearer, cookie, sha256_hex, staff_version_matches, verify_staff_token, IdentityRoute, ACCOUNT_COOKIE, STAFF_COOKIE};
 use serde_json::{json, Value};
@@ -27,6 +27,9 @@ pub async fn dispatch(route: IdentityRoute, req: &Request, env: &Env) -> Result<
         let mut r = error(route,405,"METHOD_NOT_ALLOWED")?;
         r.headers_mut().set("allow",route.method())?;
         return Ok(r);
+    }
+    if crate::native_business_release::active(env)&&matches!(route,IdentityRoute::PackageSession|IdentityRoute::PackageLogout){
+        return crate::native_business_release::session(req,env,route==IdentityRoute::PackageLogout).await;
     }
     if env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref() != Some("local-fixtures-v1") {
         return error(route,503,"IDENTITY_PREVIEW_DISABLED");

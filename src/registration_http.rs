@@ -1,7 +1,7 @@
 //! Registration and booking activation; translated from the canonical Business account engine.
-//! No real provider delivery or production access in Stage 06.
+//! Scoped real email registration uses the independent native release gate; other flows remain gated.
 use crate::{login, otp_login_http, PRODUCTION_READY};
-use kepler_identity::{contact::{challenge_id,challenge_salt,clean,normalize_email,normalize_phone,valid_uzbek_phone},legacy_password_digest,otp_digest,random_otp,random_token,secret_eq,sha256_hex,LoginDevice,Pilgrim,MAX_PASSWORD_ITERATIONS};
+use kepler_identity::{contact::{challenge_id,challenge_salt,clean,normalize_email,normalize_phone,valid_uzbek_phone},random_otp,random_token,secret_eq,sha256_hex,LoginDevice,Pilgrim,MAX_PASSWORD_ITERATIONS};
 use serde::Deserialize;
 use serde_json::{json,Value};
 use wasm_bindgen::JsValue;
@@ -100,11 +100,17 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
  let path=req.path();let sms=path.contains("/sms/");let start=path.ends_with("/start");let booking=path.contains("/activate");let direct=path.ends_with("/activate");let q=if sms{&SMS}else{&EMAIL};let purpose=purpose(sms,booking);let prefix=prefix(sms,booking);
  if req.method().to_string()!="POST"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
  let fixtures=env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
- let live=PRODUCTION_READY&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
+ let native=crate::native_business_release::active(env)&&crate::native_business_release::email_registration(&path);
+ let live=(PRODUCTION_READY&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1")) || (native&&crate::native_business_release::live(env));
+ if native&&!crate::native_business_release::origin_allowed(&req)?{return err(403,"ORIGIN_NOT_ALLOWED");}
  if !fixtures&&!live{return err(503,"IDENTITY_PREVIEW_DISABLED");}
  if req.headers().get("content-length")?.and_then(|v|v.parse::<usize>().ok()).is_some_and(|v|v>16384){return err(413,"REQUEST_TOO_LARGE");}
  let bytes=req.bytes().await?;if bytes.len()>16384{return err(413,"REQUEST_TOO_LARGE");}let body=serde_json::from_slice::<Value>(&bytes).unwrap_or(Value::Null);
  let db=env.d1("HOTELS_DB")?;let ms=js_sys::Date::now();let now=iso(ms)?;
+ if native{
+  let subject=if start{body["email"].as_str().unwrap_or("")}else{body["challengeID"].as_str().unwrap_or("")};
+  if !crate::native_business_release::admit(&db,&req,if start{"register-start"}else{"register-confirm"},subject).await?{return err(429,"EMAIL_RATE_LIMITED");}
+ }
  let booking_id=text(&body,"bookingID",80);
  let booking_pid=if booking{match booking_owner(&req,env,&db,&booking_id).await?{Ok(id)=>{if !available(&db,id,&now).await?{return err(409,"ACCOUNT_ALREADY_ACTIVE");}Some(id)},Err((status,error))=>return err(status,error)}}else{None};
  if start{
@@ -114,7 +120,7 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
   if !live||!crate::contact_delivery::configured(env,sms){return err(503,if sms{"SMS_DELIVERY_NOT_CONFIGURED"}else{"EMAIL_DELIVERY_NOT_CONFIGURED"});}
   let pid=if sms&&!booking{Some(provisional(&db,q,&normalized,&display,&first,&last,&now,true).await?)}else{booking_pid};
   let raw=challenge_id(sms).ok_or_else(entropy)?;let id=format!("{prefix}{}",raw.trim_start_matches(if sms{"sms-"}else{"challenge-"}));
-  let code=random_otp().ok_or_else(entropy)?;let salt=challenge_salt().ok_or_else(entropy)?;let hash=otp_digest(&code,&salt,MAX_PASSWORD_ITERATIONS).ok_or_else(entropy)?;
+  let code=random_otp().ok_or_else(entropy)?;let salt=challenge_salt().ok_or_else(entropy)?;let hash=crate::native_business_release::otp(env,&code,&salt,MAX_PASSWORD_ITERATIONS).await.ok_or_else(entropy)?;
   let ms=js_sys::Date::now();let now=iso(ms)?;let expires=iso(ms+600_000.0)?;let since=iso(ms-3_600_000.0)?;let ip=clean(&req.headers().get("cf-connecting-ip")?.unwrap_or_default(),80);let ip_hash=if ip.is_empty(){String::new()}else{sha256_hex(&ip)};
   if db.prepare(q.create).bind(&[s(&id),s(purpose),nullable(pid),s(&normalized),s(&display),s(&salt),s(&hash),s(&expires),s(&now),s(&ip_hash),s(&since)])?.first::<Value>(None).await?.is_none(){return err(429,if sms{"SMS_RATE_LIMITED"}else{"EMAIL_RATE_LIMITED"});}
   let delivered=if sms{match crate::contact_delivery::sms_template(env,&normalized,&code,if booking{3}else{1}).await{Ok(Some(d))=>db.prepare(SMS_DELIVERED).bind(&[d.sms_id.as_deref().map(s).unwrap_or(JsValue::NULL),d.request_id.as_deref().map(s).unwrap_or(JsValue::NULL),s(&d.status),s(&id)])?.run().await.is_ok(),_=>false}}else{crate::contact_delivery::email(env,&display,&code,&text(&body,"locale",24),false).await.unwrap_or(false)};
@@ -127,18 +133,18 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
   if !id.starts_with(prefix)||code.len()!=6||!code.bytes().all(|b|b.is_ascii_digit()){return err(400,"VERIFICATION_CODE_INVALID");}
   let Some(row)=db.prepare(q.read).bind(&[s(&id),s(purpose),s(&now)])?.first::<Challenge>(None).await?else{return err(400,"VERIFICATION_CODE_INVALID")};
   if booking&&row.pilgrim_id!=booking_pid||!booking&&!sms&&row.pilgrim_id.is_some()||!booking&&sms&&row.pilgrim_id.is_none(){return err(400,"VERIFICATION_CODE_INVALID");}
-  let Some(hash)=otp_digest(&code,&row.code_salt,row.code_iterations)else{return err(400,"VERIFICATION_CODE_INVALID")};
+  let Some(hash)=crate::native_business_release::otp(env,&code,&row.code_salt,row.code_iterations).await else{return err(400,"VERIFICATION_CODE_INVALID")};
   if !secret_eq(&hash,&row.code_hash){db.prepare(q.bad).bind(&[s(&id),s(purpose),s(&iso(js_sys::Date::now())?),s(&row.code_hash)])?.run().await?;return err(400,"VERIFICATION_CODE_INVALID");}
   if collision(&db,q,&row.normalized,booking_pid).await?{return err(409,already(sms));}
   Some(row)
  };
- let password=match body.get("password"){None if !direct=>format!("{}{}",random()?,random()?),Some(Value::String(v))=>v.clone(),_=>String::new()};
+ let password=match body.get("password"){None if !direct&&!native=>format!("{}{}",random()?,random()?),Some(Value::String(v))=>v.clone(),_=>String::new()};
  if !(8..=128).contains(&password.encode_utf16().count()){return err(400,"PASSWORD_TOO_WEAK");}
  let Some(d)=serde_json::from_value::<LoginDevice>(body["device"].clone()).ok().and_then(LoginDevice::normalize)else{return err(400,"INVALID_DEVICE_CREDENTIALS")};
  let first=text(&body,"firstName",120);let last=text(&body,"lastName",120);if !booking&&!sms&&(first.is_empty()||last.is_empty()){return err(400,"NAME_REQUIRED");}
  let pid=if let Some(id)=booking_pid{id}else if let Some(c)=&challenge{if let Some(id)=c.pilgrim_id{id}else{provisional(&db,q,&c.normalized,&c.display,&first,&last,&now,false).await?}}else{return err(400,"BOOKING_PROOF_INVALID")};
  if !booking&&db.prepare(PROVISIONAL).bind(&[n(pid)])?.first::<Id>(None).await?.is_none(){return err(409,"ACCOUNT_ALREADY_ACTIVE");}
- let dh=sha256_hex(&d.secret);let salt=challenge_salt().ok_or_else(entropy)?;let ph=legacy_password_digest(&password,&salt,MAX_PASSWORD_ITERATIONS).ok_or_else(entropy)?;
+ let dh=sha256_hex(&d.secret);let salt=challenge_salt().ok_or_else(entropy)?;let ph=crate::native_business_release::password(env,&password,&salt,MAX_PASSWORD_ITERATIONS).await.ok_or_else(entropy)?;
  let token=random()?;let th=sha256_hex(&token);let device=format!("device-{}",random()?);let session=format!("session-{}",random()?);let audit=format!("audit-{}",random()?);
  let ms=js_sys::Date::now();let now=iso(ms)?;let exp=iso(ms+90.0*86_400_000.0)?;let pidv=n(pid);
  let event=if booking{"booking_account_activated"}else if sms{"phone_account_created"}else{"email_account_created"};

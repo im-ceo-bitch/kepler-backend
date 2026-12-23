@@ -1,0 +1,30 @@
+{
+  "contract": "native-business-onboarding-v1",
+  "source": "kepler-backend-main 5.zip, Git commit 874197bc783044f7d48f6717af1fbad5e9cf23fc",
+  "ios": "iumrah-business-stability-01-04-cumulative.zip",
+  "origin": "https://iumrah-backend.helloiumrah.workers.dev",
+  "identity": {
+    "login": {"method":"POST","path":"/api/package/client/account/login","request":["identifier","password","device"],"reply":["ok","account","session"]},
+    "start": {"method":"POST","path":"/api/package/client/account/register/email/start","request":["email","locale"],"reply":["ok","challengeID","expiresAt"]},
+    "confirm": {"method":"POST","path":"/api/package/client/account/register/email/confirm","request":["challengeID","code","firstName","lastName","password","device"],"reply":["ok","account","session"]},
+    "logout": {"method":"POST","path":"/api/package/client/account/logout","request":{},"reply":["ok"],"authenticated":true},
+    "session": {"method":"GET","path":"/api/package/client/account/session","authenticated":true},
+    "account_fields": ["iumrahID","displayName","firstName","lastName","email"],
+    "session_fields": ["token","expiresAt"]
+  },
+  "company": {
+    "root": "/api/business/v1/",
+    "headers": ["Authorization","X-Iumrah-Device-ID","X-Iumrah-Device-Secret"],
+    "access": {"method":"POST","path":"access","request":{},"reply":{"ok":true,"account":{"uid":"opaque-id","until_s":"integer epoch seconds, capped by existing session"}}},
+    "create": {"method":"POST","path":"organizations","request":["name","slug","requestID"],"reply":{"items":[{"id":"opaque-id","version":1}]}},
+    "directory": {"method":"GET","path":"organizations","item_fields":["id","name","slug","version","legal","role"]},
+    "join": {"method":"POST","path":"accept","request":["token"],"receipt":["id","org","role","version"]},
+    "invite": {"method":"POST","path":"organizations/{id}/invites","request":["email","role"],"reply":["ok","items","invitationToken"],"ttl_seconds":86400},
+    "roles": ["owner","admin","operator","viewer"],
+    "verification": ["unverified","under_review","verified","rejected"],
+    "verification_controls_access": false,
+    "suspended_is_separate_security_state": true,
+    "profile_team_planning": "existing kb_draft, kb_invitation and kb_planning contracts and stores"
+  },
+  "scope": {"live_flag":"KEPLER_BUSINESS_IDENTITY_MODE=live-v1","global_production_ready":false,"live_deployed":false,"fixture_only_commercial_routes_enabled":false}
+}

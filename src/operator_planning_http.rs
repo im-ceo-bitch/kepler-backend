@@ -68,11 +68,25 @@ fn projection(v:&Value)->Option<Value>{
     let deadline=swift_day(v.get("salesDeadline")?)?;
     v["startDay"]=json!(start);v["endDay"]=json!(end);v["deadlineDay"]=json!(deadline);Some(v)
 }
-pub async fn dispatch(db:&D1Database,h:&str,device:&str,org:&str,parts:&[&str],mut req:Request)->Result<Response>{
-    if query(db,LOAD,&[h,device,org])?.first::<Value>(None).await?.is_none(){return fail(403,"ACCESS_DENIED");}
+pub async fn dispatch(db:&D1Database,h:&str,device:&str,org:&str,parts:&[&str],req:Request)->Result<Response>{
+    dispatch_scoped(db,h,device,org,parts,req,false).await
+}
+pub async fn dispatch_native(db:&D1Database,h:&str,device:&str,org:&str,parts:&[&str],req:Request)->Result<Response>{
+    dispatch_scoped(db,h,device,org,parts,req,true).await
+}
+// Same existing validated planning protocol and store. Only the fixed authority
+// views differ: native sessions are device-bound but don't require step-up.
+fn scoped_sql(sql:&str,native:bool)->String {
+    if native{sql.replace("kb_access","kb_native_access").replace("kb_actor","kb_native_actor")}else{sql.to_owned()}
+}
+fn scoped_query(db:&D1Database,sql:&str,args:&[&str],native:bool)->Result<worker::D1PreparedStatement>{
+    query(db,&scoped_sql(sql,native),args)
+}
+async fn dispatch_scoped(db:&D1Database,h:&str,device:&str,org:&str,parts:&[&str],mut req:Request,native:bool)->Result<Response>{
+    if scoped_query(db,LOAD,&[h,device,org],native)?.first::<Value>(None).await?.is_none(){return fail(403,"ACCESS_DENIED");}
     let method=req.method().to_string();
     if parts.is_empty() && method=="GET" {
-        let rows=query(db,LIST,&[h,device,org])?.all().await?.results::<Value>()?;
+        let rows=scoped_query(db,LIST,&[h,device,org],native)?.all().await?.results::<Value>()?;
         if rows.len()>500 {return fail(409,"PLANNING_PAGE_REQUIRED");}
         let mut products=Vec::new();let mut departures=Vec::new();
         for row in rows {
@@ -84,7 +98,7 @@ pub async fn dispatch(db:&D1Database,h:&str,device:&str,org:&str,parts:&[&str],m
     let [kind,id]=parts else{return fail(404,"NOT_FOUND")};
     if method!="PUT" || !matches!(*kind,"product"|"departure") || !uuid(id){return fail(400,"INVALID_PLAN_PATH");}
     let id=id.to_ascii_uppercase();
-    if req.headers().get("content-length")?.is_none_or(|s|s.parse::<usize>().map_or(true,|n|n>65_536)){
+    if req.headers().get("content-length")?.map_or(!native,|s|s.parse::<usize>().map_or(true,|n|n>65_536)){
         return fail(413,"TOO_LARGE");
     }
     let bytes=req.bytes().await?;
@@ -96,7 +110,7 @@ pub async fn dispatch(db:&D1Database,h:&str,device:&str,org:&str,parts:&[&str],m
         !valid_name(text(&plan,"name")) || !plan["archived"].is_boolean() {return fail(422,"INVALID_PLAN");}
     if (*kind=="product" && !product_shape(&plan)) || (*kind=="departure" && !departure_shape(&plan)) {return fail(422,"INVALID_PLAN_SCHEMA");}
     // Limit to 500 records per organization before inserting a new one.
-    if rev==0 && query(db,LIST,&[h,device,org])?.all().await?.results::<Value>()?.len()>=500{return fail(409,"PLANNING_LIMIT");}
+    if rev==0 && scoped_query(db,LIST,&[h,device,org],native)?.all().await?.results::<Value>()?.len()>=500{return fail(409,"PLANNING_LIMIT");}
     let mut product_id=String::new();let mut product_json=String::new();let mut historical="0";
     let mut validation=Value::Null;
     if *kind=="departure" {
@@ -104,8 +118,8 @@ pub async fn dispatch(db:&D1Database,h:&str,device:&str,org:&str,parts:&[&str],m
         let pid=text(product,"id");
         if !uuid(pid) || !valid_name(text(product,"name")){return fail(422,"INVALID_PRODUCT");}
         product_id=pid.to_ascii_uppercase();
-        let prior=query(db,CURRENT,&[h,device,org,"departure",&id])?.first::<Value>(None).await?;
-        let saved=query(db,CURRENT,&[h,device,org,"product",&product_id])?.first::<Value>(None).await?;
+        let prior=scoped_query(db,CURRENT,&[h,device,org,"departure",&id],native)?.first::<Value>(None).await?;
+        let saved=scoped_query(db,CURRENT,&[h,device,org,"product",&product_id],native)?.first::<Value>(None).await?;
         let current=saved.as_ref().and_then(|v|serde_json::from_str::<Value>(text(v,"payload")).ok());
         let previous=prior.as_ref().and_then(|v|serde_json::from_str::<Value>(text(v,"payload")).ok());
         if previous.as_ref().and_then(|v|v.get("product"))==Some(product) {
@@ -127,7 +141,7 @@ pub async fn dispatch(db:&D1Database,h:&str,device:&str,org:&str,parts:&[&str],m
     plan["updatedAt"]=json!(js_sys::Date::now()/1000.0-978_307_200.0);
     let payload=plan.to_string();
     if payload.len()>65536{return fail(413,"TOO_LARGE");}
-    let Some(row)=query(db,UPSERT,&[h,device,org,kind,&id,&rev.to_string(),&payload,&product_id,&product_json,historical])?.first::<Value>(None).await?
+    let Some(row)=scoped_query(db,UPSERT,&[h,device,org,kind,&id,&rev.to_string(),&payload,&product_id,&product_json,historical],native)?.first::<Value>(None).await?
     else{return fail(409,"PLAN_CHANGED")};
     if row["revision"].as_u64()!=Some(rev+1){return fail(503,"PLAN_WRITE_FAILED");}
     Response::from_json(&json!({"ok":true,"plan":plan,"validation":validation}))

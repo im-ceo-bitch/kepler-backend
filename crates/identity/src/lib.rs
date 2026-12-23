@@ -13,6 +13,8 @@ pub const MAX_PASSWORD_ITERATIONS: u32 = 100_000;
 pub const STAFF_COOKIE: &str = "iumrah_staff_session";
 pub const ACCOUNT_COOKIE: &str = "iumrah_account_session";
 
+/// Canonical base64url representation shared by native WebCrypto and Rust.
+pub fn encode_digest(bytes: &[u8]) -> String { URL_SAFE_NO_PAD.encode(bytes) }
 pub fn sha256_hex(value: &str) -> String {
     format!("{:x}", Sha256::digest(value.as_bytes()))
 }

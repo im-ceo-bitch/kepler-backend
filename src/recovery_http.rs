@@ -1,8 +1,8 @@
 //! Email password recovery, using canonical tables and a one-use transaction.
-//! Real delivery remains blocked by the global production gate. Fixture mode
-//! can confirm pre-seeded test challenges only; it cannot send real mail.
+//! Real delivery requires the independent native identity live gate (or future global cutover).
+//! Fixture mode can confirm pre-seeded test challenges only; it cannot send real mail.
 use crate::{PRODUCTION_READY,credential_http};
-use kepler_identity::{legacy_password_digest,login_identifier,otp_digest,random_otp,random_token,secret_eq,sha256_hex,LoginIdentifier,MAX_PASSWORD_ITERATIONS};
+use kepler_identity::{login_identifier,random_otp,random_token,secret_eq,sha256_hex,LoginIdentifier,MAX_PASSWORD_ITERATIONS};
 use serde::Deserialize;
 use serde_json::{json,Value};
 use wasm_bindgen::JsValue;
@@ -27,17 +27,20 @@ pub fn is_path(path:&str)->bool{matches!(path,"/api/package/client/account/passw
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     let start=req.path().ends_with("/start");if req.method().to_string()!="POST"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
     let fixtures=env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
-    let live=PRODUCTION_READY&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
+    let native=crate::native_business_release::active(env);
+    let live=(PRODUCTION_READY&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1")) || crate::native_business_release::live(env);
+    if native&&!crate::native_business_release::origin_allowed(&req)?{return err(403,"ORIGIN_NOT_ALLOWED");}
     if !fixtures&&!live{return err(503,"IDENTITY_PREVIEW_DISABLED");}if start&&!live{return err(503,"EMAIL_DELIVERY_NOT_CONFIGURED");}
     if start&&env.secret("RESEND_API_KEY").ok().is_none_or(|v|v.to_string().trim().is_empty()){return err(503,"EMAIL_DELIVERY_NOT_CONFIGURED");}
     if req.headers().get("content-length")?.and_then(|v|v.parse::<usize>().ok()).is_some_and(|n|n>16384){return err(413,"REQUEST_TOO_LARGE");}
     let bytes=req.bytes().await?;if bytes.len()>16384{return err(413,"REQUEST_TOO_LARGE");}let Ok(body)=serde_json::from_slice::<Value>(&bytes)else{return err(400,"INVALID_JSON")};
     let db=env.d1("HOTELS_DB")?;let ms=js_sys::Date::now();let now=iso(ms)?;
+    if native&&!crate::native_business_release::admit(&db,&req,if start{"recovery-start"}else{"recovery-confirm"},body[if start{"email"}else{"challengeID"}].as_str().unwrap_or("")).await?{return err(429,"EMAIL_RATE_LIMITED");}
     if start{
         let id=format!("challenge-{}",random()?);let neutral=||Response::from_json(&json!({"ok":true,"challengeID":id}));
         let Some(LoginIdentifier::Email(email))=login_identifier(body["email"].as_str().unwrap_or(""))else{return neutral()};
         let Some(owner)=db.prepare(OWNER).bind(&[s(&email)])?.first::<Owner>(None).await?else{return neutral()};
-        let pid=n(owner.pilgrim_id);let code=random_otp().ok_or_else(||worker::Error::RustError("entropy unavailable".into()))?;let salt=random()?;let digest=otp_digest(&code,&salt,MAX_PASSWORD_ITERATIONS).ok_or_else(||worker::Error::RustError("OTP digest unavailable".into()))?;
+        let pid=n(owner.pilgrim_id);let code=random_otp().ok_or_else(||worker::Error::RustError("entropy unavailable".into()))?;let salt=random()?;let digest=crate::native_business_release::otp(env,&code,&salt,MAX_PASSWORD_ITERATIONS).await.ok_or_else(||worker::Error::RustError("OTP digest unavailable".into()))?;
         let expires=iso(ms+600_000.0)?;let since=iso(ms-3_600_000.0)?;let ip=req.headers().get("cf-connecting-ip")?.unwrap_or_default();let ip_hash=if ip.is_empty(){String::new()}else{sha256_hex(&ip)};
         let row=db.prepare(CREATE).bind(&[s(&id),pid,s(&email),s(&owner.email_display),s(&salt),s(&digest),n(MAX_PASSWORD_ITERATIONS as u64),s(&expires),s(&now),s(&ip_hash),s(&since)])?.first::<Value>(None).await?;
         if row.is_none(){return err(429,"EMAIL_RATE_LIMITED");}
@@ -48,9 +51,9 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     let id=body["challengeID"].as_str().unwrap_or("").trim();let code=body["code"].as_str().unwrap_or("").trim();
     if id.is_empty()||id.len()>100||code.len()!=6||!code.bytes().all(|b|b.is_ascii_digit()){return err(400,"VERIFICATION_CODE_INVALID");}
     let Some(row)=db.prepare(READ).bind(&[s(id),s(&now)])?.first::<Challenge>(None).await?else{return err(400,"VERIFICATION_CODE_INVALID")};
-    let Some(digest)=otp_digest(code,&row.code_salt,row.code_iterations)else{return err(400,"VERIFICATION_CODE_INVALID")};
+    let Some(digest)=crate::native_business_release::otp(env,code,&row.code_salt,row.code_iterations).await else{return err(400,"VERIFICATION_CODE_INVALID")};
     if !secret_eq(&digest,&row.code_hash){db.prepare(BAD_CODE).bind(&[s(&now),s(&row.id),s(&row.code_hash)])?.run().await?;return err(400,"VERIFICATION_CODE_INVALID");}
-    let audit=format!("audit-{}",random()?);let salt=random()?;let hash=legacy_password_digest(password,&salt,MAX_PASSWORD_ITERATIONS).ok_or_else(||worker::Error::RustError("password digest unavailable".into()))?;let pid=n(row.pilgrim_id);let now=iso(js_sys::Date::now())?;
+    let audit=format!("audit-{}",random()?);let salt=random()?;let hash=crate::native_business_release::password(env,password,&salt,MAX_PASSWORD_ITERATIONS).await.ok_or_else(||worker::Error::RustError("password digest unavailable".into()))?;let pid=n(row.pilgrim_id);let now=iso(js_sys::Date::now())?;
     let batch=vec![db.prepare(MARK_RESET).bind(&[s(&audit),s(&now),s(&row.id),pid.clone(),s(&row.code_hash),s(&row.code_salt),n(row.code_iterations as u64)])?,db.prepare(credential_http::CHANGE).bind(&[s(&salt),s(&hash),n(MAX_PASSWORD_ITERATIONS as u64),s(&now),pid.clone(),s(&audit)])?,db.prepare(CONSUME_ALL).bind(&[s(&now),pid.clone(),s(&audit)])?,db.prepare(REVOKE_ALL).bind(&[s(&now),pid.clone(),s(&audit)])?,db.prepare(CLEAR_PRIMARY).bind(&[pid.clone(),s(&audit)])?,db.prepare(credential_http::REVOKE_PROOFS).bind(&[s(&now),pid,s(&audit)])?];
     let result=db.batch(batch).await?;if result.first().ok_or_else(||worker::Error::RustError("missing transaction result".into()))?.results::<Value>()?.len()!=1{return err(400,"VERIFICATION_CODE_INVALID");}
     Response::from_json(&json!({"ok":true,"iumrahID":format!("{:08}",row.pilgrim_id),"sessionsRevoked":true}))

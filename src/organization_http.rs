@@ -33,7 +33,7 @@ const CHANGE:&str="UPDATE kb_invitation SET role=?5,version=version+1 WHERE org=
 const REVOKE:&str="UPDATE kb_invitation SET revoked=unixepoch(),version=version+1 WHERE org=?2 AND id=?3 AND version=?4 AND revoked IS NULL AND org IN(SELECT org FROM kb_access WHERE hash=?1 AND role='owner') RETURNING id,version";
 const DRAFT:&str="SELECT version,payload FROM kb_draft WHERE org=?2 AND org IN(SELECT org FROM kb_access WHERE hash=?1 AND role='owner')";
 const SAVE:&str="INSERT INTO kb_draft(org,payload,version) SELECT org,?3,1 FROM kb_access WHERE hash=?1 AND org=?2 AND role='owner' AND (CAST(?4 AS INTEGER)=0 OR EXISTS(SELECT 1 FROM kb_draft WHERE org=?2 AND version=?4)) ON CONFLICT(org) DO UPDATE SET payload=excluded.payload,version=version+1 WHERE version=?4 RETURNING version";
-fn valid_draft(v: &Value) -> bool {
+pub(crate) fn valid_draft(v: &Value) -> bool {
     let Some(obj) = v.as_object() else {
         return false;
     };
@@ -69,7 +69,7 @@ fn field<'a>(body: &'a Value, k: &str) -> &'a str {
 fn random() -> Result<String> {
     random_token().ok_or_else(|| Error::RustError("entropy unavailable".into()))
 }
-fn profile(name: &str, slug: &str) -> bool {
+pub(crate) fn profile(name: &str, slug: &str) -> bool {
     !name.is_empty()
         && name.len() <= 180
         && !name.chars().any(char::is_control)
@@ -129,6 +129,9 @@ async fn step(
     Response::from_json(&json!({"ok":true,"account":row}))
 }
 pub async fn dispatch(mut req: Request, env: &Env) -> Result<Response> {
+    if crate::native_business_release::active(env) {
+        return crate::company_onboarding_http::dispatch(req,env).await;
+    }
     if !enabled(env) {
         return fail(503, "BUSINESS_PREVIEW_DISABLED");
     }
