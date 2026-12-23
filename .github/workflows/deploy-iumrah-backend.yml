@@ -28,6 +28,7 @@ jobs:
     env:
       RELEASE_SHA: ${{ inputs.source_sha || github.sha }}
       CARGO_TERM_COLOR: always
+      PYTHONOPTIMIZE: '0'
       WRANGLER_SEND_METRICS: 'false'
       CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
     steps:
@@ -61,7 +62,7 @@ jobs:
           test -f scripts/smoke_native_business_onboarding.py
           test -f Cargo.lock
           python3 - <<'PY_SCHEMA'
-          import hashlib,json,os,sqlite3
+          import hashlib,json,os,re,sqlite3
           from pathlib import Path
           migrations={
               'business_identity.sql':'b421a92ade587e1378997a103cbd834636c43c257264c2a4ef4683704afa442d',
@@ -72,13 +73,80 @@ jobs:
           db=sqlite3.connect(':memory:')
           for name,digest in migrations.items():
               data=(Path('migrations')/name).read_bytes()
-              assert hashlib.sha256(data).hexdigest()==digest, f'Unreviewed migration {name}'
+              assert hashlib.sha256(data).hexdigest()==digest, f'Unreviewed foundation migration {name}'
               db.executescript(data.decode())
           db.row_factory=sqlite3.Row
-          rows=[dict(r) for r in db.execute("SELECT name,type,sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name")]
+          def schema():
+              return {r['name']:dict(r) for r in db.execute("SELECT name,type,sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name")}
+          # Optional append-only migration plan shipped by a future source ZIP.
+          # The four reviewed foundations above remain immutable. This automatic
+          # path permits idempotent CREATE-only schema additions, never DROP,
+          # ALTER, direct data writes, transaction/PRAGMA or arbitrary SQL.
+          manifest=Path('migrations/business-additive-release.json')
+          def noncomment(text):
+              while True:
+                  stripped=text.lstrip()
+                  if stripped.startswith('--'):
+                      end=stripped.find('\n')
+                      text='' if end<0 else stripped[end+1:]
+                  elif stripped.startswith('/*'):
+                      end=stripped.find('*/',2)
+                      assert end>=0,'Unterminated SQL comment'
+                      text=stripped[end+2:]
+                  else:
+                      return stripped
+          def statements(sql):
+              start=0
+              for end,char in enumerate(sql):
+                  if char==';' and sqlite3.complete_statement(sql[start:end+1]):
+                      statement=noncomment(sql[start:end+1])
+                      start=end+1
+                      if statement.strip(';').strip():
+                          assert re.match(r'CREATE\s+(?:(?:UNIQUE\s+)?INDEX|TABLE|VIEW|TRIGGER)\s+IF\s+NOT\s+EXISTS\s+',statement,re.I), 'Only idempotent additive CREATE statements may use the ZIP migration plan'
+                          yield statement
+              assert not noncomment(sql[start:]),'Incomplete SQL statement'
+          if manifest.exists() or manifest.is_symlink():
+              assert manifest.is_file() and not manifest.is_symlink(),'Unsafe additive manifest'
+              extension=json.loads(manifest.read_text())
+              assert isinstance(extension,dict) and set(extension)=={'format','migrations'} and extension['format']=='kepler-business-additive-v1'
+              assert isinstance(extension['migrations'],list)
+              last=10
+              for item in extension['migrations']:
+                  assert isinstance(item,dict) and set(item)=={'file','sha256'}
+                  name,digest=item['file'],item['sha256']
+                  assert isinstance(name,str) and isinstance(digest,str)
+                  match=re.fullmatch(r'business([1-9][0-9]+)(?:_[a-z0-9_]+)?\.sql',name)
+                  assert match and int(match[1])>last and name not in migrations,'Migration sequence must append in increasing order after business10'
+                  assert re.fullmatch(r'[0-9a-f]{64}',digest),'Invalid migration checksum'
+                  last=int(match[1])
+                  path=Path('migrations')/name
+                  assert path.is_file() and not path.is_symlink(),'Invalid migration file'
+                  data=path.read_bytes()
+                  assert data and len(data)<=2_000_000 and hashlib.sha256(data).hexdigest()==digest, f'Unreviewed migration {name}'
+                  before=schema()
+                  commands=list(statements(data.decode('utf-8')))
+                  assert commands,'Empty migration'
+                  def apply_additive():
+                      for command in commands:
+                          # CREATE TABLE AS SELECT is a data-copy operation, not
+                          # a schema-only addition. Refuse it with SQLite itself.
+                          is_table=bool(re.match(r'CREATE\s+TABLE\b',command,re.I))
+                          if is_table:
+                              db.set_authorizer(lambda action,*args: sqlite3.SQLITE_DENY if action==sqlite3.SQLITE_SELECT else sqlite3.SQLITE_OK)
+                          try: db.execute(command)
+                          finally: db.set_authorizer(None)
+                  apply_additive()
+                  after=schema()
+                  assert len(after)>len(before) and all(after.get(k)==v for k,v in before.items()),f'Non-additive migration {name}'
+                  apply_additive()
+                  assert schema()==after,f'Non-idempotent migration {name}'
+                  migrations[name]=digest
+          rows=list(schema().values())
           assert len(rows)>15
-          Path(os.environ['RUNNER_TEMP'],'kepler-schema.json').write_text(json.dumps(rows))
-          print(f'Checked {len(rows)} additive schema objects')
+          runner=Path(os.environ['RUNNER_TEMP'])
+          (runner/'kepler-schema.json').write_text(json.dumps(rows))
+          (runner/'kepler-migration-plan.json').write_text(json.dumps(list(migrations.items())))
+          print(f'Checked {len(rows)} additive schema objects across {len(migrations)} reviewed migrations')
           PY_SCHEMA
       - name: Verify production release base
         env:
@@ -110,11 +178,123 @@ jobs:
           }
           const runtime=(await get('/versions/'+active)).resources.script_runtime;
           assert(runtime?.compatibility_date,'Missing production runtime settings');
-          await fs.writeFile(process.env.RUNNER_TEMP+'/kepler-runtime-settings.json',JSON.stringify({compatibility_date:runtime.compatibility_date,compatibility_flags:runtime.compatibility_flags??[]}));
+          assert(Array.isArray(runtime.compatibility_flags??[])&&(runtime.compatibility_flags??[]).every(f=>typeof f==='string'),'Invalid production compatibility flags');
+          await fs.writeFile(process.env.RUNNER_TEMP+'/kepler-runtime-settings.json',JSON.stringify({active_version:active,compatibility_date:runtime.compatibility_date,compatibility_flags:runtime.compatibility_flags??[]}));
           console.log('Production base verified: '+active);
           PREFLIGHT_EOF
-      - name: Install pinned Wrangler
+      - name: Install pinned build Wrangler
         run: npm install --global wrangler@4.107.0
+      - name: Select and verify production-compatible local Wrangler
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_RUNTIME'
+          import datetime,json,os,re,subprocess,sys,tempfile,time,urllib.request
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/'scripts'))
+          from local_runtime import local_env,open_local,free_port,stop_group
+
+          runner=Path(os.environ['RUNNER_TEMP'])
+          settings=json.loads((runner/'kepler-runtime-settings.json').read_text())
+          production_date=datetime.date.fromisoformat(settings['compatibility_date'])
+          flags=settings['compatibility_flags']
+          assert isinstance(flags,list) and all(isinstance(flag,str) and flag for flag in flags)
+          # Preserve the proved build toolchain. The separate production
+          # runner uses the actual production date and every explicit flag.
+          # If production later needs newer capabilities, try a newer stable
+          # v4 from the official registry, resolved to an exact version once.
+          floor='4.177.0'
+          registry='https://registry.npmjs.org'
+          class IncompatibleRuntime(RuntimeError): pass
+          def semver(value):
+              assert isinstance(value,str) and re.fullmatch(r'4\.[0-9]+\.[0-9]+',value),'Not a stable Wrangler v4 version'
+              return tuple(map(int,value.split('.')))
+          def install(version):
+              semver(version)
+              prefix=runner/('kepler-production-wrangler-'+version)
+              subprocess.run(['npm','install','--prefix',str(prefix),'--save-exact','--no-audit','--no-fund',
+                  '--registry',registry,'--fetch-retries=2','--fetch-timeout=45000','wrangler@'+version],check=True,timeout=240)
+              modules=prefix/'node_modules'
+              pkg=json.loads((modules/'wrangler'/'package.json').read_text())
+              assert pkg['version']==version,'Installed Wrangler version differs from selected version'
+              cli=modules/'.bin'/'wrangler'
+              workerd=modules/'.bin'/'workerd'
+              assert cli.is_file() and workerd.is_file(),'Missing installed Wrangler/workerd binaries'
+              actual=subprocess.check_output([str(workerd),'--version'],text=True,timeout=30)
+              match=re.search(r'\bworkerd (\d{4}-\d{2}-\d{2})\b',actual)
+              assert match,'Unable to identify local workerd runtime date'
+              runtime_date=datetime.date.fromisoformat(match[1])
+              print(f'Production check runtime: Wrangler {version}, workerd {runtime_date}, requested date {production_date}',flush=True)
+              if runtime_date<production_date:
+                  raise IncompatibleRuntime(f'workerd {runtime_date} cannot faithfully test production date {production_date}')
+              return cli,runtime_date
+
+          def probe(cli):
+              with tempfile.TemporaryDirectory(prefix='kepler-runtime-probe-') as raw:
+                  tmp=Path(raw)
+                  # No credentials, external network requests or production
+                  # bindings: this probe tests runtime startup/config only.
+                  (tmp/'entry.mjs').write_text("export default {fetch(){return Response.json({ok:true,probe:'kepler-runtime-config-v1'})}};")
+                  cfg=tmp/'wrangler.json'
+                  cfg.write_text(json.dumps(dict(name='kepler-runtime-probe',main='entry.mjs',
+                      compatibility_date=settings['compatibility_date'],compatibility_flags=flags,
+                      workers_dev=False,preview_urls=False,no_bundle=True)))
+                  port=free_port()
+                  env=local_env(tmp)
+                  log_path=tmp/'workerd.log'
+                  with log_path.open('w') as log:
+                      proc=subprocess.Popen([str(cli),'dev','--local','--ip','127.0.0.1','--port',str(port),
+                          '--config',str(cfg)],cwd=tmp,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+                      try:
+                          deadline=time.monotonic()+60
+                          while time.monotonic()<deadline:
+                              if proc.poll() is not None:
+                                  raise RuntimeError(f'Runtime probe exited ({proc.returncode}) before ready')
+                              try:
+                                  with open_local(urllib.request.Request(f'http://127.0.0.1:{port}/'),timeout=3) as response:
+                                      assert response.status==200 and json.load(response)=={'ok':True,'probe':'kepler-runtime-config-v1'},'Wrong runtime probe response'
+                                  return
+                              except OSError:
+                                  time.sleep(0.25)
+                          raise RuntimeError('Runtime probe timed out')
+                      except BaseException as exc:
+                          log.flush()
+                          output=log_path.read_text(errors='replace')[-9000:]
+                          print(output,flush=True)
+                          if re.search(r'No such compatibility flag|unknown compatibility flag|unsupported compatibility (?:date|flag)|compatibility date.{0,60}(?:later than|newer than|after the latest)',output,re.I):
+                              raise IncompatibleRuntime('Local runtime rejected production compatibility settings') from exc
+                          raise
+                      finally:
+                          stop_group(proc)
+
+          def select(version):
+              cli,runtime_date=install(version)
+              probe(cli)
+              return cli,runtime_date
+          version=floor
+          try:
+              cli,runtime_date=select(version)
+          except IncompatibleRuntime as first:
+              print(f'Baseline production probe incompatible: {first}',flush=True)
+              raw=subprocess.check_output(['npm','view','wrangler@4','version','--json','--registry',registry,
+                  '--fetch-retries=2','--fetch-timeout=30000'],text=True,timeout=90)
+              versions=json.loads(raw)
+              if isinstance(versions,str): versions=[versions]
+              assert isinstance(versions,list)
+              stable=[v for v in versions if isinstance(v,str) and re.fullmatch(r'4\.[0-9]+\.[0-9]+',v)]
+              version=max(stable,key=semver)
+              if semver(version)<=semver(floor):
+                  raise RuntimeError('No newer compatible stable Wrangler v4 is published; production unchanged') from first
+              cli,runtime_date=select(version)
+          (runner/'kepler-production-runtime-tested.json').write_text(json.dumps(dict(settings=settings,
+              wrangler_version=version,workerd_date=runtime_date.isoformat(),cli=str(cli))))
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write(f'KEPLER_PRODUCTION_WRANGLER={cli}\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write(f'Production runtime startup verified: Wrangler `{version}`, workerd `{runtime_date}`; exact production compatibility date and flags.\n')
+          print('PASS production compatibility probe; all original flags preserved',flush=True)
+          PY_RUNTIME
       - name: Select Rust stable and WASM target
         shell: bash
         run: |
@@ -254,7 +434,7 @@ jobs:
           const BUNDLE=process.env.RUNNER_TEMP+'/kepler-runtime';
           const TAG='kepler-business-'+SHA;
           const baseMessage=id=>'Kepler business base '+id;
-          const migrations=[
+          const foundationMigrations=[
            ['business_identity.sql','b421a92ade587e1378997a103cbd834636c43c257264c2a4ef4683704afa442d'],
            ['business02.sql','7659a0657c6098d66370ea06bb8c998c3005b5dc0d390dbe3805177d49c7d196'],
            ['business09.sql','b12ad16e93ca5c8bfb8bcb2eda1f8f003bb1f001e3321ff692037de1903b5da7'],
@@ -404,7 +584,19 @@ jobs:
             return r[0].results;
           }
           const normalize=s=>s.trim().replace(/;$/,'').replace(/\s+/g,' ');
-          async function applyMigrations(d,candidate){
+          async function migrationPlan(){
+            const plan=JSON.parse(await fs.readFile(process.env.RUNNER_TEMP+'/kepler-migration-plan.json','utf8'));
+            check(Array.isArray(plan)&&plan.length>=foundationMigrations.length&&same(plan.slice(0,foundationMigrations.length),foundationMigrations),'Reviewed foundation migration plan changed');
+            let last=10;
+            for(const [n,h] of plan.slice(foundationMigrations.length)){
+              const m=/^business([1-9][0-9]+)(?:_[a-z0-9_]+)?\.sql$/.exec(n);
+              check(m&&Number(m[1])>last&&/^[0-9a-f]{64}$/.test(h),'Invalid additive migration plan');
+              last=Number(m[1]);
+            }
+            for(const [n,h] of plan)check(hash(await fs.readFile('migrations/'+n))===h,'Migration changed: '+n);
+            return plan;
+          }
+          async function applyMigrations(d,candidate,migrations,tested){
             const expected=JSON.parse(await fs.readFile(process.env.RUNNER_TEMP+'/kepler-schema.json','utf8'));
             for(const [n,h] of migrations)check(hash(await fs.readFile('migrations/'+n))===h,'Migration changed: '+n);
             const prior=await schema();
@@ -424,10 +616,10 @@ jobs:
             // Bookmark only; never restore a live DB automatically.
             await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'D1 recovery bookmark: `'+bookmark.bookmark+'`\n\n');
             const cfg=process.env.RUNNER_TEMP+'/kepler-d1-only.json';
-            await fs.writeFile(cfg,JSON.stringify({name:WORKER,main:'unused.js',compatibility_date:'2026-11-10',d1_databases:[{binding:'BUSINESS_DB',database_name:db.name,database_id:DB}]}));
+            await fs.writeFile(cfg,JSON.stringify({name:WORKER,main:'unused.js',compatibility_date:tested.settings.compatibility_date,compatibility_flags:tested.settings.compatibility_flags,d1_databases:[{binding:'BUSINESS_DB',database_name:db.name,database_id:DB}]}));
             for(const [n] of migrations){
               await unchanged(d,candidate);await mainHead();
-              execFileSync('wrangler',['d1','execute','BUSINESS_DB','--remote','--config',cfg,'--file','migrations/'+n,'--yes'],{stdio:'inherit'});
+              execFileSync(tested.cli,['d1','execute','BUSINESS_DB','--remote','--config',cfg,'--file','migrations/'+n,'--yes'],{stdio:'inherit'});
             }
             const after=await schema();
             check(after.length===expected.length&&after.every(x=>expected.some(y=>y.name===x.name&&y.type===x.type&&normalize(y.sql)===normalize(x.sql))),'Schema verification failed');
@@ -463,6 +655,14 @@ jobs:
             check(/^[a-f0-9]{40}$/.test(SHA),'Invalid release revision');
             await mainHead();
             const {d,base,latestId}=await initialState();
+            const tested=JSON.parse(await fs.readFile(process.env.RUNNER_TEMP+'/kepler-production-runtime-tested.json','utf8'));
+            const preflight=JSON.parse(await fs.readFile(process.env.RUNNER_TEMP+'/kepler-runtime-settings.json','utf8'));
+            const httpTest=JSON.parse(await fs.readFile(process.env.RUNNER_TEMP+'/kepler-production-http-tested.json','utf8'));
+            check(httpTest.release_sha===SHA&&same(httpTest.settings,preflight)&&httpTest.cli===tested.cli&&httpTest.wrangler_version===tested.wrangler_version,'Compiled production HTTP acceptance receipt missing or mismatched');
+            check(same(tested.settings,preflight)&&tested.cli===process.env.KEPLER_PRODUCTION_WRANGLER&&path.isAbsolute(tested.cli)&&tested.cli.startsWith(process.env.RUNNER_TEMP+'/kepler-production-wrangler-'),'Production runtime test identity mismatch');
+            check(d.version===preflight.active_version,'Production version changed since preflight; start a fresh release');
+            check(base.resources.script_runtime.compatibility_date===preflight.compatibility_date&&same([...(base.resources.script_runtime.compatibility_flags??[])].sort(),[...preflight.compatibility_flags].sort()),'Production compatibility settings changed after local testing');
+            const migrations=await migrationPlan();
             const domains=await api('/workers/domains');
             for(const h of ['iumrah.app','iumrah.uz','iumrahproject.com'])check(domains.some(x=>x.hostname===h&&x.service===WORKER),'Existing domain route drift: '+h);
             const before=await legacyHealth();
@@ -491,7 +691,7 @@ jobs:
 
             // Additive migrations of the independent BUSINESS_DB only.
             // Do not replace or restore any production database.
-            await applyMigrations(d,id);
+            await applyMigrations(d,id,migrations,tested);
             await unchanged(d,id);await mainHead();
             let published;
             try{
@@ -541,7 +741,7 @@ jobs:
           node --check "$RUNNER_TEMP/kepler-publish.mjs"
       - name: Test compiled production adapter and independent D1 locally
         shell: bash
-        timeout-minutes: 3
+        timeout-minutes: 5
         run: |
           set -euo pipefail
           python3 - <<'PY_LIVE_GATE'
@@ -570,17 +770,14 @@ jobs:
               # Stub only the legacy website, not the Rust module, D1, auth or production adapter.
               (runtime/'entry.mjs').write_text("import {WorkflowEntrypoint} from 'cloudflare:workers'; export function compose(){return null} export class HotelImportWorkflow extends WorkflowEntrypoint {async run(){}} export default {fetch(){return Response.json({legacy:true})},scheduled(){}};")
               settings=json.loads((runner/'kepler-runtime-settings.json').read_text())
-              # Wrangler 4.107.0 embeds workerd through 2026-07-08 (confirmed by CI).
-              # Match the already-passing repository smoke tests locally; keep the
-              # actual production compatibility date and flags in the upload metadata.
-              from datetime import date
-              production_date=date.fromisoformat(settings['compatibility_date'])
-              local_date=min(production_date,date(2026,7,8)).isoformat()
-              print(f'Local workerd compatibility: {local_date}; production unchanged: {production_date}',flush=True)
+              tested=json.loads((runner/'kepler-production-runtime-tested.json').read_text())
+              cli=os.environ['KEPLER_PRODUCTION_WRANGLER']
+              assert tested['settings']==settings and tested['cli']==cli and Path(cli).is_file(),'Production runtime probe mismatch'
+              print(f"Testing exact production compatibility date {settings['compatibility_date']} with Wrangler {tested['wrangler_version']}",flush=True)
               cfg=tmp/'wrangler.json'
               cfg.write_text(json.dumps(dict(
                   name='kepler-live-local-check',main='runtime/kepler-business-release.mjs',
-                  compatibility_date=local_date,compatibility_flags=settings['compatibility_flags'],
+                  compatibility_date=settings['compatibility_date'],compatibility_flags=settings['compatibility_flags'],
                   workers_dev=False,preview_urls=False,no_bundle=True,find_additional_modules=True,
                   rules=[dict(type='ESModule',globs=['**/*.js','**/*.mjs'],fallthrough=True),
                          dict(type='CompiledWasm',globs=['**/*.wasm'],fallthrough=True)],
@@ -589,8 +786,12 @@ jobs:
               )))
               env=local_env(tmp)
               state=tmp/'state'
-              for name in ['business_identity.sql','business02.sql','business09.sql','business10.sql']:
-                  subprocess.run(['wrangler','d1','execute','BUSINESS_DB','--local','--persist-to',str(state),'--config',str(cfg),'--file',str(root/'migrations'/name),'--yes'],env=env,cwd=tmp,check=True,stdout=subprocess.DEVNULL)
+              plan=json.loads((runner/'kepler-migration-plan.json').read_text())
+              import hashlib
+              for name,digest in plan:
+                  migration=root/'migrations'/name
+                  assert hashlib.sha256(migration.read_bytes()).hexdigest()==digest,'Migration changed after preflight'
+                  subprocess.run([cli,'d1','execute','BUSINESS_DB','--local','--persist-to',str(state),'--config',str(cfg),'--file',str(root/'migrations'/name),'--yes'],env=env,cwd=tmp,check=True,stdout=subprocess.DEVNULL)
               port=free_port()
               base=f'http://127.0.0.1:{port}'
               def request(path,body=None):
@@ -601,7 +802,7 @@ jobs:
                       return response.status,data,response.headers
               logfile=tmp/'workerd.log'
               with logfile.open('w') as log:
-                  proc=subprocess.Popen(['wrangler','dev','--local','--ip','127.0.0.1','--port',str(port),'--persist-to',str(state),'--config',str(cfg)],cwd=tmp,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+                  proc=subprocess.Popen([cli,'dev','--local','--ip','127.0.0.1','--port',str(port),'--persist-to',str(state),'--config',str(cfg)],cwd=tmp,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
                   try:
                       deadline=time.monotonic()+60
                       while time.monotonic()<deadline:
@@ -621,6 +822,8 @@ jobs:
                       assert status==401 and data.get('error')=='INVALID_CREDENTIALS',(status,data)
                       status,data,_=request('/api/package/client/account/login',{})
                       assert status==200 and data.get('legacy') is True,(status,data)
+                      (runner/'kepler-production-http-tested.json').write_text(json.dumps(dict(
+                          release_sha=sha,settings=settings,cli=cli,wrangler_version=tested['wrangler_version'])))
                       print('PASS exact compiled Worker + adapter + empty independent D1 in live mode (no live secrets, outbound email or Cloudflare preview)')
                   except BaseException:
                       log.flush()
