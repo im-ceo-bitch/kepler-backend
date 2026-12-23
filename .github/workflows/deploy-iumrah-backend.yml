@@ -1,6 +1,6 @@
 # One-click production deploy, called automatically by the ZIP unpacker.
 # No workflow_dispatch inputs. source_sha is an internal reusable-workflow argument.
-# Existing production Worker: iumrah-backend; canonical D1: HOTELS_DB.
+# Existing production Worker: iumrah-backend; independent Business D1: BUSINESS_DB.
 # Preserve unrelated services, secrets, static assets and legacy personal identity.
 name: Deploy iumrah backend
 on:
@@ -64,6 +64,7 @@ jobs:
           import hashlib,json,os,sqlite3
           from pathlib import Path
           migrations={
+              'business_identity.sql':'b421a92ade587e1378997a103cbd834636c43c257264c2a4ef4683704afa442d',
               'business02.sql':'7659a0657c6098d66370ea06bb8c998c3005b5dc0d390dbe3805177d49c7d196',
               'business09.sql':'b12ad16e93ca5c8bfb8bcb2eda1f8f003bb1f001e3321ff692037de1903b5da7',
               'business10.sql':'05f02a19b9e220383af1567819b91edb27fad63429a2e7a9e486c58be226c903',
@@ -74,7 +75,7 @@ jobs:
               assert hashlib.sha256(data).hexdigest()==digest, f'Unreviewed migration {name}'
               db.executescript(data.decode())
           db.row_factory=sqlite3.Row
-          rows=[dict(r) for r in db.execute("SELECT name,type,sql FROM sqlite_schema WHERE name LIKE 'kb_%' ORDER BY name")]
+          rows=[dict(r) for r in db.execute("SELECT name,type,sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name")]
           assert len(rows)>15
           Path(os.environ['RUNNER_TEMP'],'kepler-schema.json').write_text(json.dumps(rows))
           print(f'Checked {len(rows)} additive schema objects')
@@ -194,7 +195,9 @@ jobs:
               const probe = u.pathname === readiness && request.method === 'GET';
               if (live && (u.pathname.startsWith(api) || probe)) {
                 // Only this Rust scope sees the live gate, not the legacy code or fixture gates.
-                const scope = { HOTELS_DB: env.HOTELS_DB, RESEND_API_KEY: env.RESEND_API_KEY,
+                if (!env.BUSINESS_DB) return Response.json({ok:false,error:'BUSINESS_DB_UNAVAILABLE'}, {status:503,headers:{'cache-control':'no-store'}});
+                // Compatibility alias is confined to Rust; never fall back to the legacy HOTELS_DB.
+                const scope = { HOTELS_DB: env.BUSINESS_DB, RESEND_API_KEY: env.RESEND_API_KEY,
                   ACCOUNT_EMAIL_FROM: env.ACCOUNT_EMAIL_FROM, ACCOUNT_EMAIL_REPLY_TO: env.ACCOUNT_EMAIL_REPLY_TO,
                   KEPLER_BUSINESS_IDENTITY_MODE: 'live-v1' };
                 const response = await rust.fetch(request, scope, ctx);
@@ -206,8 +209,7 @@ jobs:
               if (isProductionScope(u.pathname) && u.hostname.endsWith('.helloiumrah.workers.dev') && !live) {
                 return Response.json({ok:false,error:'PRODUCTION_ONLY'}, {status:404,headers:{'cache-control':'no-store'}});
               }
-              // Existing iOS/web clients share personal account routes. Preserve their
-              // working login/register/recovery and canonical session DB until separate QA.
+              // Customer login/register/recovery and websites keep their existing environment.
               return legacy.fetch(request,env,ctx);
             },
             scheduled(event,env,ctx) { return legacy.scheduled(event,env,ctx); }
@@ -222,7 +224,8 @@ jobs:
           import {execFileSync} from 'node:child_process';
           const ACCOUNT='c773a3908d44d06095342849b9ef61f8';
           const WORKER='iumrah-backend';
-          const DB='1e151a2a-57fc-40f6-9dbd-5697efd3571f';
+          const CLIENT_DB='1e151a2a-57fc-40f6-9dbd-5697efd3571f';
+          const DB='8d6fad4b-454e-41eb-b817-c3ce793347ea';
           const HOST='iumrah-backend.helloiumrah.workers.dev';
           const ROOT='/workers/scripts/'+WORKER;
           const D1='/d1/database/'+DB;
@@ -234,6 +237,7 @@ jobs:
           const TAG='kepler-business-'+SHA;
           const baseMessage=id=>'Kepler business base '+id;
           const migrations=[
+           ['business_identity.sql','b421a92ade587e1378997a103cbd834636c43c257264c2a4ef4683704afa442d'],
            ['business02.sql','7659a0657c6098d66370ea06bb8c998c3005b5dc0d390dbe3805177d49c7d196'],
            ['business09.sql','b12ad16e93ca5c8bfb8bcb2eda1f8f003bb1f001e3321ff692037de1903b5da7'],
            ['business10.sql','05f02a19b9e220383af1567819b91edb27fad63429a2e7a9e486c58be226c903']
@@ -272,7 +276,9 @@ jobs:
           }
           function validateBase(base){
             const r=base.resources,b=r.bindings;
-            check(b.find(x=>x.name==='HOTELS_DB'&&x.type==='d1'&&(x.id??x.database_id)===DB),'HOTELS_DB changed');
+            check(b.find(x=>x.name==='HOTELS_DB'&&x.type==='d1'&&(x.id??x.database_id)===CLIENT_DB),'HOTELS_DB changed');
+            const business=b.find(x=>x.name==='BUSINESS_DB');
+            check(!business||(business.type==='d1'&&(business.id??business.database_id)===DB),'Incorrect BUSINESS_DB binding');
             for(const name of ['BOOKINGS_DB','FLIGHTS_DB','HOTELS_MEDIA','TELEGRAM_ASSETS','PASSPORTS','HOTEL_IMPORT_WORKFLOW','RESEND_API_KEY','ACCOUNT_EMAIL_FROM'])
               check(b.some(x=>x.name===name),'Required binding missing: '+name);
             check(!b.some(x=>x.name.startsWith('KEPLER_')),'Unexpected Kepler global/fixture configuration');
@@ -284,7 +290,9 @@ jobs:
             validateBase(next);
             const a=base.resources,b=next.resources;
             const byName=x=>[...x].sort((p,q)=>p.name.localeCompare(q.name));
-            check(same(byName(a.bindings),byName(b.bindings)),'Binding drift');
+            const old=a.bindings.filter(x=>x.name!=='BUSINESS_DB'), updated=b.bindings.filter(x=>x.name!=='BUSINESS_DB');
+            check(same(byName(old),byName(updated)),'Unrelated binding drift');
+            check(b.bindings.some(x=>x.name==='BUSINESS_DB'&&x.type==='d1'&&(x.id??x.database_id)===DB),'BUSINESS_DB missing from uploaded version');
             check(same(a.script_runtime,b.script_runtime),'Runtime/asset config drift');
             check(same([...a.script.handlers].sort(),[...b.script.handlers].sort()),'Handler drift');
             check(same(byName(a.script.named_handlers??[]),byName(b.script.named_handlers??[])),'Named export drift');
@@ -340,7 +348,7 @@ jobs:
             const j=await r.json();
             if(kind==='legacy')check(j.database_connected===true,'Legacy database unavailable');
             if(kind==='package')check(j.ok===true,'Legacy package API unavailable');
-            if(kind==='rust'){check(j.ok===true&&j.mode==='live-v1'&&j.schemaReady===true&&j.emailProviderConfigured===true&&j.globalProductionReady===false,'Rust scope not ready');check(r.headers.get('x-kepler-release-sha')===SHA,'Production release SHA mismatch');}
+            if(kind==='rust'){check(j.ok===true&&j.mode==='live-v1'&&j.schemaReady===true&&j.identityRealm==='business-v1'&&j.emailProviderConfigured===true&&j.globalProductionReady===false,'Rust scope not ready');check(r.headers.get('x-kepler-release-sha')===SHA,'Production release SHA mismatch');}
           }
           async function legacyHealth(){
             const result={};
@@ -352,9 +360,11 @@ jobs:
           async function noAuth(){
             const r=await fetch('https://'+HOST+'/api/business/v1/organizations',{signal:AbortSignal.timeout(20000),redirect:'error'});
             check(r.status===401,'Company API does not reject anonymous request');
+            const a=await fetch('https://'+HOST+'/api/business/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(20000),redirect:'error'});
+            check(a.status===401&&(await a.json()).error==='INVALID_CREDENTIALS','Isolated login route not ready');
           }
           async function schema(){
-            const r=await api(D1+'/query',{method:'POST',body:{sql:"SELECT name,type,sql FROM sqlite_schema WHERE name LIKE 'kb_%' ORDER BY name"}});
+            const r=await api(D1+'/query',{method:'POST',body:{sql:"SELECT name,type,sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name"}});
             check(Array.isArray(r)&&r[0]?.success!==false,'D1 query missing');
             return r[0].results;
           }
@@ -367,19 +377,22 @@ jobs:
               const e=expected.find(x=>x.name===row.name);
               check(e&&e.type===row.type&&normalize(e.sql)===normalize(row.sql),'Unexpected existing schema: '+row.name);
             }
-            if(prior.length===expected.length)return;
+            const db=await api(D1);
+            check((db.uuid===DB||db.id===DB)&&db.name==='iumrah-business-db','Business D1 identity changed');
+            if(prior.length===expected.length){
+              const marker=await api(D1+'/query',{method:'POST',body:{sql:"SELECT realm FROM kb_identity_realm"}});
+              check(marker[0]?.results?.length===1&&marker[0].results[0].realm==='business-v1','Business realm unavailable');
+              return;
+            }
             const bookmark=await api(D1+'/time_travel/bookmark');
             check(typeof bookmark.bookmark==='string'&&bookmark.bookmark.length>0,'No verified D1 recovery bookmark');
             // Bookmark only; never restore a live DB automatically.
             await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'D1 recovery bookmark: `'+bookmark.bookmark+'`\n\n');
-            const db=await api(D1);
-            check(db.uuid===DB||db.id===DB,'D1 identity changed');
-            check(typeof db.name==='string'&&db.name.length>0,'D1 name unavailable');
             const cfg=process.env.RUNNER_TEMP+'/kepler-d1-only.json';
-            await fs.writeFile(cfg,JSON.stringify({name:WORKER,main:'unused.js',compatibility_date:'2026-11-10',d1_databases:[{binding:'HOTELS_DB',database_name:db.name,database_id:DB}]}));
+            await fs.writeFile(cfg,JSON.stringify({name:WORKER,main:'unused.js',compatibility_date:'2026-11-10',d1_databases:[{binding:'BUSINESS_DB',database_name:db.name,database_id:DB}]}));
             for(const [n] of migrations){
               await unchanged(d,candidate);await mainHead();
-              execFileSync('wrangler',['d1','execute','HOTELS_DB','--remote','--config',cfg,'--file','migrations/'+n,'--yes'],{stdio:'inherit'});
+              execFileSync('wrangler',['d1','execute','BUSINESS_DB','--remote','--config',cfg,'--file','migrations/'+n,'--yes'],{stdio:'inherit'});
             }
             const after=await schema();
             check(after.length===expected.length&&after.every(x=>expected.some(y=>y.name===x.name&&y.type===x.type&&normalize(y.sql)===normalize(x.sql))),'Schema verification failed');
@@ -423,6 +436,7 @@ jobs:
             const bindings=r.bindings.filter(x=>x.type!=='secret_text').map(x=>{
               const b={...x};if(b.type==='d1'){b.database_id=b.database_id??b.id;delete b.id;}return b;
             });
+            if(!bindings.some(x=>x.name==='BUSINESS_DB')) bindings.push({name:'BUSINESS_DB',type:'d1',database_id:DB});
             const metadata={main_module:ENTRY,compatibility_date:r.script_runtime.compatibility_date,
               compatibility_flags:r.script_runtime.compatibility_flags??[],keep_assets:true,keep_bindings:['secret_text'],bindings,
               ...(r.script_runtime.usage_model?{usage_model:r.script_runtime.usage_model}:{}),
@@ -440,7 +454,7 @@ jobs:
             verifyVersion(base,v);
             await unchanged(d,id);await mainHead();
 
-            // Additive migrations of the canonical production HOTELS_DB only.
+            // Additive migrations of the independent BUSINESS_DB only.
             // Do not replace or restore any production database.
             await applyMigrations(d,id);
             await unchanged(d,id);await mainHead();
@@ -475,7 +489,7 @@ jobs:
               check(same(before,await legacyHealth()),'Rollback requires manual verification');
               throw Error('Live check failed; previous Worker version restored. Additive D1 schema retained.');
             }
-            await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Production deployed\n\nVersion: `'+id+'`\n\nCommit: `'+SHA+'`\n\nProduction D1 schema, Rust company onboarding and legacy health passed. Real email delivery and TestFlight acceptance still require testing.\n');
+            await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Production deployed\n\nVersion: `'+id+'`\n\nCommit: `'+SHA+'`\n\nIndependent Business D1 schema, Rust company onboarding and legacy health passed. Real email delivery and TestFlight acceptance still require testing.\n');
           }
           run().catch(e=>{console.error(e.message);process.exitCode=1});
           RELEASE_EOF
