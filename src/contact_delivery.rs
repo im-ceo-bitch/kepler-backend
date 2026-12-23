@@ -40,7 +40,12 @@ fn setting(env:&Env,name:&str,fallback:&str)->String {
 pub async fn email(env:&Env,to:&str,code:&str,locale:&str,reset:bool)->Result<bool>{
     let key=clean(&env.secret("RESEND_API_KEY")?.to_string(),300);
     if key.is_empty(){return Ok(false);}
-    let copy=email_copy(code,reset,locale);
+    let mut copy=email_copy(code,reset,locale);
+    if crate::native_business_release::live(env) {
+        for field in ["subject","html"] {
+            if let Some(value)=copy[field].as_str(){copy[field]=Value::String(value.replace("iumrah","iumrah Business"));}
+        }
+    }
     let payload=json!({"from":format!("iumrah <{}>",setting(env,"ACCOUNT_EMAIL_FROM","security@iumrah.app")),"to":[to],"reply_to":setting(env,"ACCOUNT_EMAIL_REPLY_TO","support@iumrah.app"),"subject":copy["subject"],"text":copy["text"],"html":copy["html"]});
     Ok(post("https://api.resend.com/emails",&key,payload,false).await?.is_some())
 }

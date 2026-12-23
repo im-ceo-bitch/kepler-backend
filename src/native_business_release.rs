@@ -18,7 +18,27 @@ pub fn local(env:&Env)->bool {
 }
 pub fn active(env:&Env)->bool {live(env)||local(env)}
 pub fn email_registration(path:&str)->bool {
-    matches!(path,"/api/package/client/account/register/email/start"|"/api/package/client/account/register/email/confirm")
+    matches!(path,"/api/package/client/account/register/email/start"|"/api/package/client/account/register/email/confirm"|"/api/business/v1/auth/register/start"|"/api/business/v1/auth/register/confirm")
+}
+/// Dedicated Business public auth API. The production router supplies only the
+/// dedicated Business D1, not the client catalog/account database.
+pub fn auth_path(path:&str)->bool { matches!(path,
+    "/api/business/v1/auth/login"|"/api/business/v1/auth/register/start"|
+    "/api/business/v1/auth/register/confirm"|"/api/business/v1/auth/recovery/start"|
+    "/api/business/v1/auth/recovery/confirm"|"/api/business/v1/auth/logout") }
+pub async fn auth(req:Request,env:&Env)->Result<Response>{
+    if !active(env){return fail(503,"BUSINESS_IDENTITY_UNAVAILABLE");}
+    if req.method().to_string()!="POST"{return fail(405,"METHOD_NOT_ALLOWED");}
+    if !origin_allowed(&req)?{return fail(403,"ORIGIN_NOT_ALLOWED");}
+    // Production refuses an accidentally misbound customer DB.
+    if live(env) && query(&env.d1("HOTELS_DB")?,"SELECT realm FROM kb_identity_realm WHERE realm='business-v1'",&[])?.first::<Value>(None).await?.is_none(){return fail(503,"BUSINESS_IDENTITY_UNAVAILABLE");}
+    match req.path().as_str(){
+        "/api/business/v1/auth/login"=>crate::login::login(req,env).await,
+        "/api/business/v1/auth/register/start"|"/api/business/v1/auth/register/confirm"=>crate::registration_http::dispatch(req,env).await,
+        "/api/business/v1/auth/recovery/start"|"/api/business/v1/auth/recovery/confirm"=>crate::recovery_http::dispatch(req,env).await,
+        "/api/business/v1/auth/logout"=>session(&req,env,true).await,
+        _=>fail(404,"NOT_FOUND")
+    }
 }
 pub fn origin_allowed(req:&Request)->Result<bool> {
     if req.headers().get("sec-fetch-site")?.as_deref()==Some("cross-site"){return Ok(false);}
@@ -105,6 +125,7 @@ pub async fn readiness(req:&Request,env:&Env)->Result<Response>{
     if req.method().to_string()!="GET"{return fail(405,"METHOD_NOT_ALLOWED");}
     if !active(env){return fail(503,"BUSINESS_PREVIEW_DISABLED");}
     let db=env.d1("HOTELS_DB")?;
+    if live(env) && query(&db,"SELECT realm FROM kb_identity_realm WHERE realm='business-v1'",&[])?.first::<Value>(None).await?.is_none(){return fail(503,"BUSINESS_IDENTITY_UNAVAILABLE");}
     for sql in [
         "SELECT hash,device,until_s FROM kb_native_session LIMIT 0",
         "SELECT hash,uid,device,email,until_s FROM kb_native_actor LIMIT 0",
@@ -115,5 +136,5 @@ pub async fn readiness(req:&Request,env:&Env)->Result<Response>{
         "SELECT id,code_hash,expires_at,consumed_at FROM iumrah_client_email_challenges LIMIT 0"
     ]{query(&db,sql,&[])?.all().await?;}
     let provider=live(env)&&crate::contact_delivery::configured(env,false);
-    Ok(Response::from_json(&json!({"ok":provider,"scope":"native-business-onboarding","mode":if live(env){"live-v1"}else{"local-fixtures-v1"},"schemaReady":true,"emailProviderConfigured":provider,"emailDeliveryVerified":false,"globalProductionReady":crate::PRODUCTION_READY}))?.with_status(if provider{200}else{503}))
+    Ok(Response::from_json(&json!({"ok":provider,"scope":"native-business-onboarding","mode":if live(env){"live-v1"}else{"local-fixtures-v1"},"schemaReady":true,"identityRealm":"business-v1","emailProviderConfigured":provider,"emailDeliveryVerified":false,"globalProductionReady":crate::PRODUCTION_READY}))?.with_status(if provider{200}else{503}))
 }

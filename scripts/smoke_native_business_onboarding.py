@@ -11,7 +11,7 @@ from test_identity_sql import ROOT,V,INSTALL,DEVICE_SECRET,PAST
 from smoke_business02 import seed
 import smoke_identity as http
 
-ACCOUNT='/api/package/client/account'
+ACCOUNT='/api/business/v1/auth'
 BIZ='/api/business/v1/'
 def call(method,path,body=None,headers=None,status=200):
     got,data,_=http.request(method,path,headers,body)
@@ -39,20 +39,22 @@ def main():
         UPDATE iumrah_client_devices SET is_primary=0 WHERE pilgrim_id=123456;
         INSERT INTO iumrah_client_email_challenges(id,purpose,pilgrim_id,email_normalized,email_display,code_salt,code_hash,expires_at,created_at)
          VALUES('challenge-register-native-fixture','verify_email',NULL,'new@example.invalid','new@example.invalid','{salt}','{digest}','{expires}','{PAST}');
+        INSERT INTO iumrah_client_email_challenges(id,purpose,pilgrim_id,email_normalized,email_display,code_salt,code_hash,expires_at,created_at)
+         VALUES('challenge-recovery-native-fixture','reset_password',(SELECT pilgrim_id FROM iumrah_client_account_emails WHERE email_normalized='user0@example.invalid'),'user0@example.invalid','user0@example.invalid','{salt}','{digest}','{expires}','{PAST}');
         """)
         subprocess.run(['wrangler','d1','execute','kb-native-local','--local','--persist-to',str(tmp/'state'),'--config',str(conf),'--file',str(sql)],env=env,cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
         with local_worker(ROOT,conf,tmp/'state',env,free_port(),tmp/'local.log',timeout=60) as base:
             http.BASE=base
             health=call("GET","/__kepler/business-onboarding/health",status=503)
             assert health["schemaReady"] and not health["emailProviderConfigured"]
-            assert call('POST',ACCOUNT+'/register/email/start',{'email':'new@example.invalid','locale':'ru'},status=503)['error']=='EMAIL_DELIVERY_NOT_CONFIGURED'
+            assert call('POST',ACCOUNT+'/register/start',{'email':'new@example.invalid','locale':'ru'},status=503)['error']=='EMAIL_DELIVERY_NOT_CONFIGURED'
             first=device('native-registration-device-123','r'*32)
             registration=dict(challengeID='challenge-register-native-fixture',code='012345',firstName='Native',lastName='Tester',password='FixturePassword42',device=first)
-            call('POST',ACCOUNT+'/register/email/confirm',{**registration,'code':'000000'},status=400)
-            new=call('POST',ACCOUNT+'/register/email/confirm',registration)
+            call('POST',ACCOUNT+'/register/confirm',{**registration,'code':'000000'},status=400)
+            new=call('POST',ACCOUNT+'/register/confirm',registration)
             assert new['account']['email']=='new@example.invalid'
             assert new['account']['iumrahID'] and new['session']['token']
-            call('POST',ACCOUNT+'/register/email/confirm',registration,status=(400,409))
+            call('POST',ACCOUNT+'/register/confirm',registration,status=(400,409))
             a=headers(new['session']['token'],first)
             entry=call('POST',BIZ+'access',{},a)['account']
             assert entry['uid'] and entry['until_s']<=session_end(new['session']['expiresAt'])
@@ -76,6 +78,13 @@ def main():
             call('GET',org+'/planning',headers=b)
             call('POST',org+'/team/'+invite['items'][0]['id']+'/revoke',dict(version=receipt['version']),a)
             call('GET',org+'/planning',headers=b,status=403)
+            recovery=dict(challengeID='challenge-recovery-native-fixture',code='012345',newPassword='RecoveredFixture42')
+            call('POST',ACCOUNT+'/recovery/confirm',{**recovery,'code':'000000'},status=400)
+            assert call('POST',ACCOUNT+'/recovery/confirm',recovery)['sessionsRevoked']
+            call('POST',ACCOUNT+'/recovery/confirm',recovery,status=400)
+            call('POST',BIZ+'access',{},b,status=401)
+            call('POST',ACCOUNT+'/login',dict(identifier='user0@example.invalid',password=V['password'],device=second),status=401)
+            assert call('POST',ACCOUNT+'/login',dict(identifier='user0@example.invalid',password=recovery['newPassword'],device=second))['ok']
             call('POST',ACCOUNT+'/logout',{},a)
             call('GET',BIZ+'organizations',headers=a,status=401)
             assert call('POST',ACCOUNT+'/login',dict(identifier='new@example.invalid',password=registration['password'],device=first))['ok']

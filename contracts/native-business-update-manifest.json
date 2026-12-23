@@ -2,9 +2,9 @@
   "format": "kepler-native-business-v1",
   "base_commit": "874197bc783044f7d48f6717af1fbad5e9cf23fc",
   "source_archive_sha256": "bdc4ed7c2240f04342d387ec80ba3f8e3c1480ce2e1ff19881298a9bfb417bec",
-  "contract": "native-business-onboarding-v1",
+  "contract": "business-identity-realm-v1",
   "ios_source_contract_compatible": true,
-  "python_sql_tests_passed": 444,
+  "python_sql_tests_passed": 447,
   "crypto_oracle_tests_passed": 2,
   "static_route_comparisons_passed": 484,
   "rust_compiled": false,
@@ -15,80 +15,153 @@
   "files": {
     "contracts/native-business-onboarding.json": {
       "before": null,
-      "sha256": "042d30991fd6c30fbf3106f47996afdb6fd49e8e225bef830327f9882329434e"
+      "accepted_preimages": [
+        "042d30991fd6c30fbf3106f47996afdb6fd49e8e225bef830327f9882329434e"
+      ],
+      "sha256": "ed8861a73d29ee2da921e0740849386702ac95d06b81354b5389c28b9f19ff4b"
     },
     "crates/identity/src/lib.rs": {
       "before": "fbcedf7200a02e4b047eb0cb31346e6df4d9cdd5d9ce9d71c63ca4740f28523e",
+      "accepted_preimages": [
+        "de0dbb71f92a2eafdfdfd52231a63468fb2618a52deb6f8f5e1b58f502dce8a0"
+      ],
       "sha256": "de0dbb71f92a2eafdfdfd52231a63468fb2618a52deb6f8f5e1b58f502dce8a0"
+    },
+    "docs/BUSINESS_IDENTITY_REALM_RU.md": {
+      "before": null,
+      "accepted_preimages": [],
+      "sha256": "1708473e152d73c6d7b64e3d52a79541ef89d66fd05391f2607f090fe3d44f37"
     },
     "docs/NATIVE_BUSINESS_ONBOARDING_RU.md": {
       "before": null,
+      "accepted_preimages": [
+        "9c6ad7d1b65568ab4b2d04145c1223f87ee5fdb73a7f0f0fbab3e5592faaea27"
+      ],
       "sha256": "9c6ad7d1b65568ab4b2d04145c1223f87ee5fdb73a7f0f0fbab3e5592faaea27"
     },
     "migrations/business02.sql": {
       "before": "26c4b9ff238290a7a51b095a9b489c90459367f8f61f028190fb4c18d8dfe499",
+      "accepted_preimages": [
+        "7659a0657c6098d66370ea06bb8c998c3005b5dc0d390dbe3805177d49c7d196"
+      ],
       "sha256": "7659a0657c6098d66370ea06bb8c998c3005b5dc0d390dbe3805177d49c7d196"
     },
     "migrations/business10.sql": {
       "before": null,
+      "accepted_preimages": [
+        "05f02a19b9e220383af1567819b91edb27fad63429a2e7a9e486c58be226c903"
+      ],
       "sha256": "05f02a19b9e220383af1567819b91edb27fad63429a2e7a9e486c58be226c903"
+    },
+    "migrations/business_identity.sql": {
+      "before": null,
+      "accepted_preimages": [],
+      "sha256": "b421a92ade587e1378997a103cbd834636c43c257264c2a4ef4683704afa442d"
     },
     "scripts/smoke_native_business_onboarding.py": {
       "before": null,
-      "sha256": "7a873cf3c52390c6495d27398740afc3be6dabc96a7a2aae16421cadc362e670"
+      "accepted_preimages": [
+        "7a873cf3c52390c6495d27398740afc3be6dabc96a7a2aae16421cadc362e670"
+      ],
+      "sha256": "8430a0e4a8e5431a5a29a9fa8e134c9d2b3b0fc61c50d124d6d82d6d93b16e2e"
+    },
+    "scripts/test_business_realm_isolation.py": {
+      "before": null,
+      "accepted_preimages": [],
+      "sha256": "3f0feb06080cd72bb0ae52c84f9a558cabb849794270f1690a1a60f0e74c7076"
     },
     "scripts/test_native_business_crypto.mjs": {
       "before": null,
+      "accepted_preimages": [
+        "cb62a1137bcdd86a6582712d1333908fe32511e3e58d4c76d1767d26d2a18c34"
+      ],
       "sha256": "cb62a1137bcdd86a6582712d1333908fe32511e3e58d4c76d1767d26d2a18c34"
     },
     "scripts/test_native_business_onboarding.py": {
       "before": null,
+      "accepted_preimages": [
+        "cfd5557f0e0a48a194248b5bbfc9631aa52a3c5623a7427221d63989e2f90596"
+      ],
       "sha256": "cfd5557f0e0a48a194248b5bbfc9631aa52a3c5623a7427221d63989e2f90596"
     },
     "scripts/verify_native_business_update.py": {
       "before": null,
-      "sha256": "02d47ae44376913b6b5f446b2e4cf2b48e73e5c6fca43eb9ef5a0ad0b021a612"
+      "accepted_preimages": [
+        "02d47ae44376913b6b5f446b2e4cf2b48e73e5c6fca43eb9ef5a0ad0b021a612"
+      ],
+      "sha256": "f2cc18c5e339122e590118eabf61b02454953395491f93f29dbaf499ab6915b5"
     },
     "src/company_onboarding_http.rs": {
       "before": null,
+      "accepted_preimages": [
+        "e46cdf19937022d2a95a93b0ca85f7dce4addd5f2bfc661fb861aea6b4b9cccf"
+      ],
       "sha256": "e46cdf19937022d2a95a93b0ca85f7dce4addd5f2bfc661fb861aea6b4b9cccf"
+    },
+    "src/contact_delivery.rs": {
+      "before": "3aa1b3a77d353a9b9a348e947f4596a8ebbdfdb1b7b54616003f92e5c67ef096",
+      "accepted_preimages": [],
+      "sha256": "d2f5b0a4033c8e56c60922d840b6c7dced2bd971bfa967cdce6e7eac0364fc52"
     },
     "src/identity_http.rs": {
       "before": "e6abcee0598e9b10e4d50a4ef4510a648faf3e3d97e2eba1436c5f98b6bbb536",
+      "accepted_preimages": [
+        "22e531ba2d5d26a838c29a4075320dcdc72fbd6315f1da59dd0be7266afb9ab4"
+      ],
       "sha256": "22e531ba2d5d26a838c29a4075320dcdc72fbd6315f1da59dd0be7266afb9ab4"
     },
     "src/lib.rs": {
       "before": "69002d16f1b14b8f885e17b989c635b48be30bd995982e0ac367dfe89abb8f8f",
-      "sha256": "607187b37b9c0aa5db158bdad6a896befd626b5e334e6be9fc9fe5ad9e1a2b97"
+      "accepted_preimages": [
+        "607187b37b9c0aa5db158bdad6a896befd626b5e334e6be9fc9fe5ad9e1a2b97"
+      ],
+      "sha256": "7ff80fb7dc7b62ae61cbf02a2819e2d6d9d36eccf6d56e9df7e4a17e31c0ddb2"
     },
     "src/login.rs": {
       "before": "fbca8d3fbeef93fb4c74f4a3993c2d715d828c4e5aee285bb255a2c6a084c119",
-      "sha256": "dc0293244cbeadd2a6fbfde6b2b354c353028a5637b3a4eed1dd85af7e601aac"
+      "accepted_preimages": [
+        "dc0293244cbeadd2a6fbfde6b2b354c353028a5637b3a4eed1dd85af7e601aac"
+      ],
+      "sha256": "06ea90fb91ae9910be7e1f24ba6659a71263ff85b6fd9d2b3bb92bee1b901f46"
     },
     "src/native_business_release.rs": {
       "before": null,
-      "sha256": "8b60b06c1ff4f4c94d50fbd2629ece9e39b286b0ff1f957a328b68c67f9aa482"
+      "accepted_preimages": [
+        "8b60b06c1ff4f4c94d50fbd2629ece9e39b286b0ff1f957a328b68c67f9aa482"
+      ],
+      "sha256": "8c391a958d9a52c8f1aa62229d28a5aa966f06dafd9cffb767395480dc160c75"
     },
     "src/operator_planning_http.rs": {
       "before": "6b7a1d6330755dd1f838486bded14d54c15b91ba29cfd85d0ac73e0e8c6c8366",
+      "accepted_preimages": [
+        "843d361b64064ffafb89d3a3f7805adbeb243d885cb1db1cdcb8bca027cb2de2"
+      ],
       "sha256": "843d361b64064ffafb89d3a3f7805adbeb243d885cb1db1cdcb8bca027cb2de2"
     },
     "src/organization_http.rs": {
       "before": "f2ddbc81e645476cc4100c5939a53f4a83e0058b80378c74491bb1a3639f61f8",
+      "accepted_preimages": [
+        "04bdbbfef286b6394b11747ee58715ea5dd03a7e06f4848c7cbba99a21b4dbb5"
+      ],
       "sha256": "04bdbbfef286b6394b11747ee58715ea5dd03a7e06f4848c7cbba99a21b4dbb5"
     },
     "src/recovery_http.rs": {
       "before": "d4de264e2c2c8639a3bbe82be490f22176a374773fbfa1bf7f635bcdf9361443",
-      "sha256": "0b40310e38a17b4e831430b13c01de991975b7877c826b548d1c2aa3a7da0bcc"
+      "accepted_preimages": [
+        "0b40310e38a17b4e831430b13c01de991975b7877c826b548d1c2aa3a7da0bcc"
+      ],
+      "sha256": "f4ac0e0020eacd7e8493fc2ca55d5fd8c32acb0646c4d1e51405e98e840feefc"
     },
     "src/registration_http.rs": {
       "before": "0295293f56697cfb545d30af0ed577d7b2164b69fd78db38d8010d179f82ec7b",
-      "sha256": "ae05ffafaa401cb2c4f62a6b55ad3c0b20cdb9eb94229cc9bd6ec9b036251aa4"
+      "accepted_preimages": [
+        "ae05ffafaa401cb2c4f62a6b55ad3c0b20cdb9eb94229cc9bd6ec9b036251aa4"
+      ],
+      "sha256": "35676661099c8aa53ff724ff2cdfb75b1877833b0c964a5019bfc0b9e734420e"
     }
   },
   "anchors": {
     "src/storage.rs": "54c373822cca2985fa97bf4ba1cf2668fedc29cb502c4e47dbe73d6b950b3dd1",
-    "src/contact_delivery.rs": "3aa1b3a77d353a9b9a348e947f4596a8ebbdfdb1b7b54616003f92e5c67ef096",
     "src/business_http.rs": "2d83a884daf352b6ad686fad11dc8f62c70488e83502b6b3ca282194ad69de40",
     "src/operations.rs": "a3742c95d48a430c3fdd39417e6c5f69aa72014eed7281bda630821bec7d32ea",
     "src/operator_boundary.rs": "a9317dc96b964a824e1d26c1280bfd1dfe413c030eb60150361dcdc4af6e2c31",
@@ -98,5 +171,8 @@
     "Cargo.toml": "3de1c7f5153fe7eb4903653e11f434f9b2366534386426e3768b6f6f6b060441",
     "Cargo.lock": "c9bad07341d697d0af688a9c37e889c8b87e49fb880ff6b739689fb8f7398d49",
     "STAGE": "09249963490d90835afd8926fbb61e62b912b1685883c83e6f5546147331ebdf"
-  }
+  },
+  "independent_db_created": true,
+  "independent_db_schema_verified": true,
+  "backend_workflow_required": true
 }

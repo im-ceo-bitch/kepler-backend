@@ -211,6 +211,11 @@ mod edge {
                 Ok(r)=>r,
                 Err(_)=>Response::from_json(&serde_json::json!({"ok":false,"error":"BRIDGE_UNAVAILABLE"}))?.with_status(503),
             }
+        } else if super::native_business_release::auth_path(&path) {
+            match super::native_business_release::auth(req,&env).await {
+                Ok(response)=>response,
+                Err(_)=>super::business_http::fail(503,"BUSINESS_IDENTITY_UNAVAILABLE")?,
+            }
         } else if path.starts_with(super::organization_http::ROOT) {
             match super::organization_http::dispatch(req, &env).await {
                 Ok(response) => response,

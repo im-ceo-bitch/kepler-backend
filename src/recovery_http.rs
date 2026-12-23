@@ -37,14 +37,14 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     let db=env.d1("HOTELS_DB")?;let ms=js_sys::Date::now();let now=iso(ms)?;
     if native&&!crate::native_business_release::admit(&db,&req,if start{"recovery-start"}else{"recovery-confirm"},body[if start{"email"}else{"challengeID"}].as_str().unwrap_or("")).await?{return err(429,"EMAIL_RATE_LIMITED");}
     if start{
-        let id=format!("challenge-{}",random()?);let neutral=||Response::from_json(&json!({"ok":true,"challengeID":id}));
+        let id=format!("challenge-{}",random()?);let expires=iso(ms+600_000.0)?;let neutral=||Response::from_json(&json!({"ok":true,"challengeID":id,"expiresAt":expires}));
         let Some(LoginIdentifier::Email(email))=login_identifier(body["email"].as_str().unwrap_or(""))else{return neutral()};
         let Some(owner)=db.prepare(OWNER).bind(&[s(&email)])?.first::<Owner>(None).await?else{return neutral()};
         let pid=n(owner.pilgrim_id);let code=random_otp().ok_or_else(||worker::Error::RustError("entropy unavailable".into()))?;let salt=random()?;let digest=crate::native_business_release::otp(env,&code,&salt,MAX_PASSWORD_ITERATIONS).await.ok_or_else(||worker::Error::RustError("OTP digest unavailable".into()))?;
-        let expires=iso(ms+600_000.0)?;let since=iso(ms-3_600_000.0)?;let ip=req.headers().get("cf-connecting-ip")?.unwrap_or_default();let ip_hash=if ip.is_empty(){String::new()}else{sha256_hex(&ip)};
+        let since=iso(ms-3_600_000.0)?;let ip=req.headers().get("cf-connecting-ip")?.unwrap_or_default();let ip_hash=if ip.is_empty(){String::new()}else{sha256_hex(&ip)};
         let row=db.prepare(CREATE).bind(&[s(&id),pid,s(&email),s(&owner.email_display),s(&salt),s(&digest),n(MAX_PASSWORD_ITERATIONS as u64),s(&expires),s(&now),s(&ip_hash),s(&since)])?.first::<Value>(None).await?;
-        if row.is_none(){return err(429,"EMAIL_RATE_LIMITED");}
-        if !crate::contact_delivery::email(env,&owner.email_display,&code,body["locale"].as_str().unwrap_or("en"),true).await.unwrap_or(false){db.prepare(CANCEL).bind(&[s(&iso(js_sys::Date::now())?),s(&id)])?.run().await?;return err(503,"EMAIL_DELIVERY_UNAVAILABLE");}
+        if row.is_none(){return if native {neutral()}else{err(429,"EMAIL_RATE_LIMITED")};}
+        if !crate::contact_delivery::email(env,&owner.email_display,&code,body["locale"].as_str().unwrap_or("en"),true).await.unwrap_or(false){db.prepare(CANCEL).bind(&[s(&iso(js_sys::Date::now())?),s(&id)])?.run().await?;return if native {neutral()}else{err(503,"EMAIL_DELIVERY_UNAVAILABLE")};}
         return Response::from_json(&json!({"ok":true,"challengeID":id,"expiresAt":expires}));
     }
     let password=body["newPassword"].as_str().unwrap_or("");if !(8..=128).contains(&password.encode_utf16().count()){return err(400,"PASSWORD_TOO_WEAK");}

@@ -43,6 +43,7 @@ pub async fn login(mut req:Request,env:&Env)->Result<Response>{
     let db=env.d1("HOTELS_DB")?;
     if native && !crate::native_business_release::admit(&db,&req,"password-login",body.get("identifier").filter(|v|!v.is_null()).or_else(||body.get("iumrahID")).and_then(Value::as_str).unwrap_or("")).await?{return err(429,"RATE_LIMITED");}
     let email_login=match &ident{Some(LoginIdentifier::Email(v))=>Some(v.clone()),_=>None};
+    if req.path().starts_with("/api/business/v1/auth/") && email_login.is_none(){return err(401,"INVALID_CREDENTIALS");}
     let id=match ident {Some(LoginIdentifier::Id(n))=>n,Some(LoginIdentifier::Email(email))=>db.prepare(EMAIL_ID).bind(&[s(&email)])?.first::<Id>(None).await?.map_or(0,|r|r.pilgrim_id),None=>0};
     if id==0||id>9_007_199_254_740_991{return err(401,"INVALID_CREDENTIALS");}
     let pid=JsValue::from_f64(id as f64);

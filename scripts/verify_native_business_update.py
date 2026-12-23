@@ -18,7 +18,7 @@ def verify(archive,root):
         if m['format']!='kepler-native-business-v1' or set(names)!=set(m['files'])|{MANIFEST}:raise ValueError('Manifest mismatch')
         for n,row in m['files'].items():
             if sha(z.read(n))!=row['sha256']:raise ValueError('Payload hash mismatch: '+n)
-            if hash_file(root/n) not in (row['before'],row['sha256']):raise ValueError('UNKNOWN source revision: '+n)
+            if hash_file(root/n) not in (row['before'],row['sha256'],*row.get('accepted_preimages',[])):raise ValueError('UNKNOWN source revision: '+n)
         for n,h in m['anchors'].items():
             if hash_file(root/n)!=h:raise ValueError('UNKNOWN relevant schema/contract: '+n)
     print('PASS: known preimages, complete payload, no workflow/config changes; nothing extracted')
