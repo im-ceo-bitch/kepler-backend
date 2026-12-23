@@ -1,18 +1,504 @@
-name: Legacy Kepler preview retired
-
+# Deploy only the independently reviewed Rust company-onboarding scope.
+# Target: existing iumrah-backend, never kepler-backend-preview.
+# 1. preview (default): compile, test, deploy ONLY existing rust-preview.
+#    validate: compile and locally test, no Cloudflare credential use.
+# 2. prepare: upload a non-active version; no D1 writes.
+# 3. activate: specify prepared ID on the same commit; apply approved additive D1
+#    migrations, probe candidate, deploy, check live health, roll back code on failure.
+# The current public personal account API remains on the existing backend.
+# Cloudflare token: Workers Scripts Edit, Workers Routes Read, D1 Edit.
+# Never run the old website publisher concurrently: it also targets iumrah-backend.
+name: Deploy iumrah backend — Rust
 on:
   workflow_dispatch:
-
+    inputs:
+      mode:
+        description: 'Deploy isolated Rust preview, validate, prepare or activate production'
+        type: choice
+        options:
+          - preview
+          - validate
+          - prepare
+          - activate
+        default: preview
+      candidate_id:
+        description: 'Prepared Cloudflare version ID (activate only)'
+        type: string
+        required: false
 permissions:
   contents: read
-
+concurrency:
+  group: iumrah-unified-production
+  cancel-in-progress: false
 jobs:
-  retired:
+  release:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      WRANGLER_SEND_METRICS: 'false'
+      CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
     steps:
-      - name: Prevent recreation of deleted Worker
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate reviewed repository and migrations
+        shell: bash
         run: |
-          echo "::error::Legacy kepler-backend-preview is retired. It is now the rust-preview environment inside iumrah-backend."
-          echo "Use the reviewed Rust release workflow only after the candidate passes the production readiness gate."
-          echo "No Worker, database, deployment or DNS change was made."
-          exit 1
+          set -euo pipefail
+          python3 scripts/release_foundation.py preflight
+          test -f src/native_business_release.rs
+          test -f src/company_onboarding_http.rs
+          test -f scripts/smoke_native_business_onboarding.py
+          test -f Cargo.lock
+          python3 - <<'PY_SCHEMA'
+          import hashlib,json,os,sqlite3
+          from pathlib import Path
+          migrations={
+              'business02.sql':'7659a0657c6098d66370ea06bb8c998c3005b5dc0d390dbe3805177d49c7d196',
+              'business09.sql':'b12ad16e93ca5c8bfb8bcb2eda1f8f003bb1f001e3321ff692037de1903b5da7',
+              'business10.sql':'05f02a19b9e220383af1567819b91edb27fad63429a2e7a9e486c58be226c903',
+          }
+          db=sqlite3.connect(':memory:')
+          for name,digest in migrations.items():
+              data=(Path('migrations')/name).read_bytes()
+              assert hashlib.sha256(data).hexdigest()==digest, f'Unreviewed migration {name}'
+              db.executescript(data.decode())
+          db.row_factory=sqlite3.Row
+          rows=[dict(r) for r in db.execute("SELECT name,type,sql FROM sqlite_schema WHERE name LIKE 'kb_%' ORDER BY name")]
+          assert len(rows)>15
+          Path(os.environ['RUNNER_TEMP'],'kepler-schema.json').write_text(json.dumps(rows))
+          print(f'Checked {len(rows)} additive schema objects')
+          PY_SCHEMA
+      - name: Cloudflare release preflight (read-only, before compiling)
+        if: inputs.mode == 'prepare' || inputs.mode == 'activate'
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          CANDIDATE_ID: ${{ inputs.candidate_id }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'PREFLIGHT_EOF'
+          import assert from 'node:assert/strict';
+          const account='c773a3908d44d06095342849b9ef61f8';
+          const p='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts/iumrah-backend';
+          assert.equal(process.env.CLOUDFLARE_ACCOUNT_ID,account,'Wrong Cloudflare account');
+          assert(process.env.CLOUDFLARE_API_TOKEN,'Missing CLOUDFLARE_API_TOKEN');
+          async function read(s){
+            const r=await fetch(p+s,{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},redirect:'error',signal:AbortSignal.timeout(30000)});
+            assert(r.ok,'Cloudflare preflight HTTP '+r.status);const j=await r.json();assert(j.success);return j.result;
+          }
+          const d=(await read('/deployments')).deployments[0];
+          assert(d?.versions?.length===1&&d.versions[0].percentage===100,'Expected one active production version');
+          const a=d.versions[0].version_id;
+          const v=await read('/versions?per_page=1');const l=(Array.isArray(v)?v:v.items)[0].id;
+          const wanted=process.env.MODE==='prepare'?a:process.env.CANDIDATE_ID;
+          assert.equal(l,wanted,'Latest uploaded version differs from release target. Review pending Cloudflare version before retrying. No changes made.');
+          console.log('Cloudflare preflight passed: production '+a+', latest '+l);
+          PREFLIGHT_EOF
+      - name: Install pinned Wrangler
+        run: npm install --global wrangler@4.107.0
+      - name: Select Rust stable and WASM target
+        if: inputs.mode != 'activate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal --component rustfmt --target wasm32-unknown-unknown
+          rustup default stable
+          rustc --version
+      - uses: actions/cache@v4
+        if: inputs.mode != 'activate'
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin/worker-build
+            ~/.cargo/bin/worker-codegen
+            target
+          key: ${{ runner.os }}-kepler-rust-087-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+      - name: Install pinned Rust Worker builder
+        if: inputs.mode != 'activate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v worker-build >/dev/null; then
+            cargo install worker-build --version 0.8.7 --locked
+          fi
+      - name: Static checks and native Rust tests
+        if: inputs.mode != 'activate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE
+          python3 scripts/check_preview.py
+          python3 scripts/check_route_source.py
+          python3 scripts/check_smoke_seed.py
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+          node --test scripts/test_native_business_crypto.mjs
+          cargo test --workspace --locked
+      - name: Compile full Worker to WASM and bundle locally
+        if: inputs.mode != 'activate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/release_foundation.py clean
+          # --dry-run only. The retired preview name is NOT deployed.
+          wrangler deploy --dry-run --config wrangler.json --outdir "$RUNNER_TEMP/kepler-runtime"
+          test -s "$RUNNER_TEMP/kepler-runtime/index.js"
+          python3 scripts/release_foundation.py record
+          git diff --exit-code -- Cargo.lock
+      - name: Local HTTP acceptance (isolated D1, no live email)
+        if: inputs.mode != 'activate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/smoke_worker.py
+          python3 scripts/smoke_native_business_onboarding.py
+          python3 scripts/release_foundation.py verify
+          echo 'Local native Business acceptance passed.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Save verified WASM bundle
+        if: inputs.mode != 'activate'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kepler-rust-${{ github.sha }}
+          path: ${{ runner.temp }}/kepler-runtime
+          if-no-files-found: error
+          retention-days: 7
+      - name: Install unified runtime adapter (runner only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/kepler-router.mjs" <<'ROUTER_EOF'
+          // iumrah-native-business-release-v1
+          import legacy from './entry.mjs';
+          import rust from './kepler-native/index.js';
+          export {compose, HotelImportWorkflow} from './entry.mjs';
+
+          const host = 'iumrah-backend.helloiumrah.workers.dev';
+          const readiness = '/__kepler/business-onboarding/health';
+          const api = '/api/business/v1/';
+          const isVersionHost = h => /^[0-9a-f]{8}-iumrah-backend\.helloiumrah\.workers\.dev$/.test(h);
+          export default {
+            async fetch(request, env, ctx) {
+              const u = new URL(request.url);
+              const live = u.hostname === host;
+              const probe = u.pathname === readiness && request.method === 'GET';
+              if ((live && u.pathname.startsWith(api)) || ((live || isVersionHost(u.hostname)) && probe)) {
+                // Only this Rust scope sees the live gate, not the legacy code or fixture gates.
+                const scope = { HOTELS_DB: env.HOTELS_DB, RESEND_API_KEY: env.RESEND_API_KEY,
+                  ACCOUNT_EMAIL_FROM: env.ACCOUNT_EMAIL_FROM, ACCOUNT_EMAIL_REPLY_TO: env.ACCOUNT_EMAIL_REPLY_TO,
+                  KEPLER_BUSINESS_IDENTITY_MODE: 'live-v1' };
+                return rust.fetch(request, scope, ctx);
+              }
+              if (isVersionHost(u.hostname) && u.pathname.startsWith(api)) {
+                return Response.json({ok:false,error:'VERSION_READ_ONLY'}, {status:404,headers:{'cache-control':'no-store'}});
+              }
+              // Existing iOS/web clients share personal account routes. Preserve their
+              // working login/register/recovery and canonical session DB until separate QA.
+              return legacy.fetch(request,env,ctx);
+            },
+            scheduled(event,env,ctx) { return legacy.scheduled(event,env,ctx); }
+          };
+          ROUTER_EOF
+          cat > "$RUNNER_TEMP/kepler-publish.mjs" <<'RELEASE_EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          const ACCOUNT='c773a3908d44d06095342849b9ef61f8';
+          const WORKER='iumrah-backend';
+          const DB='1e151a2a-57fc-40f6-9dbd-5697efd3571f';
+          const HOST='iumrah-backend.helloiumrah.workers.dev';
+          const ROOT='/workers/scripts/'+WORKER;
+          const D1='/d1/database/'+DB;
+          const PREVIEW='/workers/workers/910ce91698eb4b78b28ff89c6768e44b/previews/3fe03f22f7b04ed28095c875bd7dd368';
+          const PREVIEW_DBS={BOOKINGS_DB:'8c4454c6-ecfb-4a37-81d3-65fe1051fcc4',FLIGHTS_DB:'c7adb30f-4beb-4db4-86b5-ded6a31aa52d',HOTELS_DB:'113af09d-2d7d-423b-b743-61ac733750ec'};
+          const PREVIEW_HOST='rust-preview-iumrah-backend.helloiumrah.workers.dev';
+          const LEGACY=['entry.mjs','index.js','iumrah-uz-worker.js'];
+          const ENTRY='kepler-business-release.mjs';
+          const MODE=process.env.RELEASE_MODE;
+          const SHA=process.env.GITHUB_SHA;
+          const ROUTER=process.env.RUNNER_TEMP+'/kepler-router.mjs';
+          const BUNDLE=process.env.RUNNER_TEMP+'/kepler-runtime';
+          const TAG='kepler-business-'+SHA;
+          const migrations=[
+           ['business02.sql','7659a0657c6098d66370ea06bb8c998c3005b5dc0d390dbe3805177d49c7d196'],
+           ['business09.sql','b12ad16e93ca5c8bfb8bcb2eda1f8f003bb1f001e3321ff692037de1903b5da7'],
+           ['business10.sql','05f02a19b9e220383af1567819b91edb27fad63429a2e7a9e486c58be226c903']
+          ];
+          const hash=b=>createHash('sha256').update(b).digest('hex');
+          const sort=x=>Array.isArray(x)?x.map(sort):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,sort(x[k])])):x;
+          const same=(a,b)=>JSON.stringify(sort(a))===JSON.stringify(sort(b));
+          const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(s);
+          const check=(condition,message)=>{if(!condition)throw Error(message)};
+          async function api(p,{method='GET',body,raw=false}={}){
+            const form=body instanceof FormData;
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+ACCOUNT+p,{
+              method,headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,...(body&&!form?{'Content-Type':'application/json'}:{})},
+              body:body?(form?body:JSON.stringify(body)):undefined,signal:AbortSignal.timeout(180000),redirect:'error'
+            });
+            check(r.ok,method+' '+p.split('?')[0]+' HTTP '+r.status);
+            if(raw)return r;
+            const j=await r.json();check(j.success===true,method+' '+p.split('?')[0]+' failed');return j.result;
+          }
+          async function deployed(){
+            const d=(await api(ROOT+'/deployments')).deployments[0];
+            check(d?.versions?.length===1&&d.versions[0].percentage===100,'Active Worker is not a single 100% version');
+            return {id:d.id,version:d.versions[0].version_id};
+          }
+          async function latest(){
+            const v=await api(ROOT+'/versions?per_page=1');
+            const list=Array.isArray(v)?v:v.items;
+            check(list?.length,'Could not identify the latest uploaded version');return list[0];
+          }
+          const version=id=>api(ROOT+'/versions/'+id);
+          async function unchanged(d,expectedLatest){
+            const now=await deployed();
+            check(now.id===d.id&&now.version===d.version,'Concurrent production deployment: stop');
+            const last=(await latest()).id;
+            check(last===expectedLatest,'Latest uploaded version '+last+' differs from expected '+expectedLatest+'. Resolve unpublished release before preparing another; no deployment changed.');
+          }
+          function validateBase(base){
+            const r=base.resources,b=r.bindings;
+            check(b.find(x=>x.name==='HOTELS_DB'&&x.type==='d1'&&(x.id??x.database_id)===DB),'HOTELS_DB changed');
+            for(const name of ['BOOKINGS_DB','FLIGHTS_DB','HOTELS_MEDIA','TELEGRAM_ASSETS','PASSPORTS','HOTEL_IMPORT_WORKFLOW','RESEND_API_KEY','ACCOUNT_EMAIL_FROM'])
+              check(b.some(x=>x.name===name),'Required binding missing: '+name);
+            check(!b.some(x=>x.name.startsWith('KEPLER_')),'Unexpected Kepler global/fixture configuration');
+            check(r.script.handlers.includes('fetch')&&r.script.handlers.includes('scheduled'),'Expected fetch and scheduled handlers');
+            check(r.script.named_handlers.some(x=>x.name==='HotelImportWorkflow'),'Workflow export missing');
+            check(r.script_runtime.assets?.raw_run_worker_first===true,'Unknown static assets router');
+          }
+          function verifyVersion(base,next){
+            validateBase(next);
+            const a=base.resources,b=next.resources;
+            const byName=x=>[...x].sort((p,q)=>p.name.localeCompare(q.name));
+            check(same(byName(a.bindings),byName(b.bindings)),'Binding drift');
+            check(same(a.script_runtime,b.script_runtime),'Runtime/asset config drift');
+            check(same([...a.script.handlers].sort(),[...b.script.handlers].sort()),'Handler drift');
+            check(same(byName(a.script.named_handlers??[]),byName(b.script.named_handlers??[])),'Named export drift');
+          }
+          async function modules(){
+            const r=await api(ROOT+'/content/v2',{raw:true});
+            const map=new Map();
+            for(const [k,v] of await r.formData()){
+              check(v instanceof Blob,'Unexpected content part');
+              const name=v.name||k;
+              check(!map.has(name),'Duplicate module');
+              map.set(name,{type:v.type,bytes:Buffer.from(await v.arrayBuffer())});
+            }
+            for(const n of LEGACY)check(map.get(n)?.type==='application/javascript+module','Missing legacy module: '+n);
+            for(const [n,m] of map){
+              if(LEGACY.includes(n))continue;
+              check(n===ENTRY||n.startsWith('kepler-native/'),'Unknown deployed module: '+n);
+              if(n===ENTRY)check(m.bytes.toString().startsWith('// iumrah-native-business-release-v1'),'Unknown previous Rust router');
+            }
+            check(map.get('entry.mjs').bytes.toString().includes('export default compose(backend,frontend,'),'Unknown legacy entry layout');
+            // Preserve the current legacy server, website and import workflow byte-for-byte.
+            return new Map(LEGACY.map(n=>[n,map.get(n)]));
+          }
+          async function addBundle(map){
+            const types={'.js':'application/javascript+module','.mjs':'application/javascript+module','.wasm':'application/wasm'};
+            let wasm=0;
+            async function walk(dir){
+              for(const ent of await fs.readdir(dir,{withFileTypes:true})){
+                const full=path.join(dir,ent.name);
+                check(!ent.isSymbolicLink(),'Unexpected symlink in compiled bundle');
+                if(ent.isDirectory()){await walk(full);continue;}
+                check(ent.isFile(),'Unexpected bundle item');
+                const ext=path.extname(ent.name);
+                if(!types[ext]){check(['.map','.md','.txt','.json'].includes(ext),'Unsupported build output: '+ent.name);continue;}
+                const rel=path.relative(BUNDLE,full).split(path.sep).join('/');
+                const bytes=await fs.readFile(full);check(bytes.length>0,'Empty output');
+                if(ext==='.wasm'){check(bytes.subarray(0,8).equals(Buffer.from([0,97,115,109,1,0,0,0])),'Invalid WASM');wasm++;}
+                map.set('kepler-native/'+rel,{type:types[ext],bytes});
+              }
+            }
+            await walk(BUNDLE);
+            check(wasm>0&&map.has('kepler-native/index.js'),'Expected Wrangler index.js and WASM artifact');
+            map.set(ENTRY,{type:types['.mjs'],bytes:await fs.readFile(ROUTER)});
+          }
+          async function health(url,kind){
+            const r=await fetch(url,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(25000)});
+            check(r.ok,kind+' health HTTP '+r.status+' at '+new URL(url).hostname);
+            if(kind==='web'){
+              check((r.headers.get('content-type')||'').includes('text/html'),'Expected existing website');
+              const html=await r.text();check(/<!doctype|<html/i.test(html),'Invalid website HTML');
+              return r.headers.get('x-iumrah-release')??'';
+            }
+            const j=await r.json();
+            if(kind==='legacy')check(j.database_connected===true,'Legacy database unavailable');
+            if(kind==='package')check(j.ok===true,'Legacy package API unavailable');
+            if(kind==='rust')check(j.ok===true&&j.mode==='live-v1'&&j.schemaReady===true&&j.emailProviderConfigured===true&&j.globalProductionReady===false,'Rust scope not ready');
+          }
+          async function legacyHealth(){
+            const result={};
+            for(const h of ['iumrah.app','iumrah.uz','iumrahproject.com'])result[h]=await health('https://'+h+'/?release_check='+Date.now(),'web');
+            await health('https://'+HOST+'/health','legacy');
+            await health('https://iumrah.app/api/package/health','package');
+            return result;
+          }
+          async function noAuth(){
+            const r=await fetch('https://'+HOST+'/api/business/v1/organizations',{signal:AbortSignal.timeout(20000),redirect:'error'});
+            check(r.status===401,'Company API does not reject anonymous request');
+          }
+          async function schema(){
+            const r=await api(D1+'/query',{method:'POST',body:{sql:"SELECT name,type,sql FROM sqlite_schema WHERE name LIKE 'kb_%' ORDER BY name"}});
+            check(Array.isArray(r)&&r[0]?.success!==false,'D1 query missing');
+            return r[0].results;
+          }
+          const normalize=s=>s.trim().replace(/;$/,'').replace(/\s+/g,' ');
+          async function applyMigrations(d,candidate){
+            const expected=JSON.parse(await fs.readFile(process.env.RUNNER_TEMP+'/kepler-schema.json','utf8'));
+            for(const [n,h] of migrations)check(hash(await fs.readFile('migrations/'+n))===h,'Migration changed: '+n);
+            const prior=await schema();
+            for(const row of prior){
+              const e=expected.find(x=>x.name===row.name);
+              check(e&&e.type===row.type&&normalize(e.sql)===normalize(row.sql),'Unexpected existing schema: '+row.name);
+            }
+            if(prior.length===expected.length)return;
+            const bookmark=await api(D1+'/time_travel/bookmark');
+            check(typeof bookmark.bookmark==='string'&&bookmark.bookmark.length>0,'No verified D1 recovery bookmark');
+            // Bookmark only; never restore a live DB automatically.
+            await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'D1 recovery bookmark: `'+bookmark.bookmark+'`\n\n');
+            const db=await api(D1);
+            check(db.uuid===DB||db.id===DB,'D1 identity changed');
+            check(typeof db.name==='string'&&db.name.length>0,'D1 name unavailable');
+            const cfg=process.env.RUNNER_TEMP+'/kepler-d1-only.json';
+            await fs.writeFile(cfg,JSON.stringify({name:WORKER,main:'unused.js',compatibility_date:'2026-11-10',d1_databases:[{binding:'HOTELS_DB',database_name:db.name,database_id:DB}]}));
+            for(const [n] of migrations){
+              await unchanged(d,candidate);
+              execFileSync('wrangler',['d1','execute','HOTELS_DB','--remote','--config',cfg,'--file','migrations/'+n,'--yes'],{stdio:'inherit'});
+            }
+            const after=await schema();
+            check(after.length===expected.length&&after.every(x=>expected.some(y=>y.name===x.name&&y.type===x.type&&normalize(y.sql)===normalize(x.sql))),'Schema verification failed');
+          }
+          async function previewDeployment(){
+            const preview=await api(PREVIEW);
+            check(preview.slug==='rust-preview'&&preview.urls?.includes('https://'+PREVIEW_HOST),'Unexpected preview environment');
+            const list=await api(PREVIEW+'/deployments');
+            const previous=(Array.isArray(list)?list:list.items??list.deployments)?.[0];
+            check(uuid(previous?.id),'Existing preview deployment missing');
+            const old=await api(PREVIEW+'/deployments/'+previous.id);
+            const names=Object.keys(old.env??{}).sort();
+            check(same(names,Object.keys(PREVIEW_DBS).sort()),'Preview binding layout changed');
+            for(const n of names)check(old.env[n].type==='d1'&&(old.env[n].database_id??old.env[n].id)===PREVIEW_DBS[n],'Preview database changed: '+n);
+            // Preview API creates an independent PREVIEW deployment, NOT a new
+            // production version. The three confirmed isolated databases remain bound.
+            const bundle=new Map();await addBundle(bundle);
+            const modules=[...bundle].filter(([name])=>name.startsWith('kepler-native/')).map(([name,m])=>({
+              name:name.slice('kepler-native/'.length),content_type:m.type,content_base64:m.bytes.toString('base64')
+            }));
+            const env=Object.fromEntries(names.map(n=>[n,{type:'d1',database_id:PREVIEW_DBS[n]}]));
+            const d=await deployed(),l=(await latest()).id;
+            const now=await api(PREVIEW+'/deployments');
+            check((Array.isArray(now)?now:now.items??now.deployments)[0].id===previous.id,'Concurrent preview update');
+            const v=await api(PREVIEW+'/deployments',{method:'POST',body:{
+              main_module:'index.js',compatibility_date:old.compatibility_date,
+              compatibility_flags:old.compatibility_flags??[],env,modules,
+              annotations:{'workers/commit_sha':SHA,'workers/message':'Kepler Rust isolated preview'}
+            }});
+            check(uuid(v.id),'Invalid preview deployment ID');
+            const candidate=await api(PREVIEW+'/deployments/'+v.id);
+            for(const n of names)check(candidate.env?.[n]?.type==='d1'&&(candidate.env[n].database_id??candidate.env[n].id)===PREVIEW_DBS[n],'Preview binding drift: '+n);
+            check(same(Object.keys(candidate.env??{}).sort(),names),'Unexpected preview bindings');
+            // A preview upload must not create / activate a production version.
+            await unchanged(d,l);
+            const stage=Number((await fs.readFile('STAGE','utf8')).trim());
+            let ok=false;
+            for(let i=0;i<6;i++){
+              try{
+                const r=await fetch('https://'+PREVIEW_HOST+'/__kepler/health?revision='+SHA,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(20000)});
+                const j=await r.json();
+                check(r.ok&&j.ok&&j.language==='rust'&&j.stage===stage&&j.revision===SHA&&j.productionReady===false,'Preview returned a different build');
+                ok=true;break;
+              }catch(e){if(i===5)throw e;await new Promise(r=>setTimeout(r,5000));}
+            }
+            check(ok,'Preview health failed');
+            await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Isolated Rust preview deployed\n\nURL: https://'+PREVIEW_HOST+'\n\nDeployment: `'+v.id+'`\n\nProduction Worker version, production databases and websites unchanged. Preview has isolated D1 and no live email secrets; not the public iOS release.\n');
+          }
+          async function run(){
+            check(process.env.CLOUDFLARE_ACCOUNT_ID===ACCOUNT&&process.env.CLOUDFLARE_API_TOKEN,'Expected GitHub Cloudflare secrets for the iumrah account');
+            check(/^[a-f0-9]{40}$/.test(SHA),'Invalid checkout revision');
+            check(['preview','prepare','activate'].includes(MODE),'Unknown release mode');
+            if(MODE==='preview'){await previewDeployment();return;}
+            const d=await deployed(),base=await version(d.version);validateBase(base);
+            const domains=await api('/workers/domains');
+            for(const h of ['iumrah.app','iumrah.uz','iumrahproject.com'])check(domains.some(x=>x.hostname===h&&x.service===WORKER),'Existing domain route drift: '+h);
+            if(MODE==='prepare'){
+              // keep_assets and keep_bindings copy from LATEST, not necessarily ACTIVE.
+              // Never inherit an unpublished website or altered secret/asset configuration.
+              await unchanged(d,d.version);
+              const map=await modules();await addBundle(map);
+              const r=base.resources;
+              const bindings=r.bindings.filter(x=>x.type!=='secret_text').map(x=>{
+                const b={...x};if(b.type==='d1'){b.database_id=b.database_id??b.id;delete b.id;}return b;
+              });
+              const metadata={main_module:ENTRY,compatibility_date:r.script_runtime.compatibility_date,
+                compatibility_flags:r.script_runtime.compatibility_flags??[],keep_assets:true,keep_bindings:['secret_text'],bindings,
+                ...(r.script_runtime.usage_model?{usage_model:r.script_runtime.usage_model}:{}),
+                annotations:{'workers/tag':TAG,'workers/message':'Kepler business base '+d.version}};
+              const form=new FormData();form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}));
+              for(const [name,m] of map)form.append(name,new Blob([m.bytes],{type:m.type}),name);
+              await unchanged(d,d.version);
+              const v=await api(ROOT+'/versions',{method:'POST',body:form});
+              check(uuid(v.id),'Invalid candidate version ID');
+              verifyVersion(base,await version(v.id));await unchanged(d,v.id);
+              await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Prepared (not active)\n\nCandidate: `'+v.id+'`\n\nBase: `'+d.version+'`\n\nCommit: `'+SHA+'`\n\nRun this workflow with activate and this candidate ID after review. No D1 writes.\n');
+              console.log('Prepared candidate '+v.id);return;
+            }
+            const id=process.env.CANDIDATE_ID;
+            check(uuid(id),'Select activate only with a previously prepared candidate version ID');
+            await unchanged(d,id);
+            const v=await version(id);
+            check(v.annotations?.['workers/tag']===TAG&&v.annotations?.['workers/message']==='Kepler business base '+d.version,'Candidate is not a release of this commit based on active production');
+            verifyVersion(base,v);
+            const before=await legacyHealth();
+            await applyMigrations(d,id);
+            await unchanged(d,id);
+            // A version URL uses the same production bindings. The new router allows
+            // readiness only on this host; it cannot create companies there.
+            await health('https://'+id.slice(0,8)+'-'+HOST+'/__kepler/business-onboarding/health','rust');
+            await unchanged(d,id);
+            const published=await api(ROOT+'/deployments',{method:'POST',body:{strategy:'percentage',versions:[{version_id:id,percentage:100}]}});
+            try{
+              let passed=false;
+              for(let attempt=0;attempt<3;attempt++){
+                try{
+                  await health('https://'+HOST+'/__kepler/business-onboarding/health','rust');
+                  await noAuth();check(same(before,await legacyHealth()),'Existing website release changed');
+                  passed=true;break;
+                }catch(e){if(attempt===2)throw e;await new Promise(r=>setTimeout(r,5000));}
+              }
+              check(passed,'Live health failed');
+            }catch(e){
+              if((await deployed()).id!==published.id)throw Error('Live check failed and another deployment occurred; review manually');
+              await api(ROOT+'/deployments',{method:'POST',body:{strategy:'percentage',versions:[{version_id:d.version,percentage:100}]}});
+              check(same(before,await legacyHealth()),'Rollback requires manual verification');
+              throw Error('Live check failed; previous Worker version restored. Additive D1 schema retained.');
+            }
+            check((await deployed()).version===id,'Active deployment changed');
+            await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Activated\n\nVersion: `'+id+'`\n\nLegacy health and Rust readiness passed. Real email delivery and TestFlight acceptance still require testing.\n');
+          }
+          run().catch(e=>{console.error(e.message);process.exitCode=1});
+          RELEASE_EOF
+          node --check "$RUNNER_TEMP/kepler-router.mjs"
+          node --check "$RUNNER_TEMP/kepler-publish.mjs"
+      - name: Prepare or activate unified backend version
+        if: inputs.mode != 'validate'
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RELEASE_MODE: ${{ inputs.mode }}
+          CANDIDATE_ID: ${{ inputs.candidate_id }}
+        run: |
+          set -euo pipefail
+          node "$RUNNER_TEMP/kepler-publish.mjs"
