@@ -570,10 +570,17 @@ jobs:
               # Stub only the legacy website, not the Rust module, D1, auth or production adapter.
               (runtime/'entry.mjs').write_text("import {WorkflowEntrypoint} from 'cloudflare:workers'; export function compose(){return null} export class HotelImportWorkflow extends WorkflowEntrypoint {async run(){}} export default {fetch(){return Response.json({legacy:true})},scheduled(){}};")
               settings=json.loads((runner/'kepler-runtime-settings.json').read_text())
+              # Wrangler 4.107.0 embeds workerd through 2026-07-08 (confirmed by CI).
+              # Match the already-passing repository smoke tests locally; keep the
+              # actual production compatibility date and flags in the upload metadata.
+              from datetime import date
+              production_date=date.fromisoformat(settings['compatibility_date'])
+              local_date=min(production_date,date(2026,7,8)).isoformat()
+              print(f'Local workerd compatibility: {local_date}; production unchanged: {production_date}',flush=True)
               cfg=tmp/'wrangler.json'
               cfg.write_text(json.dumps(dict(
                   name='kepler-live-local-check',main='runtime/kepler-business-release.mjs',
-                  compatibility_date=settings['compatibility_date'],compatibility_flags=settings['compatibility_flags'],
+                  compatibility_date=local_date,compatibility_flags=settings['compatibility_flags'],
                   workers_dev=False,preview_urls=False,no_bundle=True,find_additional_modules=True,
                   rules=[dict(type='ESModule',globs=['**/*.js','**/*.mjs'],fallthrough=True),
                          dict(type='CompiledWasm',globs=['**/*.wasm'],fallthrough=True)],
