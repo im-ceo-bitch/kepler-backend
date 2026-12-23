@@ -89,6 +89,7 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'PREFLIGHT_EOF'
           import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
           const account='c773a3908d44d06095342849b9ef61f8';
           assert.equal(process.env.CLOUDFLARE_ACCOUNT_ID,account,'Wrong Cloudflare account');
           assert(process.env.CLOUDFLARE_API_TOKEN,'Missing CLOUDFLARE_API_TOKEN');
@@ -107,6 +108,9 @@ jobs:
             const a=pending.annotations??{};
             assert(/^kepler-business-[a-f0-9]{40}$/.test(a['workers/tag']??'')&&a['workers/message']==='Kepler business base '+active,'Unrelated pending website version '+latest.id+' — production unchanged');
           }
+          const runtime=(await get('/versions/'+active)).resources.script_runtime;
+          assert(runtime?.compatibility_date,'Missing production runtime settings');
+          await fs.writeFile(process.env.RUNNER_TEMP+'/kepler-runtime-settings.json',JSON.stringify({compatibility_date:runtime.compatibility_date,compatibility_flags:runtime.compatibility_flags??[]}));
           console.log('Production base verified: '+active);
           PREFLIGHT_EOF
       - name: Install pinned Wrangler
@@ -195,15 +199,29 @@ jobs:
               const probe = u.pathname === readiness && request.method === 'GET';
               if (live && (u.pathname.startsWith(api) || probe)) {
                 // Only this Rust scope sees the live gate, not the legacy code or fixture gates.
-                if (!env.BUSINESS_DB) return Response.json({ok:false,error:'BUSINESS_DB_UNAVAILABLE'}, {status:503,headers:{'cache-control':'no-store'}});
+                if (!env.BUSINESS_DB) return Response.json({ok:false,error:'BUSINESS_DB_UNAVAILABLE'}, {status:503,headers:{'cache-control':'no-store',...(probe?{'x-kepler-release-sha':release}:{})}});
                 // Compatibility alias is confined to Rust; never fall back to the legacy HOTELS_DB.
                 const scope = { HOTELS_DB: env.BUSINESS_DB, RESEND_API_KEY: env.RESEND_API_KEY,
                   ACCOUNT_EMAIL_FROM: env.ACCOUNT_EMAIL_FROM, ACCOUNT_EMAIL_REPLY_TO: env.ACCOUNT_EMAIL_REPLY_TO,
                   KEPLER_BUSINESS_IDENTITY_MODE: 'live-v1' };
-                const response = await rust.fetch(request, scope, ctx);
+                // worker-build 0.8.7 emits a proxied WorkerEntrypoint class.
+                // Its fetch method is on the instance, not the default export itself.
+                // Pass the real invocation context and the isolated Business bindings.
+                let response;
+                if (typeof rust === 'function') {
+                  const handler = new rust(ctx, scope);
+                  if (typeof handler.fetch !== 'function') throw Error('Rust WorkerEntrypoint has no fetch handler');
+                  response = await handler.fetch(request);
+                } else if (typeof rust?.fetch === 'function') {
+                  // Compatibility with classic object-style Worker exports.
+                  response = await rust.fetch(request, scope, ctx);
+                } else {
+                  throw Error('Unsupported Rust Worker export');
+                }
                   if (!probe) return response;
                   const headers = new Headers(response.headers);
                   headers.set('x-kepler-release-sha', release);
+                  headers.set('cache-control','no-store');
                   return new Response(response.body, {status: response.status, headers});
               }
               if (isProductionScope(u.pathname) && u.hostname.endsWith('.helloiumrah.workers.dev') && !live) {
@@ -337,8 +355,23 @@ jobs:
             check(wasm>0&&map.has('kepler-native/index.js'),'Expected Wrangler index.js and WASM artifact');
             map.set(ENTRY,{type:types['.mjs'],bytes:await fs.readFile(ROUTER)});
           }
+          function safeError(j){
+            return typeof j?.error==='string'&&/^[A-Z0-9_]{1,80}$/.test(j.error)?j.error:'no-public-error-code';
+          }
+          function healthDetails(j){
+            return JSON.stringify({error:safeError(j),...Object.fromEntries(['ok','schemaReady','emailProviderConfigured','globalProductionReady'].filter(k=>typeof j?.[k]==='boolean').map(k=>[k,j[k]])),mode:j?.mode==='live-v1'?'live-v1':j?.mode==='local-fixtures-v1'?'local-fixtures-v1':'unexpected',identityRealm:j?.identityRealm==='business-v1'?'business-v1':'unexpected'});
+          }
           async function health(url,kind){
-            const r=await fetch(url,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(25000)});
+            const r=await fetch(url,{redirect:'error',cache:'no-store',headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(25000)});
+            if(kind==='rust'){
+              let j;
+              try{j=await r.json()}catch{throw Error('Rust readiness HTTP '+r.status+' returned non-JSON; cf-ray='+ (r.headers.get('cf-ray')??'none'))}
+              check(r.ok,'Rust readiness HTTP '+r.status+' '+healthDetails(j));
+              check(j?.ok===true&&j.mode==='live-v1'&&j.schemaReady===true&&j.identityRealm==='business-v1'&&j.emailProviderConfigured===true&&j.globalProductionReady===false,'Rust readiness contract mismatch '+healthDetails(j));
+              check(r.headers.get('x-kepler-release-sha')===SHA,'Rust readiness release mismatch: expected current commit');
+              console.log('Rust readiness passed: live Business D1, email configuration, release SHA');
+              return;
+            }
             check(r.ok,kind+' health HTTP '+r.status+' at '+new URL(url).hostname);
             if(kind==='web'){
               check((r.headers.get('content-type')||'').includes('text/html'),'Expected existing website');
@@ -348,7 +381,6 @@ jobs:
             const j=await r.json();
             if(kind==='legacy')check(j.database_connected===true,'Legacy database unavailable');
             if(kind==='package')check(j.ok===true,'Legacy package API unavailable');
-            if(kind==='rust'){check(j.ok===true&&j.mode==='live-v1'&&j.schemaReady===true&&j.identityRealm==='business-v1'&&j.emailProviderConfigured===true&&j.globalProductionReady===false,'Rust scope not ready');check(r.headers.get('x-kepler-release-sha')===SHA,'Production release SHA mismatch');}
           }
           async function legacyHealth(){
             const result={};
@@ -359,9 +391,12 @@ jobs:
           }
           async function noAuth(){
             const r=await fetch('https://'+HOST+'/api/business/v1/organizations',{signal:AbortSignal.timeout(20000),redirect:'error'});
-            check(r.status===401,'Company API does not reject anonymous request');
+            let j;try{j=await r.json()}catch{}
+            check(r.status===401&&j?.error==='ACCOUNT_REQUIRED','Company anonymous request: HTTP '+r.status+' '+safeError(j));
             const a=await fetch('https://'+HOST+'/api/business/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(20000),redirect:'error'});
-            check(a.status===401&&(await a.json()).error==='INVALID_CREDENTIALS','Isolated login route not ready');
+            let login;try{login=await a.json()}catch{}
+            check(a.status===401&&login?.error==='INVALID_CREDENTIALS','Isolated login route: HTTP '+a.status+' '+safeError(login));
+            console.log('Anonymous company access and invalid login correctly rejected');
           }
           async function schema(){
             const r=await api(D1+'/query',{method:'POST',body:{sql:"SELECT name,type,sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name"}});
@@ -473,12 +508,19 @@ jobs:
               let passed=false;
               for(let attempt=0;attempt<4;attempt++){
                 try{
-                  await health('https://'+HOST+'/__kepler/business-onboarding/health','rust');
-                  await noAuth();check(same(before,await legacyHealth()),'Existing website release changed');
+                  await health('https://'+HOST+'/__kepler/business-onboarding/health?release_check='+SHA+'-'+Date.now(),'rust');
+                  await noAuth();
+                  const after=await legacyHealth();
+                  check(same(before,after),'Existing website release changed: '+Object.keys(before).filter(h=>before[h]!==after[h]).join(', '));
+                  console.log('All three websites and legacy APIs passed');
                   const current=await deployed();
                   check(current.version===id&&current.id===published.id,'Production deployment changed concurrently');
                   passed=true;break;
-                }catch(e){if(attempt===3)throw e;await new Promise(r=>setTimeout(r,5000));}
+                }catch(e){
+                  console.warn('Production check attempt '+(attempt+1)+'/4 failed: '+e.message);
+                  if(attempt===3)throw e;
+                  await new Promise(r=>setTimeout(r,5000));
+                }
               }
               check(passed,'Live health failed');
             }catch(e){
@@ -487,7 +529,9 @@ jobs:
               await api(ROOT+'/deployments',{method:'POST',body:{strategy:'percentage',versions:[{version_id:d.version,percentage:100}]}});
               check((await deployed()).version===d.version,'Rollback did not restore the previous active version');
               check(same(before,await legacyHealth()),'Rollback requires manual verification');
-              throw Error('Live check failed; previous Worker version restored. Additive D1 schema retained.');
+              const reason=e.message.replace(/[\r\n]/g,' ').slice(0,500);
+              await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Production rollback completed\n\nReason: '+reason+'\n\nPrevious Worker version restored; additive Business D1 schema retained.\n');
+              throw Error('Live check failed: '+reason+'; previous Worker version restored. Additive D1 schema retained.');
             }
             await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Production deployed\n\nVersion: `'+id+'`\n\nCommit: `'+SHA+'`\n\nIndependent Business D1 schema, Rust company onboarding and legacy health passed. Real email delivery and TestFlight acceptance still require testing.\n');
           }
@@ -495,6 +539,89 @@ jobs:
           RELEASE_EOF
           node --check "$RUNNER_TEMP/kepler-router.mjs"
           node --check "$RUNNER_TEMP/kepler-publish.mjs"
+      - name: Test compiled production adapter and independent D1 locally
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_LIVE_GATE'
+          import json,os,shutil,subprocess,sys,tempfile,time,urllib.request
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/'scripts'))
+          from local_runtime import local_env,open_local,free_port,stop_group
+          
+          root=Path.cwd()
+          runner=Path(os.environ['RUNNER_TEMP'])
+          sha=os.environ['RELEASE_SHA']
+          with tempfile.TemporaryDirectory(prefix='kepler-live-local-') as raw:
+              tmp=Path(raw)
+              runtime=tmp/'runtime'
+              runtime.mkdir()
+              upstream=runner/'kepler-runtime'
+              for file in upstream.rglob('*'):
+                  if file.is_file() and file.suffix in {'.js','.mjs','.wasm'}:
+                      target=runtime/'kepler-native'/file.relative_to(upstream)
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      shutil.copyfile(file,target)
+              router=(runner/'kepler-router.mjs').read_text()
+              expected="const host = 'iumrah-backend.helloiumrah.workers.dev';"
+              assert router.count(expected)==1,'Unexpected production router host configuration'
+              (runtime/'kepler-business-release.mjs').write_text(router.replace(expected,"const host = '127.0.0.1';"))
+              # Stub only the legacy website, not the Rust module, D1, auth or production adapter.
+              (runtime/'entry.mjs').write_text("import {WorkflowEntrypoint} from 'cloudflare:workers'; export function compose(){return null} export class HotelImportWorkflow extends WorkflowEntrypoint {async run(){}} export default {fetch(){return Response.json({legacy:true})},scheduled(){}};")
+              settings=json.loads((runner/'kepler-runtime-settings.json').read_text())
+              cfg=tmp/'wrangler.json'
+              cfg.write_text(json.dumps(dict(
+                  name='kepler-live-local-check',main='runtime/kepler-business-release.mjs',
+                  compatibility_date=settings['compatibility_date'],compatibility_flags=settings['compatibility_flags'],
+                  workers_dev=False,preview_urls=False,no_bundle=True,find_additional_modules=True,
+                  rules=[dict(type='ESModule',globs=['**/*.js','**/*.mjs'],fallthrough=True),
+                         dict(type='CompiledWasm',globs=['**/*.wasm'],fallthrough=True)],
+                  d1_databases=[dict(binding='BUSINESS_DB',database_name='kepler-live-local-db',database_id='00000000-0000-4000-8000-000000000001')],
+                  vars=dict(RESEND_API_KEY='local-configuration-check-only',ACCOUNT_EMAIL_FROM='no-reply@example.invalid',ACCOUNT_EMAIL_REPLY_TO='no-reply@example.invalid')
+              )))
+              env=local_env(tmp)
+              state=tmp/'state'
+              for name in ['business_identity.sql','business02.sql','business09.sql','business10.sql']:
+                  subprocess.run(['wrangler','d1','execute','BUSINESS_DB','--local','--persist-to',str(state),'--config',str(cfg),'--file',str(root/'migrations'/name),'--yes'],env=env,cwd=tmp,check=True,stdout=subprocess.DEVNULL)
+              port=free_port()
+              base=f'http://127.0.0.1:{port}'
+              def request(path,body=None):
+                  req=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),headers={'Content-Type':'application/json'} if body is not None else {})
+                  with open_local(req,timeout=5) as response:
+                      try: data=json.load(response)
+                      except ValueError: data={}
+                      return response.status,data,response.headers
+              logfile=tmp/'workerd.log'
+              with logfile.open('w') as log:
+                  proc=subprocess.Popen(['wrangler','dev','--local','--ip','127.0.0.1','--port',str(port),'--persist-to',str(state),'--config',str(cfg)],cwd=tmp,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+                  try:
+                      deadline=time.monotonic()+60
+                      while time.monotonic()<deadline:
+                          if proc.poll() is not None: raise RuntimeError('Local compiled adapter exited before ready')
+                          try:
+                              status,health,headers=request('/__kepler/business-onboarding/health')
+                              break
+                          except OSError: time.sleep(0.25)
+                      else: raise RuntimeError('Local compiled adapter did not start')
+                      assert status==200,(status,health)
+                      assert all(health.get(k)==v for k,v in {'ok':True,'mode':'live-v1','schemaReady':True,'identityRealm':'business-v1','emailProviderConfigured':True,'emailDeliveryVerified':False,'globalProductionReady':False}.items()),health
+                      assert headers.get('x-kepler-release-sha')==sha
+                      assert headers.get('cache-control')=='no-store'
+                      status,data,_=request('/api/business/v1/organizations')
+                      assert status==401 and data.get('error')=='ACCOUNT_REQUIRED',(status,data)
+                      status,data,_=request('/api/business/v1/auth/login',{})
+                      assert status==401 and data.get('error')=='INVALID_CREDENTIALS',(status,data)
+                      status,data,_=request('/api/package/client/account/login',{})
+                      assert status==200 and data.get('legacy') is True,(status,data)
+                      print('PASS exact compiled Worker + adapter + empty independent D1 in live mode (no live secrets, outbound email or Cloudflare preview)')
+                  except BaseException:
+                      log.flush()
+                      print(logfile.read_text(errors='replace')[-6000:])
+                      raise
+                  finally:
+                      stop_group(proc)
+          PY_LIVE_GATE
       - name: Deploy database and backend to production
         shell: bash
         env:
