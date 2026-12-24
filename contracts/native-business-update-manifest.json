@@ -1,63 +1,31 @@
 {
   "format": "kepler-native-business-v1",
-  "base_commit": "af0a7fc668f1cad220b21d88a8236804a0587801",
-  "source_archive_sha256": "b5a41ed2c1474591c42651c544d2099a722a36aab790e7363c6db1cc881787af",
-  "workflow_changed": false,
-  "physical_migrations_changed": false,
-  "client_changed": false,
-  "public_site_changed": false,
-  "live_deployed": false,
-  "swift_compiled": false,
-  "rust_compiled": false,
+  "base_reference": "kepler-backend-update-business-auth-isolation.zip (23.12.2026), after native architecture cumulative",
   "files": {
-    "contracts/native-business-onboarding.json": {
-      "before": "ed8861a73d29ee2da921e0740849386702ac95d06b81354b5389c28b9f19ff4b",
-      "sha256": "49552b5cd6d4c2f3f9b75c9335aed03c3e98c860a628ad393d686fe99f1479b3"
-    },
-    "docs/BUSINESS_WORKSPACE_BRANDING_RU.md": {
+    "contracts/business-personal-sessions.json": {
       "before": null,
-      "sha256": "00c4c30b1c5d2fb7982a7e5ec305d60ba429b46978f8617fa1306d251c77608b"
+      "sha256": "26d8ef0c01212239c288f2badc0f20e2b9c4620ca28247000c2b7b14adda95fb"
     },
-    "scripts/smoke_native_business_onboarding.py": {
-      "before": "8430a0e4a8e5431a5a29a9fa8e134c9d2b3b0fc61c50d124d6d82d6d93b16e2e",
-      "sha256": "b3ebe0f4c021d1df79866f3b8b8008916becfe569ca21cf1b11e3a4ed8270d95"
+    "docs/BUSINESS_PERSONAL_SESSIONS_RU.md": {
+      "before": null,
+      "sha256": "5ccb550584c24aa7cf7c85706dbaa7290204a06bb43c65778bf68f0758401ab9"
     },
-    "scripts/test_native_business_onboarding.py": {
-      "before": "cfd5557f0e0a48a194248b5bbfc9631aa52a3c5623a7427221d63989e2f90596",
-      "sha256": "82ed66c1e5ffac69f705332c19d6532900e4df4e0019e95cca73210e99f7eacd"
+    "src/native_business_release.rs": {
+      "before": "8c391a958d9a52c8f1aa62229d28a5aa966f06dafd9cffb767395480dc160c75",
+      "sha256": "99b182dfa2d962f6cdcfcc70414d54e8e2bc746e70606fdf58b9bf1ad79b4fa2"
     },
-    "src/company_onboarding_http.rs": {
-      "before": "e46cdf19937022d2a95a93b0ca85f7dce4addd5f2bfc661fb861aea6b4b9cccf",
-      "sha256": "7a366653b342a032cb6acf66bd1d3c6e7818ce361f1a8a4050b9c78eb42544a5"
+    "tests/test_business_personal_sessions.py": {
+      "before": null,
+      "sha256": "3819f2f451e49abc6d32ac89ee7565790ba11b3155719fe0afe9cc5bf63de919"
     }
   },
   "anchors": {
-    ".github/workflows/apply-backend-update.yml": "458b5703780f82b313feefcc2b4c37d4c9c8079eaac0577a023329cc4069e5e9",
-    ".github/workflows/deploy-iumrah-backend.yml": "0321ab2e357ee1470b59972c74dff3daae5e8b27c32ecc5c646ee5c50ac3bb65",
-    "Cargo.lock": "c9bad07341d697d0af688a9c37e889c8b87e49fb880ff6b739689fb8f7398d49",
-    "Cargo.toml": "3de1c7f5153fe7eb4903653e11f434f9b2366534386426e3768b6f6f6b060441",
-    "migrations/baseline/BOOKINGS_DB.sql": "a98764a2445c2b0e7f0af39b5143b53608b9b991826b38ae9b60403a404cca50",
-    "migrations/baseline/FLIGHTS_DB.sql": "d875550ddfe49a7f5277f818696594f6fa0eafec6758a12aea98840c4f8dca0a",
-    "migrations/baseline/HOTELS_DB.sql": "cdc935c6ff92821737395d13dc5ce23b5c617949172199366bac7c351295a24c",
-    "migrations/baseline/team.sql": "a85c257145fb69d630e97335abc73a88e1e9b40cba0b4e08a531aece5ad6328d",
-    "migrations/business01.sql": "90523a7cbbc828ebf66a32246ef0021cdaca782abe658ee3c3361ef7a037377c",
-    "migrations/business02.sql": "7659a0657c6098d66370ea06bb8c998c3005b5dc0d390dbe3805177d49c7d196",
-    "migrations/business03.sql": "c2a96a8f0b6e8a4729e7038529f3d6800afeea0953603a23cdc1608f3a14d353",
-    "migrations/business04.sql": "1b4859d0f720c77c8f8620e8fd4967f33e0df3129ad6776b59cf917d10208d6d",
-    "migrations/business05.sql": "a8eccbf620d66710b92242f8a12230137b0f44392f58feee79cd27578f4c13fb",
-    "migrations/business06.sql": "cd421108cc6832c613697df49bc2c9b9d395644963b3e9e6cae312025e66e630",
-    "migrations/business07.sql": "0cc85531e2d37395bce80d9aec7d1af4e00b5594a2332b8a7b1bd47901de0bf3",
-    "migrations/business09.sql": "b12ad16e93ca5c8bfb8bcb2eda1f8f003bb1f001e3321ff692037de1903b5da7",
-    "migrations/business10.sql": "05f02a19b9e220383af1567819b91edb27fad63429a2e7a9e486c58be226c903",
     "migrations/business_identity.sql": "b421a92ade587e1378997a103cbd834636c43c257264c2a4ef4683704afa442d",
-    "wrangler.json": "d68dc6eb6d1d432a7835519b51fcabf24d18855b8dfcb74daa3567b346dfb5e4"
+    "migrations/business10.sql": "05f02a19b9e220383af1567819b91edb27fad63429a2e7a9e486c58be226c903"
   },
-  "validation": {
-    "backend_python_passed": 450,
-    "route_comparisons_passed": 484,
-    "node_crypto_passed": 2,
-    "ios_python_total": 228,
-    "ios_python_passed": 210,
-    "ios_python_skipped": 18
-  }
+  "sql_tests_passed": 5,
+  "rust_compiled": false,
+  "live_deployed": false,
+  "workflow_changed": false,
+  "physical_migrations_changed": false
 }

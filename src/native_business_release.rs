@@ -25,7 +25,9 @@ pub fn email_registration(path:&str)->bool {
 pub fn auth_path(path:&str)->bool { matches!(path,
     "/api/business/v1/auth/login"|"/api/business/v1/auth/register/start"|
     "/api/business/v1/auth/register/confirm"|"/api/business/v1/auth/recovery/start"|
-    "/api/business/v1/auth/recovery/confirm"|"/api/business/v1/auth/logout") }
+    "/api/business/v1/auth/recovery/confirm"|"/api/business/v1/auth/logout"|
+    "/api/business/v1/auth/session"|"/api/business/v1/auth/sessions"|
+    "/api/business/v1/auth/sessions/revoke"|"/api/business/v1/auth/sessions/revoke-others") }
 pub async fn auth(req:Request,env:&Env)->Result<Response>{
     if !active(env){return fail(503,"BUSINESS_IDENTITY_UNAVAILABLE");}
     if req.method().to_string()!="POST"{return fail(405,"METHOD_NOT_ALLOWED");}
@@ -37,6 +39,8 @@ pub async fn auth(req:Request,env:&Env)->Result<Response>{
         "/api/business/v1/auth/register/start"|"/api/business/v1/auth/register/confirm"=>crate::registration_http::dispatch(req,env).await,
         "/api/business/v1/auth/recovery/start"|"/api/business/v1/auth/recovery/confirm"=>crate::recovery_http::dispatch(req,env).await,
         "/api/business/v1/auth/logout"=>session(&req,env,true).await,
+        "/api/business/v1/auth/session"|"/api/business/v1/auth/sessions"|
+        "/api/business/v1/auth/sessions/revoke"|"/api/business/v1/auth/sessions/revoke-others"=>personal_sessions(req,env).await,
         _=>fail(404,"NOT_FOUND")
     }
 }
@@ -117,6 +121,74 @@ pub async fn session(req:&Request,env:&Env,logout:bool)->Result<Response>{
     let now=js_sys::Date::new_0().to_iso_string().as_string().unwrap_or_default();
     let Some(p)=crate::storage::Storage::new(env).account(&hash,&now).await?else{return fail(401,"ACCOUNT_REQUIRED")};
     Response::from_json(&json!({"ok":true,"account":p.profile(false)}))
+}
+
+// Adapter for the existing Business identity/session tables. No new realm,
+// token, staff privilege or tenant membership is created here.
+pub const PERSONAL_PREFLIGHT:&str="SELECT CASE WHEN locked_until IS NOT NULL AND unixepoch(locked_until)>unixepoch() THEN 1 ELSE 0 END AS locked FROM kb_native_session WHERE hash=?1 AND device=?2";
+pub const PERSONAL_CURRENT:&str="SELECT a.email,s.expires_at AS expiresAt,b.session_id AS id,d.is_primary AS primary_device FROM kb_native_identity a JOIN iumrah_account_sessions s ON s.token_hash=a.hash AND s.pilgrim_id=a.pid JOIN iumrah_client_session_bindings b ON b.token_hash=a.hash AND b.pilgrim_id=a.pid JOIN iumrah_client_devices d ON d.id=b.device_id AND d.pilgrim_id=a.pid WHERE a.hash=?1 AND a.device=?2";
+pub const PERSONAL_TOUCH:&str="UPDATE iumrah_account_sessions SET last_used_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE token_hash=?1 AND EXISTS(SELECT 1 FROM kb_native_identity WHERE hash=?1 AND device=?2) AND (unixepoch(last_used_at) IS NULL OR unixepoch(last_used_at)<unixepoch()-60)";
+pub const PERSONAL_LIST:&str="SELECT b.session_id AS id,d.id AS deviceID,d.name AS deviceName,d.model AS deviceModel,d.platform,d.os_version AS osVersion,d.app_version AS appVersion,d.locale,b.last_city AS city,b.last_country AS countryCode,CASE WHEN s.token_hash=a.hash THEN 1 ELSE 0 END AS isCurrent,d.is_primary AS isPrimary,s.created_at AS createdAt,s.last_used_at AS lastActiveAt,s.expires_at AS expiresAt FROM kb_native_identity a JOIN iumrah_account_sessions s ON s.pilgrim_id=a.pid JOIN iumrah_client_session_bindings b ON b.token_hash=s.token_hash AND b.pilgrim_id=a.pid JOIN iumrah_client_devices d ON d.id=b.device_id AND d.pilgrim_id=a.pid WHERE a.hash=?1 AND a.device=?2 AND s.revoked_at IS NULL AND unixepoch(s.expires_at)>unixepoch() AND d.revoked_at IS NULL ORDER BY isCurrent DESC,isPrimary DESC,s.last_used_at DESC LIMIT 101";
+// Authorization is re-evaluated in the mutation itself, not just in preflight.
+// Preserve the current token and all sessions of other accounts.
+pub const PERSONAL_REVOKE:&str="UPDATE iumrah_account_sessions AS target SET revoked_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE target.token_hash<>?1 AND target.revoked_at IS NULL AND unixepoch(target.expires_at)>unixepoch() AND EXISTS(SELECT 1 FROM kb_native_identity a JOIN iumrah_client_session_bindings current_binding ON current_binding.token_hash=a.hash AND current_binding.pilgrim_id=a.pid JOIN iumrah_client_devices current_device ON current_device.id=current_binding.device_id AND current_device.pilgrim_id=a.pid JOIN iumrah_client_session_bindings victim ON victim.token_hash=target.token_hash AND victim.pilgrim_id=a.pid WHERE a.hash=?1 AND a.device=?2 AND current_device.is_primary=1 AND a.pid=target.pilgrim_id AND (?3='' OR victim.session_id=?3)) RETURNING pilgrim_id";
+
+async fn personal_sessions(mut req:Request,env:&Env)->Result<Response>{
+    let Some((hash,device))=credentials(&req)?else{return fail(401,"ACCOUNT_REQUIRED")};
+    let db=env.d1("HOTELS_DB")?;
+    let Some(preflight)=query(&db,PERSONAL_PREFLIGHT,&[&hash,&device])?.first::<Value>(None).await?else{return fail(401,"ACCOUNT_REQUIRED")};
+    if preflight["locked"].as_i64()==Some(1){return fail(423,"ACCOUNT_TEMPORARILY_LOCKED");}
+    let Some(current)=query(&db,PERSONAL_CURRENT,&[&hash,&device])?.first::<Value>(None).await?else{return fail(401,"ACCOUNT_REQUIRED")};
+    // Actual recent use, at most one write per minute. Does not extend expiry.
+    query(&db,PERSONAL_TOUCH,&[&hash,&device])?.run().await?;
+    match req.path().as_str(){
+        "/api/business/v1/auth/session"=>{
+            let now=js_sys::Date::new_0().to_iso_string().as_string().unwrap_or_default();
+            let Some(p)=crate::storage::Storage::new(env).account(&hash,&now).await?else{return fail(401,"ACCOUNT_REQUIRED")};
+            let mut account=p.profile(false);
+            account.email=current["email"].as_str().unwrap_or_default().to_owned();
+            Response::from_json(&json!({"ok":true,"account":account,"expiresAt":current["expiresAt"]}))
+        },
+        "/api/business/v1/auth/sessions"=>{
+            let rows=query(&db,PERSONAL_LIST,&[&hash,&device])?.all().await?.results::<Value>()?;
+            if rows.len()>100{return fail(409,"SESSIONS_LIMIT");}
+            // Adapt the existing Swift session card contract. Missing metadata
+            // stays empty; secondary trust is not implemented in this realm.
+            let sessions:Vec<Value>=rows.into_iter().map(|mut row|{
+                let primary=row["isPrimary"].as_i64()==Some(1);
+                let this=row["isCurrent"].as_i64()==Some(1);
+                row["isPrimary"]=json!(primary);row["isCurrent"]=json!(this);
+                row["trusted"]=json!(false);row["trustLevel"]=json!("not_applicable");
+                row["hardwareIdentifier"]=json!("");row["appBuild"]=json!("");row["timeZone"]=json!("");
+                row["osName"]=json!(match row["platform"].as_str(){Some("ios")|Some("iOS")=>"iOS",Some("macos")|Some("macOS")=>"macOS",Some("android")|Some("Android")=>"Android",_=>""});
+                row
+            }).collect();
+            if sessions.iter().filter(|r|r["isCurrent"].as_bool()==Some(true)).count()!=1{return fail(401,"ACCOUNT_REQUIRED");}
+            Response::from_json(&json!({"ok":true,"currentSessionID":current["id"],"sessions":sessions,"inactivityDays":0,"policy":"absolute_server_deadline"}))
+        },
+        "/api/business/v1/auth/sessions/revoke"|"/api/business/v1/auth/sessions/revoke-others"=>{
+            if current["primary_device"].as_i64()!=Some(1){return fail(403,"PRIMARY_REQUIRED");}
+            let single=req.path().ends_with("/revoke");
+            let target=if single{
+                if req.headers().get("content-length")?.and_then(|v|v.parse::<usize>().ok()).is_some_and(|n|n>8192){return fail(413,"BODY_TOO_LARGE");}
+                let body=match req.text().await {Ok(v) if v.len()<=8192=>v,_=>return fail(400,"INVALID_REQUEST")};
+                let value:Value=match serde_json::from_str(&body){Ok(v)=>v,Err(_)=>return fail(400,"INVALID_REQUEST")};
+                let Some(id)=value["sessionID"].as_str().filter(|s|!s.is_empty()&&s.len()<=128&&s.bytes().all(|c|c.is_ascii_alphanumeric()||c==b'-'||c==b'_'))else{return fail(400,"INVALID_REQUEST")};
+                if current["id"].as_str()==Some(id){return fail(400,"USE_LOGOUT");}
+                id.to_owned()
+            }else{String::new()};
+            let revoked=query(&db,PERSONAL_REVOKE,&[&hash,&device,&target])?.all().await?.results::<Value>()?;
+            if single && revoked.is_empty(){return fail(409,"SESSION_NOT_ACTIVE");}
+            // An empty bulk operation is idempotent only if the current
+            // primary authorization still exists.
+            if revoked.is_empty(){
+                let Some(actor)=query(&db,PERSONAL_CURRENT,&[&hash,&device])?.first::<Value>(None).await?else{return fail(401,"ACCOUNT_REQUIRED")};
+                if actor["primary_device"].as_i64()!=Some(1){return fail(403,"PRIMARY_REQUIRED");}
+            }
+            Response::from_json(&json!({"ok":true}))
+        },
+        _=>fail(404,"NOT_FOUND")
+    }
 }
 
 /// Disclosure is configuration/schema readiness only, never delivery or full

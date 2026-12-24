@@ -1,0 +1,17 @@
+{
+  "realm": "business-v1",
+  "method": "POST",
+  "authentication": ["Authorization: Bearer <personal token>", "X-Iumrah-Device-ID", "X-Iumrah-Device-Secret"],
+  "routes": {
+    "/api/business/v1/auth/session": {"request": {}, "response": {"ok": true, "account": {"iumrahID": "string", "email": "string", "displayName": "string"}, "expiresAt": "ISO8601"}},
+    "/api/business/v1/auth/sessions": {"request": {}, "response": {"ok": true, "currentSessionID": "opaque session ID", "sessions": "BusinessAccountSession[]", "inactivityDays": 0, "policy": "absolute_server_deadline"}},
+    "/api/business/v1/auth/sessions/revoke": {"request": {"sessionID": "opaque session ID"}, "requiresPrimaryDevice": true, "response": {"ok": true}},
+    "/api/business/v1/auth/sessions/revoke-others": {"request": {}, "requiresPrimaryDevice": true, "response": {"ok": true}}
+  },
+  "existingCurrentLogout": "/api/business/v1/auth/logout",
+  "schemaChanges": false,
+  "sessionLifetimeChanged": false,
+  "secondaryTrustAvailable": false,
+  "status": {"401": "credential is no longer accepted", "403": "permission denied", "423": "temporarily locked, do not discard local token", "409": "target not active or list limit"},
+  "productionVerified": false
+}
