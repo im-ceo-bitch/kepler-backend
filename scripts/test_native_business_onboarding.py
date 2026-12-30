@@ -47,6 +47,44 @@ class NativeBusiness(unittest.TestCase):
         return self.runq('INVITE',('agency','invite','user1@example.invalid',hashed('token'),role))
     def plan(self,user=None,rev=0,plan_id='product'):
         return self.db.execute(native_plan('UPSERT'),(*(user or self.a),'agency','product',plan_id,str(rev),json.dumps({'id':plan_id,'revision':rev+1}),"","","0")).fetchone()
+    def test_live_organization_lookup_distinguishes_realm_and_session(self):
+        source=(ROOT/'src/company_onboarding_http.rs').read_text()
+        template=re.search(r'let lookup=format!\("([^"]+)"\);',source).group(1)
+        lookup=template.format(realm=AUTH['BUSINESS_REALM'],IDENTITY=SQL['IDENTITY'])
+        with self.assertRaises(sqlite3.OperationalError):
+            self.db.execute(lookup,self.a)
+        self.db.execute("CREATE TABLE kb_identity_realm(realm TEXT PRIMARY KEY)")
+        self.db.execute("INSERT INTO kb_identity_realm VALUES('other')")
+        self.assertIsNone(self.db.execute(lookup,self.a).fetchone())
+        self.db.execute("INSERT INTO kb_identity_realm VALUES('business-v1')")
+        self.assertEqual(self.db.execute(lookup,self.a).fetchall(),self.runq('ACTOR'))
+        self.assertEqual(self.db.execute(lookup,(self.a[0],self.b[1])).fetchone(),(None,None))
+        self.db.execute("DELETE FROM kb_people WHERE uid='owner'")
+        uid,deadline=self.db.execute(lookup,self.a).fetchone()
+        self.assertIsNone(uid)
+        self.assertIsNotNone(deadline)
+
+    def test_access_bootstrap_and_resume_match_current_actor(self):
+        self.db.execute("DELETE FROM kb_people WHERE uid='staff'")
+        pending=self.runq('IDENTITY',user=self.b)[0]
+        self.assertIsNone(pending[0])
+        self.assertEqual(self.runq('ACTOR',user=self.b),[])
+        self.runq('PERSON',('rejoined',),self.b)
+        self.runq('PERSON',('concurrent',),self.b)
+        resumed=self.runq('IDENTITY',user=self.b)
+        self.assertEqual(resumed,[('rejoined',pending[1])])
+        self.assertEqual(resumed,self.runq('ACTOR',user=self.b))
+        self.assertEqual(self.runq('IDENTITY',user=(self.b[0],self.a[1])),[])
+        self.db.execute("UPDATE iumrah_accounts SET locked_until=? WHERE pilgrim_id=654321",(FUTURE,))
+        self.assertEqual(self.runq('IDENTITY',user=self.b),[])
+        self.assertEqual(self.db.execute(AUTH['PERSONAL_PREFLIGHT'],self.b).fetchone(),(1,))
+        self.assertEqual(self.runq('IDENTITY'),self.runq('ACTOR'))
+        self.db.execute("UPDATE iumrah_accounts SET locked_until=NULL WHERE pilgrim_id=654321")
+        self.assertEqual(self.runq('IDENTITY',user=self.b),resumed)
+        self.db.execute("UPDATE iumrah_account_sessions SET revoked_at=? WHERE token_hash=?",(PAST,self.b[0]))
+        self.assertEqual(self.runq('IDENTITY',user=self.b),[])
+        self.assertIsNone(self.db.execute(AUTH['PERSONAL_PREFLIGHT'],self.b).fetchone())
+
     def test_passwordless_stable_person_and_secondary_device(self):
         self.assertEqual(self.runq('ACTOR')[0][0],'owner')
         self.runq('PERSON',('new-id',))
@@ -210,10 +248,13 @@ class NativeBusiness(unittest.TestCase):
 
     def test_badge_and_native_gate_are_not_public_mutations(self):
         router=(ROOT/'src/company_onboarding_http.rs').read_text()
-        self.assertIn('exact(&body,&["name","slug","requestID","workspace","domainRoot"])',router)
+        self.assertIn('exact(&body,&["name","slug","requestID","workspace","domainRoot","creatorRole"])',router)
         self.assertIn('exact(&body,&["name","slug","version"])',router)
         self.assertIn('COMMERCIAL_MODULE_UNAVAILABLE',router)
-        self.assertNotIn('UPDATE kb_company_verification',router)
+        self.assertEqual(router.count('UPDATE kb_company_verification'),1)
+        self.assertIn("UPDATE kb_company_verification SET status='unverified'",SQL['OWNER_CLEAR_REVIEW'])
+        self.assertIn("i.digest=?3",SQL['OWNER_CLEAR_REVIEW'])
+        self.assertIn("i.member=a.uid",SQL['OWNER_CLEAR_REVIEW'])
         self.assertIn('PRODUCTION_READY: bool = false',(ROOT/'src/lib.rs').read_text())
     def test_schema_backup_restores_members_and_review(self):
         self.create();self.invite()

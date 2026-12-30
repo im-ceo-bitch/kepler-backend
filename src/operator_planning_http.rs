@@ -35,9 +35,28 @@ fn strings(v:&Value, keys:&[&str])->bool {
     keys.iter().all(|key|v[*key].as_str().is_some_and(|s|s.len()<=4096))
 }
 fn integer(v:&Value,min:i64,max:i64)->bool {v.as_i64().is_some_and(|n|(min..=max).contains(&n))}
+fn hotel_selection(v:&Value,city:&str)->bool {
+    v.is_null() || (fields(v,&["id","name","city"],&[]) && text(v,"city")==city &&
+        !text(v,"id").is_empty() && text(v,"id").len()<=512 && !text(v,"name").is_empty() && text(v,"name").len()<=2048)
+}
+fn wire_day(s:&str)->Option<i64> {
+    let date=chrono::NaiveDate::parse_from_str(s,"%Y-%m-%d").ok()?;
+    Some(date.signed_duration_since(chrono::NaiveDate::from_ymd_opt(1970,1,1)?).num_days())
+}
+fn flight_selection(v:&Value)->bool {
+    v.is_null() || (fields(v,&["id","observedAt","outbound","inbound","outboundDay","inboundDay"],&[]) &&
+        ["id","observedAt","outbound","inbound","outboundDay","inboundDay"].iter().all(|key|v[*key].as_str().is_some_and(|s|!s.is_empty())) &&
+        text(v,"id").len()<=512 && text(v,"observedAt").len()<=64 &&
+        text(v,"outbound").len()<=2048 && text(v,"inbound").len()<=2048 && text(v,"outbound").len()+text(v,"inbound").len()+1<=4096 &&
+        ["outboundDay","inboundDay"].iter().all(|key|{let s=text(v,key);s.len()==10 && s.bytes().enumerate().all(|(i,b)|if i==4||i==7{b==b'-'}else{b.is_ascii_digit()})}))
+}
 fn product_shape(v:&Value)->bool{
     let keys=["id","revision","updatedAt","archived","name","source","category","origin","makkahNights","madinahNights","flightPlan","makkahHotelPlan","madinahHotelPlan","transportPlan","visaPlan","guidePlan","inclusions","conditions","currency","targetPrice"];
-    fields(v,&keys,&[]) && uuid(text(v,"id")) && integer(&v["revision"],0,1_000_000_000) &&
+    fields(v,&keys,&["makkahHotel","madinahHotel","mealPlan","ziyaratPlan","additionalZiyaratPlan"]) &&
+        hotel_selection(&v["makkahHotel"],"makkah") && hotel_selection(&v["madinahHotel"],"madinah") &&
+        (v["makkahHotel"].is_null()||v["makkahHotel"]["name"]==v["makkahHotelPlan"]) &&
+        (v["madinahHotel"].is_null()||v["madinahHotel"]["name"]==v["madinahHotelPlan"]) &&
+        ["mealPlan","ziyaratPlan","additionalZiyaratPlan"].iter().all(|key|v[*key].is_null()||v[*key].as_str().is_some_and(|s|s.len()<=4096)) && uuid(text(v,"id")) && integer(&v["revision"],0,1_000_000_000) &&
         swift_day(&v["updatedAt"]).is_some() && v["archived"].is_boolean() &&
         matches!(text(v,"source"),"own"|"supplier"|"mixed") &&
         integer(&v["makkahNights"],0,90) && integer(&v["madinahNights"],0,90) &&
@@ -54,7 +73,10 @@ fn capacity_shape(v:&Value)->bool{
 }
 fn departure_shape(v:&Value)->bool {
     let keys=["id","revision","updatedAt","archived","product","name","startDate","endDate","salesDeadline","minimum","maximum","targetPrice","flightResource","hotelResource","transferResource","visaResource","guideResource","responsibleRole","directSales"];
-    fields(v,&keys,&["capacityPlan"]) && uuid(text(v,"id")) && integer(&v["revision"],0,1_000_000_000) &&
+    fields(v,&keys,&["capacityPlan","selectedFlight"]) && flight_selection(&v["selectedFlight"]) &&
+        (v["selectedFlight"].is_null() || (wire_day(text(&v["selectedFlight"],"outboundDay"))==swift_day(&v["startDate"]) &&
+            wire_day(text(&v["selectedFlight"],"inboundDay"))==swift_day(&v["endDate"]) &&
+            text(v,"flightResource")==format!("{}\n{}",text(&v["selectedFlight"],"outbound"),text(&v["selectedFlight"],"inbound")))) && uuid(text(v,"id")) && integer(&v["revision"],0,1_000_000_000) &&
         v["archived"].is_boolean() && v["directSales"].is_boolean() && product_shape(&v["product"]) &&
         ["updatedAt","startDate","endDate","salesDeadline"].iter().all(|k|swift_day(&v[*k]).is_some()) &&
         integer(&v["minimum"],0,1000) && integer(&v["maximum"],0,1000) &&

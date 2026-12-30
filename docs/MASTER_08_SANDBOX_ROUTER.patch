@@ -1,0 +1,14 @@
+--- a/router.mjs
++++ b/router.mjs
+@@ -44,6 +44,11 @@
+       if (!env.BUSINESS_DB) return Response.json({ok:false,error:'BUSINESS_DB_UNAVAILABLE'}, {status:503,headers:{'cache-control':'no-store',...(probe?{'x-kepler-release-sha':release}:{})}});
+       // Compatibility alias is confined to Rust; never fall back to the legacy HOTELS_DB.
+       const scope = tripScope(env);
++      // Optional. Configure ONLY in the isolated Master 08 sandbox.
++      if (env.KEPLER_BUSINESS_PAY_CONFIG &&
++          (u.pathname === api+'pay' || /^\/api\/business\/v1\/organizations\/[^/]+\/collections\/[^/]+$/.test(u.pathname))) {
++        scope.KEPLER_BUSINESS_PAY_CONFIG = env.KEPLER_BUSINESS_PAY_CONFIG;
++      }
+       // worker-build 0.8.7 emits a proxied WorkerEntrypoint class.
+       // Its fetch method is on the instance, not the default export itself.
+       // Pass the real invocation context and the isolated Business bindings.

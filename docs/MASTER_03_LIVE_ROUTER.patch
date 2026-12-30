@@ -1,0 +1,33 @@
+--- a/.github/workflows/deploy-iumrah-backend.yml
++++ b/.github/workflows/deploy-iumrah-backend.yml
+@@ -382,6 +382,7 @@
+                 if (!env.BUSINESS_DB) return Response.json({ok:false,error:'BUSINESS_DB_UNAVAILABLE'}, {status:503,headers:{'cache-control':'no-store',...(probe?{'x-kepler-release-sha':release}:{})}});
+                 // Compatibility alias is confined to Rust; never fall back to the legacy HOTELS_DB.
+                 const scope = { HOTELS_DB: env.BUSINESS_DB, RESEND_API_KEY: env.RESEND_API_KEY,
++                  KEPLER_ACTIVE_SALE_DOC_KEY: env.KEPLER_ACTIVE_SALE_DOC_KEY,
+                   ACCOUNT_EMAIL_FROM: env.ACCOUNT_EMAIL_FROM, ACCOUNT_EMAIL_REPLY_TO: env.ACCOUNT_EMAIL_REPLY_TO,
+                   KEPLER_BUSINESS_IDENTITY_MODE: 'live-v1' };
+                 // worker-build 0.8.7 emits a proxied WorkerEntrypoint class.
+@@ -410,7 +411,21 @@
+               // Customer login/register/recovery and websites keep their existing environment.
+               return legacy.fetch(request,env,ctx);
+             },
+-            scheduled(event,env,ctx) { return legacy.scheduled(event,env,ctx); }
++            scheduled(event,env,ctx) {
++              // Keep the established schedule. Expiry needs only the isolated Business DB.
++              if (env.BUSINESS_DB) {
++                ctx.waitUntil((async () => {
++                  const maintenance = { HOTELS_DB: env.BUSINESS_DB };
++                  if (typeof rust === 'function') {
++                    const handler = new rust(ctx, maintenance);
++                    await handler.scheduled(event);
++                  } else {
++                    await rust.scheduled(event, maintenance, ctx);
++                  }
++                })());
++              }
++              return legacy.scheduled(event,env,ctx);
++            }
+           };
+           ROUTER_EOF
+           sed -i "s/__RELEASE_SHA__/$RELEASE_SHA/g" "$RUNNER_TEMP/kepler-router.mjs"

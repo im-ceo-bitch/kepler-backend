@@ -1,0 +1,10 @@
+[package]
+name = "test-business-finance-http"
+edition = "2021"
+version = "0.0.1"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+futures-executor = "0.3"

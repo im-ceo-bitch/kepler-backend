@@ -1,0 +1,61 @@
+{
+  "format": "kepler-business-additive-v1",
+  "migrations": [
+    {
+      "file": "business11_active_sale.sql",
+      "sha256": "c9f007c58f816d2b8c99e46aab40a3ba4d8c4a0aaf3768f071cb263f50ed5799"
+    },
+    {
+      "file": "business12_connect.sql",
+      "sha256": "11f1374529bbe29eaa78cefbd28eb80467c41d05f80743ea31ac76db381ea3e7"
+    },
+    {
+      "file": "business13_finance.sql",
+      "sha256": "4b66fe3cba22ad5d49fc13645a24aad961d20597109553893a1973c3331f1b9e"
+    },
+    {
+      "file": "business14_departure_operations.sql",
+      "sha256": "617eaf718a5d853b22271b7e2eeb765e77647ea6d9d173a808918c6c10a7bd58"
+    },
+    {
+      "file": "business15_active_sale.sql",
+      "sha256": "206fff30aa7373514c465d665c627fcf3faa64ee615c47ee9222f1bd3d1d35fd"
+    },
+    {
+      "file": "business16_customer_journey.sql",
+      "sha256": "a0796b5cbcb5832dd319bdab52a3f870030a80962b93c197ff285d48ca8879c1"
+    },
+    {
+      "file": "business17_manual_departure.sql",
+      "sha256": "28a17b10b979936a820c0b9e4ff908c01e5bbd27823e75d24590a6d805f4a24a"
+    },
+    {
+      "file": "business18_supplier.sql",
+      "sha256": "aa39bf6cbf7cc7da98cd83b6e77c886e08e8796d1e7bd9dd4b88f0614f61bf27"
+    },
+    {
+      "file": "business19_supply.sql",
+      "sha256": "201da1f452487ce5304dd4ab356f2fe1a8b78ff3a5ce604e788a377563d6b147"
+    },
+    {
+      "file": "business20_collection.sql",
+      "sha256": "0a95bd55ae43cda3c405649786978c51e84cdb11743c170191bf13c11285975f"
+    },
+    {
+      "file": "business21_payables.sql",
+      "sha256": "6c3a1d91887f5ffedd6a2e953364bcad108317b18b3c4907984aeb70712bf9a3"
+    },
+    {
+      "file": "business22_fulfillment.sql",
+      "sha256": "54ccf4bcb64a439e5ea5982a45eef94e723c458f3abc49754b92f355df40ca79"
+    },
+    {
+      "file": "business23_channels.sql",
+      "sha256": "6cedba52a71cfcb25f868edb41e933535c3d5e7dbe0efa2f1ceb1613e6d380ef"
+    },
+    {
+      "file": "business24_pilot.sql",
+      "sha256": "653069c617029c1a1e741447aa289335af13b050f5aeb8401209ebebcfa1e0c7"
+    }
+  ]
+}

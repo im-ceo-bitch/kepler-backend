@@ -1,0 +1,13 @@
+{
+  "name": "iumrah-business-sandbox",
+  "main": "index.mjs",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_als"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [],
+  "keep_vars": false,
+  "durable_objects": { "bindings": [ { "name": "TRIPS", "class_name": "PresentationTrip" } ] },
+  "migrations": [{ "tag": "presentation-v1", "new_sqlite_classes": ["PresentationTrip"] }],
+  "observability": { "enabled": false }
+}

@@ -78,11 +78,53 @@ class Sessions(unittest.TestCase):
         self.assertEqual(self.query("PERSONAL_CURRENT")[0]["expiresAt"],old)
         self.assertNotEqual(self.db.execute("SELECT last_used_at FROM iumrah_account_sessions WHERE token_hash='main'").fetchone()[0],"2026-01-01T00:00:00Z")
 
+    def test_business_profile_requires_bound_verified_active_identity(self):
+        self.db.execute("UPDATE pilgrims SET email='old@example.com' WHERE id=1")
+        profile=self.query("PERSONAL_PROFILE")[0]
+        self.assertEqual(profile["email"],"p1@example.com")
+        self.assertEqual(profile["id"],1)
+        self.assertEqual(profile["expires_at"],self.query("PERSONAL_CURRENT")[0]["expiresAt"])
+        self.assertFalse(self.query("PERSONAL_PROFILE",proof="i-secondary:proof"))
+        self.assertFalse(self.query("PERSONAL_PROFILE","expired"))
+        self.assertFalse(self.query("PERSONAL_PROFILE","revoked-device"))
+        self.query("PERSONAL_REVOKE","main","session-secondary")
+        self.assertFalse(self.query("PERSONAL_PROFILE","secondary"))
+        self.db.execute("DELETE FROM iumrah_client_account_emails WHERE pilgrim_id=1")
+        self.assertFalse(self.query("PERSONAL_PROFILE"))
+        self.assertEqual(self.query("PERSONAL_PROFILE","other-account")[0]["id"],2)
+
+    def test_concurrent_touches_write_only_once(self):
+        self.db.execute("UPDATE iumrah_account_sessions SET last_used_at=datetime('now','-2 minutes') WHERE token_hash='main'")
+        for name in ("PERSONAL_CURRENT","PERSONAL_PROFILE"):
+            self.assertEqual(self.query(name)[0]["touch_due"],1)
+        count=self.db.total_changes
+        self.query("PERSONAL_TOUCH")
+        self.query("PERSONAL_TOUCH")
+        self.assertEqual(self.db.total_changes-count,1)
+        for name in ("PERSONAL_CURRENT","PERSONAL_PROFILE"):
+            self.assertEqual(self.query(name)[0]["touch_due"],0)
+        self.db.execute("UPDATE iumrah_account_sessions SET last_used_at=datetime('now','-2 minutes') WHERE token_hash='main'")
+        self.assertEqual(self.query("PERSONAL_PROFILE")[0]["touch_due"],1)
+
+    def test_primary_role_is_checked_again_on_mutation(self):
+        self.assertEqual(self.query("PERSONAL_CURRENT")[0]["primary_device"],1)
+        self.db.execute("UPDATE iumrah_client_devices SET is_primary=0 WHERE id='d-main'")
+        self.assertFalse(self.query("PERSONAL_REVOKE","main","session-secondary"))
+        self.assertFalse(self.query("PERSONAL_REVOKE","main",""))
+        self.assertTrue(self.query("PERSONAL_PROFILE","secondary"))
+
     def test_locked_actor_cannot_read_or_mutate(self):
         self.db.execute("UPDATE iumrah_accounts SET locked_until='2099-01-01' WHERE pilgrim_id=1")
         self.assertEqual(self.query("PERSONAL_PREFLIGHT")[0]["locked"],1)
+        self.assertFalse(self.query("PERSONAL_PREFLIGHT",proof="wrong"))
+        self.assertFalse(self.query("PERSONAL_PREFLIGHT","expired"))
+        self.assertFalse(self.query("PERSONAL_PREFLIGHT","revoked-device"))
+        self.assertFalse(self.query("PERSONAL_PROFILE"))
         self.assertFalse(self.query("PERSONAL_CURRENT"))
         self.assertFalse(self.query("PERSONAL_REVOKE","main","session-secondary"))
+        self.db.execute("UPDATE iumrah_accounts SET locked_until='2000-01-01' WHERE pilgrim_id=1")
+        self.assertTrue(self.query("PERSONAL_PROFILE"))
+        self.assertTrue(self.query("PERSONAL_PROFILE","secondary"))
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Тестовый платёж · iUmrah Pay</title>
+<style nonce="%%NONCE%%">
+:root { color-scheme:light dark; --bg:#fff; --ink:#111113; --muted:#606067; --subtle:#f4f4f6; --line:#e8e8ec }
+@media(prefers-color-scheme:dark) {
+  :root { --bg:#000; --ink:#fafafa; --muted:#b3b3ba; --subtle:#1b1b1d; --line:#313135 }
+}
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { margin:0; font:17px/1.43 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased }
+main { width:min(100%,484px); min-height:100svh; margin:auto; padding:calc(env(safe-area-inset-top) + 23px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 26px) max(20px,env(safe-area-inset-left)) }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+strong { display:flex; align-items:center; gap:9px; font-size:21px; letter-spacing:-.05em }
+header span { font-size:13px; font-weight:600; background:var(--subtle); border-radius:99px; padding:7px 12px }
+section { margin-top:clamp(48px,12vh,116px) }
+h1,p { margin:0; overflow-wrap:anywhere }
+h1 { font-size:clamp(27px,7.8vw,35px); line-height:1.12; letter-spacing:-.04em }
+p { color:var(--muted); font-size:16px }
+h1+p { margin-top:12px }
+#price { padding:24px 0; margin:28px 0 0; border-block:1px solid var(--line) }
+#price p { font-size:15px }
+#amount { display:block; font-weight:700; font-size:clamp(33px,10vw,48px); letter-spacing:-.04em; font-variant-numeric:tabular-nums; line-height:1.25; overflow-wrap:anywhere; margin-top:5px }
+aside { display:flex; align-items:flex-start; gap:10px; margin-top:22px; color:var(--muted); font-size:15px }
+svg { flex:none }
+aside svg { margin-top:1px }
+footer { margin-top:32px }
+button { display:block; width:100%; min-height:56px; border:0; border-radius:40px; line-height:1.23; font-family:inherit; font-weight:600; font-size:17px; padding:15px 18px; color:var(--bg); background:var(--ink); cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+button:disabled { cursor:wait; opacity:.7 }
+button:focus-visible { outline:2px solid var(--ink); outline-offset:4px }
+button:active { opacity:.72 }
+#check { color:var(--ink); background:var(--subtle) }
+@media(max-width:360px) {
+  main { padding-inline:16px }
+  header { gap:7px }
+  strong { gap:6px; font-size:19px }
+  header span { font-size:12px; padding:6px 9px }
+  section { margin-top:38px }
+  #price { margin-top:23px; padding:20px 0 }
+  button { padding-inline:10px; font-size:16px }
+  footer { margin-top:24px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  button { transition:opacity .14s ease-out, transform .14s ease-out }
+  button:active { transform:scale(.985) }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <strong>
+    <svg aria-hidden="true" width="29" height="29" viewBox="0 0 30 30" fill="currentColor">
+      <circle cx="9" cy="3" r="1.35"/><circle cx="15" cy="3" r="1.9"/><circle cx="21" cy="3" r="1.35"/>
+      <circle cx="3" cy="9" r="1.35"/><circle cx="9" cy="9" r="1.9"/><circle cx="15" cy="9" r="2.55"/><circle cx="21" cy="9" r="1.9"/><circle cx="27" cy="9" r="1.35"/>
+      <circle cx="3" cy="15" r="1.9"/><circle cx="9" cy="15" r="2.55"/><circle cx="15" cy="15" r="2.55"/><circle cx="21" cy="15" r="2.55"/><circle cx="27" cy="15" r="1.9"/>
+      <circle cx="3" cy="21" r="1.35"/><circle cx="9" cy="21" r="1.9"/><circle cx="15" cy="21" r="2.55"/><circle cx="21" cy="21" r="1.9"/><circle cx="27" cy="21" r="1.35"/>
+      <circle cx="9" cy="27" r="1.35"/><circle cx="15" cy="27" r="1.9"/><circle cx="21" cy="27" r="1.35"/>
+    </svg>iUmrah Pay
+  </strong>
+  <span>Тестовый режим</span>
+</header>
+<section role="status" aria-live="polite" aria-atomic="true">
+  <h1 id="title">Проверяем ссылку</h1>
+  <p id="info">Получаем статус платежа.</p>
+  <div id="price" hidden><p>Сумма платежа</p><output id="amount"></output></div>
+</section>
+<aside>
+  <svg aria-hidden="true" width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.65">
+    <rect x="2" y="8" width="14" height="10.5" rx="3"/><path d="M5 8V5.5a4 4 0 0 1 8 0V8M9 11.5v3"/>
+  </svg>
+  <div>Реальные деньги не списываются. Данные карты и коды из SMS не нужны.</div>
+</aside>
+<footer aria-live="polite">
+  <button id="start" type="button" hidden>Подтвердить тестовую оплату</button>
+  <button id="check" type="button" hidden>Проверить статус</button>
+</footer>
+<noscript>Чтобы проверить платёж, включите JavaScript и заново откройте исходную ссылку.</noscript>
+</main>
+<script nonce="%%NONCE%%">
+(() => {
+  "use strict";
+  const el = id => document.getElementById(id);
+  const title=el("title"), info=el("info"), price=el("price"), amount=el("amount");
+  const start=el("start"), check=el("check");
+  const path=location.pathname;
+  let proof=/^#([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\.([A-Za-z0-9_-]{43})$/.exec(location.hash);
+  try { history.replaceState(null,"",path); } catch { proof=null; }
+  let busy=false, attempted=false, currentAmount=null, controller=null;
+  const states=new Map([
+    ["open",["Оплата брони","Проверьте сумму, которую указал менеджер. Если она неверна, свяжитесь с ним до подтверждения."]],
+    ["preparing",["Платёж готовится","Уточните статус через несколько минут."]],
+    ["review",["Проверяем платёж","Запрос принят. Зачисление пока не подтверждено. Повторять оплату не нужно."]],
+    ["captured",["Ожидаем зачисление","Списание подтверждено. Менеджер сверит поступление с банковской выпиской."]],
+    ["settled",["Платёж зачислен","Менеджер видит зачисление в вашей брони. Эту страницу можно закрыть."]],
+    ["refundPending",["Проверяем возврат","Уточните у менеджера сумму и сроки возврата."]],
+    ["refunded",["Возврат учтён","Проверьте сумму возврата и остаток по брони у менеджера."]],
+    ["dispute",["Платёж оспорен","Менеджер проверяет операцию. Повторная оплата не требуется."]],
+    ["reversed",["Списание учтено","Уточните результат спора и остаток по брони у менеджера."]],
+    ["failed",["Оплата не прошла","Уточните у менеджера дальнейшие действия."]]
+  ]);
+  function show(heading, detail, canStart=false, canCheck=false) {
+    title.textContent=heading;
+    info.textContent=detail;
+    start.hidden=!canStart;
+    check.hidden=!canCheck;
+  }
+  function invalid() {
+    proof=null;
+    price.hidden=true;
+    amount.textContent="";
+    show("Ссылка недоступна","Откройте исходную ссылку из сообщения или попросите менеджера проверить платёж.");
+  }
+  function unknown() {
+    price.hidden=true;
+    if (attempted) show("Проверим статус","Ответ не получен. Не повторяйте оплату. Проверьте статус или свяжитесь с менеджером.",false,true);
+    else show("Не удалось проверить платёж","Проверьте подключение к сети и попробуйте ещё раз.",false,true);
+  }
+  async function submit(action) {
+    if (busy || !proof || (action==="start" && (attempted || start.hidden || currentAmount===null))) return;
+    busy=true;
+    if (action==="start") {
+      attempted=true;
+      start.textContent="Отправляем запрос…";
+    } else {
+      check.textContent="Проверяем статус…";
+    }
+    start.disabled=check.disabled=true;
+    controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),18000);
+    try {
+      const result=await fetch(path,{
+        method:"POST", mode:"same-origin", credentials:"omit", redirect:"error", cache:"no-store",
+        headers:{"Content-Type":"application/json"}, signal:controller.signal,
+        body:JSON.stringify({id:proof[1],token:proof[2],action})
+      });
+      if (!proof) return;
+      if (result.status===410) {
+        proof=null;
+        price.hidden=true;
+        show("Срок ссылки истёк", attempted ? "Уточните статус платежа у менеджера. Не повторяйте оплату." : "Попросите менеджера проверить статус и при необходимости обновить ссылку.");
+        return;
+      }
+      if ([400,403,404].includes(result.status)) return invalid();
+      if (!result.ok) return unknown();
+      const data=await result.json();
+      if (!proof) return;
+      if (data.ok!==true || data.sandbox!==true || data.currency!=="USD" ||
+          !Number.isSafeInteger(data.amountMinor) || data.amountMinor<1 || data.amountMinor>500000000 ||
+          typeof data.allowStart!=="boolean" || !states.has(data.status) ||
+          (data.allowStart && data.status!=="open") ||
+          (currentAmount!==null && data.amountMinor!==currentAmount)) return invalid();
+      currentAmount=data.amountMinor;
+      amount.textContent=new Intl.NumberFormat("ru-RU",{style:"currency",currency:"USD",currencyDisplay:"code"}).format(currentAmount/100);
+      price.hidden=false;
+      if (data.status==="open" && (attempted || !data.allowStart)) return unknown();
+      const [heading,detail]=states.get(data.status);
+      show(heading,detail,data.allowStart,!data.allowStart && !["settled","refunded","reversed","failed"].includes(data.status));
+    } catch { if (proof) unknown(); }
+    finally {
+      clearTimeout(timer);
+      busy=false;
+      check.textContent="Проверить статус";
+      start.disabled=check.disabled=false;
+    }
+  }
+  addEventListener("pagehide",()=>{ invalid(); controller?.abort(); });
+  start.addEventListener("click",()=>submit("start"));
+  check.addEventListener("click",()=>submit("check"));
+  if (proof) submit("check"); else invalid();
+})();
+</script>
+</body>
+</html>

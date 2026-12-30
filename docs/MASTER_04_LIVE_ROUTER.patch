@@ -1,0 +1,61 @@
+--- a/.github/workflows/deploy-iumrah-backend.yml
++++ b/.github/workflows/deploy-iumrah-backend.yml
+@@ -370,2 +370,11 @@
+           const host = 'iumrah-backend.helloiumrah.workers.dev';
++          const tripPath = path => path === '/connect' || path.startsWith('/api/business/v1/trip-access/');
++          const tripScope = env => ({
++            HOTELS_DB: env.BUSINESS_DB, RESEND_API_KEY: env.RESEND_API_KEY,
++            ACCOUNT_EMAIL_FROM: env.ACCOUNT_EMAIL_FROM, ACCOUNT_EMAIL_REPLY_TO: env.ACCOUNT_EMAIL_REPLY_TO,
++            KEPLER_ACTIVE_SALE_DOC_KEY: env.KEPLER_ACTIVE_SALE_DOC_KEY,
++            DEVSMS_API_TOKEN: env.DEVSMS_API_TOKEN, KEPLER_CONNECT_CONFIG: env.KEPLER_CONNECT_CONFIG,
++            KEPLER_CONNECT_WHATSAPP_TOKEN: env.KEPLER_CONNECT_WHATSAPP_TOKEN,
++            KEPLER_BUSINESS_IDENTITY_MODE: 'live-v1'
++          });
+           const readiness = '/__kepler/business-onboarding/health';
+@@ -379,3 +388,19 @@
+               const probe = u.pathname === readiness && request.method === 'GET';
+-              if (live && (u.pathname.startsWith(api) || probe)) {
++              if (u.hostname === 'iumrah.app' && u.pathname === '/.well-known/apple-app-site-association' && request.method === 'GET') {
++                const original = await legacy.fetch(request,env,ctx);
++                if (original.status !== 200) return original;
++                const aasa = await original.clone().json().catch(() => null);
++                if (!Array.isArray(aasa?.applinks?.details)) return original;
++                for (const entry of aasa.applinks.details) {
++                  const ids = entry.appIDs ?? [entry.appID];
++                  if (!Array.isArray(ids) || !ids.length ||
++                      !ids.every(id => typeof id === 'string' && /^[A-Z0-9]{10}[.]com[.]iumrah[.]app$/.test(id))) continue;
++                  if (Array.isArray(entry.components) && !entry.components.some(c => c['/'] === '/connect')) {
++                    entry.components.push({'/':'/connect'});
++                  } else if (Array.isArray(entry.paths) && !entry.paths.includes('/connect')) entry.paths.push('/connect');
++                }
++                return Response.json(aasa,{headers:{'cache-control':'public, max-age=300'}});
++              }
++              if ((live && (u.pathname.startsWith(api) || probe || u.pathname === '/connect')) ||
++                  (u.hostname === 'iumrah.app' && tripPath(u.pathname))) {
+                 // Only this Rust scope sees the live gate, not the legacy code or fixture gates.
+@@ -383,5 +408,3 @@
+                 // Compatibility alias is confined to Rust; never fall back to the legacy HOTELS_DB.
+-                const scope = { HOTELS_DB: env.BUSINESS_DB, RESEND_API_KEY: env.RESEND_API_KEY,
+-                  ACCOUNT_EMAIL_FROM: env.ACCOUNT_EMAIL_FROM, ACCOUNT_EMAIL_REPLY_TO: env.ACCOUNT_EMAIL_REPLY_TO,
+-                  KEPLER_BUSINESS_IDENTITY_MODE: 'live-v1' };
++                const scope = tripScope(env);
+                 // worker-build 0.8.7 emits a proxied WorkerEntrypoint class.
+@@ -412,3 +435,17 @@
+             },
+-            scheduled(event,env,ctx) { return legacy.scheduled(event,env,ctx); }
++            scheduled(event,env,ctx) {
++              // Keep the established schedule. Only Business D1 and the required delivery settings reach maintenance.
++              if (env.BUSINESS_DB) {
++                ctx.waitUntil((async () => {
++                  const maintenance = tripScope(env);
++                  if (typeof rust === 'function') {
++                    const handler = new rust(ctx, maintenance);
++                    await handler.scheduled(event);
++                  } else {
++                    await rust.scheduled(event, maintenance, ctx);
++                  }
++                })());
++              }
++              return legacy.scheduled(event,env,ctx);
++            }
+           };

@@ -1,0 +1,11 @@
+--- a/router.mjs
++++ b/router.mjs
+@@ -50,7 +50,7 @@
+         scope.KEPLER_BUSINESS_PAY_CONFIG = env.KEPLER_BUSINESS_PAY_CONFIG;
+       }
+       if (env.KEPLER_SUPPLIER_PAY_CONFIG &&
+-          /^\/api\/business\/v1\/organizations\/[^/]+\/payables$/.test(u.pathname)) {
++          /^\/api\/business\/v1\/organizations\/[^/]+\/(?:payables|departures\/[A-Fa-f0-9-]+\/fulfillment)$/.test(u.pathname)) {
+         scope.KEPLER_SUPPLIER_PAY_CONFIG = env.KEPLER_SUPPLIER_PAY_CONFIG;
+       }
+       // worker-build 0.8.7 emits a proxied WorkerEntrypoint class.

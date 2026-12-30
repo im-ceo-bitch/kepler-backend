@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Моя поездка · iumrah</title>
+<style nonce="__NONCE__">
+:root{color-scheme:light dark;--bg:#fff;--fg:#101012;--dim:#626268;--line:#e6e6ea;--field:#f5f5f7;--error:#b32525;--good:#167540}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.42 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:504px;margin:auto;padding:max(28px,env(safe-area-inset-top)) 21px max(36px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}header img{width:102px;filter:invert(1);margin-left:-4px}
+header span,p,small,.row span,label{color:var(--dim)}header span{font-weight:500;font-size:15px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,8.5vw,38px);letter-spacing:-.04em;line-height:1.08;overflow-wrap:anywhere}
+h2{font-size:21px;letter-spacing:-.025em;line-height:1.18}h1+p,h2+p{margin-top:9px}small,p{font-size:15px}small{display:block;margin-top:14px}
+section,form{border:1px solid var(--line);border-radius:28px;padding:20px;margin-top:20px}
+label{display:block;margin:12px 0 0;font-size:14px;font-weight:500}
+button,input,select,a{font:inherit;min-height:52px;border:0;border-radius:18px;background:var(--field);width:100%;color:var(--fg);padding:13px 16px}
+input,select{display:block;margin-top:6px;font-size:17px;outline-offset:2px}
+button,a{cursor:pointer;font-weight:600;border-radius:99px;margin-top:14px;display:block;text-align:center;text-decoration:none;touch-action:manipulation}
+button:disabled{opacity:.52;cursor:progress}button:active{opacity:.75}
+.primary{color:var(--bg);background:var(--fg);margin-top:20px}
+button.link{background:none;font-weight:500;font-size:16px;margin:6px 0 -10px}
+#notice{margin:16px 2px;color:var(--error)}#notice:empty{display:none}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-top:12px;font-size:16px}
+b{text-align:right;font-weight:550;min-width:0;overflow-wrap:anywhere}p,b{white-space:pre-wrap;overflow-wrap:anywhere}
+.good{color:var(--good);font-weight:600;margin-bottom:10px}
+.amount{font-size:33px;line-height:1.2;letter-spacing:-.04em;font-weight:650;font-variant-numeric:tabular-nums;margin:6px 0 16px}
+:focus-visible{outline:3px solid #367ddb}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#fafafa;--dim:#aeafb5;--line:#303034;--field:#1c1c1e;--error:#ff8484;--good:#54d889}header img{filter:none}}
+.programme{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}
+.programme p{color:var(--fg);font-size:16px;margin-top:5px}.programme small{margin-top:0}
+@media(max-width:354px){main{padding-inline:15px}section,form{padding:16px}.row{flex-wrap:wrap;gap:6px}}
+@media(min-width:650px){main{padding-top:68px}}
+@media(prefers-reduced-motion:no-preference){#page>*{animation:appear .26s ease-out}@keyframes appear{from{opacity:0;transform:translateY(5px)}}}
+@media print{main{display:none}}
+</style>
+</head>
+<body><main>
+<header><img alt="iumrah" width="102" height="42" src="/api/package/email-brand/logo.png"><span>Моя поездка</span></header>
+<div id="page"><p>Проверяем приглашение…</p></div>
+<p role="alert" id="notice"></p>
+<noscript>Чтобы открыть приглашение, включите JavaScript и отсканируйте QR ещё раз.</noscript>
+</main><script nonce="__NONCE__">__TRIP_SCRIPT__</script></body></html>

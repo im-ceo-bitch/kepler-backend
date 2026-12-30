@@ -14,7 +14,7 @@ async fn post(url: &str, key: &str, payload: Value, sms: bool) -> Result<Option<
     headers.set("content-type", "application/json")?;
     if sms { headers.set("accept","application/json")?; }
     let mut init = RequestInit::new();
-    init.with_method(Method::Post).with_headers(headers).with_redirect(RequestRedirect::Error).with_body(Some(JsValue::from_str(&payload.to_string())));
+    init.with_method(Method::Post).with_headers(headers).with_redirect(RequestRedirect::Manual).with_body(Some(JsValue::from_str(&payload.to_string())));
     let request = Request::new_with_init(url, &init)?;
     let controller = worker::AbortController::default();
     let signal = controller.signal();

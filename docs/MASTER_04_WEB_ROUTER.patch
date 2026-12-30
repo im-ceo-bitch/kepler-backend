@@ -1,0 +1,23 @@
+--- a/scripts/iumrah-uz-routing.mjs
++++ b/scripts/iumrah-uz-routing.mjs
+@@ -20,12 +20,19 @@
+     const origin=request.headers.get('origin');
+     if((origin&&origin!==url.origin)||request.headers.get('sec-fetch-site')==='cross-site')return unavailable(403,'CROSS_ORIGIN_REQUEST');
+   }
+-  if(direct.test(pathname)){
++  const trip=url.hostname==='iumrah.app' && (pathname==='/connect'||pathname.startsWith('/api/business/v1/trip-access/'));
++  if(trip && (url.search||url.pathname!==pathname))return unavailable(400,'INVALID_REQUEST');
++  if(trip||direct.test(pathname)){
+     if(!env?.IUMRAH_BACKEND)return unavailable(503,'IUMRAH_BACKEND_BINDING_MISSING');
+     try{
+       // Preserve the original request host, authentication and body for the
+       // backend. Service binding dispatches internally regardless of DNS.
+       const headers=new Headers(request.headers);
++      if(trip) {
++        headers.delete('cookie');
++        headers.delete('referer');
++        if(pathname==='/connect')headers.delete('authorization');
++      }
+       // Web account sessions are host-only HttpOnly cookies; the shared client
+       // API uses bearer auth. Do not override explicit booking-token auth.
+       if(/^\/api\/catalog\/hotels\/client(?:\/|$)/.test(pathname)&&!headers.has('authorization')&&!headers.has('x-booking-token')){

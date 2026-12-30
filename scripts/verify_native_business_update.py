@@ -6,6 +6,13 @@ MANIFEST='contracts/native-business-update-manifest.json'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def hash_file(p):return sha(p.read_bytes()) if p.is_file() else None
 def verify(archive,root):
+    with ZipFile(archive) as current:
+        if json.loads(current.read(MANIFEST)).get('format')=='iumrah-master-12-v1':
+            from verify_master12 import verify as verify12
+            target, count=verify12(archive,root)
+            if target!='server':raise ValueError('Target mismatch')
+            print('PASS: Master 12 server, checked',count,'files')
+            return
     root=root.resolve()
     protected={'wrangler.json','wrangler.toml','wrangler.jsonc','Cargo.lock','Cargo.toml','STAGE','scripts/apply_update.py','scripts/test_update.py','scripts/quality_gate.sh','scripts/release_foundation.py','scripts/check_preview.py'}
     with ZipFile(archive) as z:

@@ -56,6 +56,28 @@ mod native_business_release;
 #[cfg(target_arch = "wasm32")]
 mod company_onboarding_http;
 #[cfg(target_arch = "wasm32")]
+mod agency_partners;
+#[cfg(target_arch = "wasm32")]
+mod supplier_proof;
+#[cfg(target_arch = "wasm32")]
+mod suppliers;
+#[cfg(any(target_arch = "wasm32",test))]
+mod supply;
+#[cfg(any(target_arch = "wasm32",test))]
+mod collection;
+#[cfg(any(target_arch = "wasm32",test))]
+mod fulfillment;
+#[cfg(any(target_arch = "wasm32",test))]
+mod payables;
+#[cfg(any(target_arch = "wasm32",test))]
+mod departure_ops;
+#[cfg(any(target_arch = "wasm32",test))]
+mod finance_command;
+#[cfg(target_arch = "wasm32")]
+mod finance_http;
+#[cfg(target_arch = "wasm32")]
+mod departure_close;
+#[cfg(target_arch = "wasm32")]
 mod operations;
 #[cfg(target_arch="wasm32")]
 mod gateway;
@@ -115,6 +137,34 @@ pub mod operator_boundary;
 mod operator_boundary_http;
 #[cfg(target_arch = "wasm32")]
 mod operator_planning_http;
+#[cfg(target_arch = "wasm32")]
+mod active_sale_http;
+#[cfg(target_arch = "wasm32")]
+mod sale_workspace;
+#[cfg(target_arch = "wasm32")]
+mod sale_inventory;
+#[cfg(target_arch = "wasm32")]
+mod sale_portal;
+#[cfg(target_arch = "wasm32")]
+mod sale_privacy;
+#[cfg(target_arch="wasm32")]
+mod sale_delivery;
+#[cfg(target_arch="wasm32")]
+mod journey_ops;
+#[cfg(target_arch="wasm32")]
+mod trip_access;
+#[cfg(target_arch = "wasm32")]
+mod active_sale_crypto;
+#[cfg(any(target_arch = "wasm32",test))]
+mod active_sale_pdf;
+#[cfg(target_arch = "wasm32")]
+mod active_sale_connect;
+#[cfg(target_arch = "wasm32")]
+mod active_sale_delivery;
+#[cfg(target_arch = "wasm32")]
+mod active_sale_pay;
+#[cfg(any(target_arch = "wasm32",test))]
+mod active_sale_payment_projection;
 
 use kepler_routing::{classify, Route};
 use serde_json::{json, Value};
@@ -172,6 +222,17 @@ mod edge {
 
     #[event(scheduled)]
     pub async fn maintain(_event:worker::ScheduledEvent,env:Env,_ctx:worker::ScheduleContext){
+        if let Ok(db) = env.d1("HOTELS_DB") {
+            if super::sale_privacy::sweep(&db).await.is_err() {
+                worker::console_error!("scan retention failed");
+            }
+            if super::trip_access::expire(&db).await.is_err() {
+                worker::console_error!("trip access cleanup failed");
+            }
+            if super::sale_delivery::tick(&db,&env).await.is_err() {
+                worker::console_error!("trip delivery unavailable");
+            }
+        }
         if super::gateway::tick(&env).await.is_err(){worker::console_error!("sandbox maintenance failed");}
     }
     #[event(fetch)]
@@ -183,6 +244,12 @@ mod edge {
             let mut blocked=super::business_http::fail(503,"LOCAL_CONFIGURATION_ONLY")?;
             blocked.headers_mut().set("cache-control","no-store")?;
             return Ok(blocked);
+        }
+        if super::sale_delivery::handles(&path) {
+            return super::sale_delivery::serve(req,&env).await;
+        }
+        if super::trip_access::handles(&path) {
+            return super::trip_access::serve(req,&env).await;
         }
         if super::public_services_http::is_path(&path) {
             return super::public_services_http::dispatch(&req,&env).await;

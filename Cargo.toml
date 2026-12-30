@@ -24,6 +24,8 @@ kepler-pricing = { path = "crates/pricing" }
 kepler-package = { path = "crates/package" }
 serde = { version = "1", features = ["derive"] }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
+hmac = "0.12"
+sha2 = "0.10"
 worker = { version = "=0.8.7", features = ["d1"] }
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"

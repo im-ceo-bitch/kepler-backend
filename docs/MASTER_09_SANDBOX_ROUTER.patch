@@ -1,0 +1,13 @@
+--- a/router.mjs
++++ b/router.mjs
+@@ -49,6 +49,10 @@
+           (u.pathname === api+'pay' || /^\/api\/business\/v1\/organizations\/[^/]+\/collections\/[^/]+$/.test(u.pathname))) {
+         scope.KEPLER_BUSINESS_PAY_CONFIG = env.KEPLER_BUSINESS_PAY_CONFIG;
+       }
++      if (env.KEPLER_SUPPLIER_PAY_CONFIG &&
++          /^\/api\/business\/v1\/organizations\/[^/]+\/payables$/.test(u.pathname)) {
++        scope.KEPLER_SUPPLIER_PAY_CONFIG = env.KEPLER_SUPPLIER_PAY_CONFIG;
++      }
+       // worker-build 0.8.7 emits a proxied WorkerEntrypoint class.
+       // Its fetch method is on the instance, not the default export itself.
+       // Pass the real invocation context and the isolated Business bindings.

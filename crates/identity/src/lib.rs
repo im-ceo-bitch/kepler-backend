@@ -16,7 +16,10 @@ pub const ACCOUNT_COOKIE: &str = "iumrah_account_session";
 /// Canonical base64url representation shared by native WebCrypto and Rust.
 pub fn encode_digest(bytes: &[u8]) -> String { URL_SAFE_NO_PAD.encode(bytes) }
 pub fn sha256_hex(value: &str) -> String {
-    format!("{:x}", Sha256::digest(value.as_bytes()))
+    sha256_bytes_hex(value.as_bytes())
+}
+pub fn sha256_bytes_hex(value: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(value))
 }
 pub fn secret_eq(a: &str, b: &str) -> bool {
     !a.is_empty() && bool::from(a.as_bytes().ct_eq(b.as_bytes()))
