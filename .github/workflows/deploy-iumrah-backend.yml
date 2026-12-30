@@ -1,4 +1,5 @@
-# One-click production deploy, called automatically by the ZIP unpacker.
+# Deployment for future releases. Sync iOS Rust 2.1 installs source without invoking this job.
+# The ZIP unpacker can call this workflow with a read-only GitHub token.
 # No workflow_dispatch inputs. source_sha is an internal reusable-workflow argument.
 # Existing production Worker: iumrah-backend; independent Business D1: BUSINESS_DB.
 # Preserve unrelated services, secrets, static assets and legacy personal identity.
@@ -24,7 +25,7 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       RELEASE_SHA: ${{ inputs.source_sha || github.sha }}
       CARGO_TERM_COLOR: always
@@ -57,6 +58,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/release_foundation.py preflight
+          test -s deploy/kepler-client-release.mjs
+          node --check deploy/kepler-client-release.mjs
           test -f src/native_business_release.rs
           test -f src/company_onboarding_http.rs
           test -f scripts/smoke_native_business_onboarding.py
@@ -337,7 +340,11 @@ jobs:
           export GITHUB_SHA="$RELEASE_SHA"
           python3 scripts/release_foundation.py clean
           # Local compilation only; the release target is the existing production Worker.
-          wrangler deploy --dry-run --config wrangler.json --outdir "$RUNNER_TEMP/kepler-runtime"
+          worker-build --release --no-opt
+          cfg=.kepler-deploy.generated.json
+          trap 'rm -f -- "$cfg"' EXIT
+          python3 -c "import json; cfg=json.load(open('wrangler.json')); cfg.pop('build'); print(json.dumps(cfg))" > "$cfg"
+          wrangler deploy --dry-run --config "$cfg" --outdir "$RUNNER_TEMP/kepler-runtime"
           test -s "$RUNNER_TEMP/kepler-runtime/index.js"
           python3 scripts/release_foundation.py record
           git diff --exit-code -- Cargo.lock
@@ -348,8 +355,11 @@ jobs:
           export GITHUB_SHA="$RELEASE_SHA"
           python3 scripts/smoke_worker.py
           python3 scripts/smoke_native_business_onboarding.py
+          python3 scripts/smoke_client_runtime.py
+          python3 scripts/smoke_ios_rust.py
+          python3 scripts/smoke_package_admin.py
           python3 scripts/release_foundation.py verify
-          echo 'Local native Business acceptance passed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Local Rust iOS and Business acceptance passed.' >> "$GITHUB_STEP_SUMMARY"
       - name: Save verified WASM bundle
         uses: actions/upload-artifact@v4
         with:
@@ -407,7 +417,7 @@ jobs:
               if (isProductionScope(u.pathname) && u.hostname.endsWith('.helloiumrah.workers.dev') && !live) {
                 return Response.json({ok:false,error:'PRODUCTION_ONLY'}, {status:404,headers:{'cache-control':'no-store'}});
               }
-              // Customer login/register/recovery and websites keep their existing environment.
+              // Non-iOS accounts and websites keep their existing environment.
               return legacy.fetch(request,env,ctx);
             },
             scheduled(event,env,ctx) { return legacy.scheduled(event,env,ctx); }
@@ -429,6 +439,7 @@ jobs:
           const D1='/d1/database/'+DB;
           const LEGACY=['entry.mjs','index.js','iumrah-uz-worker.js'];
           const ENTRY='kepler-business-release.mjs';
+          const CLIENT='kepler-client-release.mjs';
           const SHA=process.env.RELEASE_SHA;
           const ROUTER=process.env.RUNNER_TEMP+'/kepler-router.mjs';
           const BUNDLE=process.env.RUNNER_TEMP+'/kepler-runtime';
@@ -507,6 +518,16 @@ jobs:
             for(const n of LEGACY)check(map.get(n)?.type==='application/javascript+module','Missing legacy module: '+n);
             for(const [n,m] of map){
               if(LEGACY.includes(n))continue;
+              if(n===CLIENT){
+                check(m.bytes.toString().startsWith('// iumrah-client-release-v2.1'),'Unknown client adapter');
+                continue;
+              }
+              // Version 88c28303 kept the original Business binary while adding iOS.
+              if(n==='kepler-client/index.js'||n==='kepler-client/index_bg.wasm'){
+                const expected=n.endsWith('.wasm')?'278a0b222567ddbccc3affddacc3c2603cc693f4e799b1e7ea3218fc879ef2c3':'1f162d23e146c982df62fb87138b1bf22a4c096d4d3094d4f120c994ac3bc107';
+                check(hash(m.bytes)===expected,'Unknown independent client artifact');
+                continue;
+              }
               check(n===ENTRY||n.startsWith('kepler-native/'),'Unknown deployed module: '+n);
               if(n===ENTRY)check(m.bytes.toString().startsWith('// iumrah-native-business-release-v1'),'Unknown previous Rust router');
             }
@@ -534,6 +555,11 @@ jobs:
             await walk(BUNDLE);
             check(wasm>0&&map.has('kepler-native/index.js'),'Expected Wrangler index.js and WASM artifact');
             map.set(ENTRY,{type:types['.mjs'],bytes:await fs.readFile(ROUTER)});
+            // Future builds contain both handlers. Reuse the single tested WASM instance.
+            const client=await fs.readFile('deploy/'+CLIENT,'utf8');
+            check(client.split('./kepler-client/index.js').length===2,'Unexpected client import');
+            const adapter=Buffer.from(client.replace('./kepler-client/index.js','./kepler-native/index.js'));
+            map.set(CLIENT,{type:types['.mjs'],bytes:adapter});
           }
           function safeError(j){
             return typeof j?.error==='string'&&/^[A-Z0-9_]{1,80}$/.test(j.error)?j.error:'no-public-error-code';
@@ -562,6 +588,30 @@ jobs:
             if(kind==='legacy')check(j.database_connected===true,'Legacy database unavailable');
             if(kind==='package')check(j.ok===true,'Legacy package API unavailable');
           }
+          async function clientHealth(){
+            const headers={'X-Iumrah-Client':'ios-rust-2.1','cache-control':'no-cache'};
+            async function read(path){
+              const url=new URL(path,'https://'+HOST);
+              url.searchParams.set('release_check',SHA+'-'+Date.now());
+              const r=await fetch(url,{headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+              check(r.headers.get('x-iumrah-api')===headers['X-Iumrah-Client'],'Wrong iOS handler for '+url.pathname);
+              return r;
+            }
+            const status=await read('/__kepler/customer/health');
+            const h=await status.json();
+            check(status.ok&&h.ok===true&&h.scope==='rust-client'&&h.schema===true&&h.release===headers['X-Iumrah-Client']&&h.routes>=131,'Rust client health failed');
+            const airport=await read('/api/airports?q=TAS');
+            check(airport.ok&&(await airport.text()).includes('TAS'),'Rust airport lookup failed');
+            const privateRoute=await read('/api/catalog/hotels/client/trips');
+            check([401,403].includes(privateRoute.status),'Rust trips did not require a session');
+            console.log('Customer routes, schema and access boundary verified');
+          }
+          RELEASE_EOF
+      - name: Prepare activation and rollback checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >> "$RUNNER_TEMP/kepler-publish.mjs" <<'ACTIVATE_EOF'
           async function legacyHealth(){
             const result={};
             for(const h of ['iumrah.app','iumrah.uz','iumrahproject.com'])result[h]=await health('https://'+h+'/?release_check='+Date.now(),'web');
@@ -614,7 +664,7 @@ jobs:
             const bookmark=await api(D1+'/time_travel/bookmark');
             check(typeof bookmark.bookmark==='string'&&bookmark.bookmark.length>0,'No verified D1 recovery bookmark');
             // Bookmark only; never restore a live DB automatically.
-            await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'D1 recovery bookmark: `'+bookmark.bookmark+'`\n\n');
+            console.log('Business recovery bookmark verified');
             const cfg=process.env.RUNNER_TEMP+'/kepler-d1-only.json';
             await fs.writeFile(cfg,JSON.stringify({name:WORKER,main:'unused.js',compatibility_date:tested.settings.compatibility_date,compatibility_flags:tested.settings.compatibility_flags,d1_databases:[{binding:'BUSINESS_DB',database_name:db.name,database_id:DB}]}));
             for(const [n] of migrations){
@@ -672,7 +722,7 @@ jobs:
               const b={...x};if(b.type==='d1'){b.database_id=b.database_id??b.id;delete b.id;}return b;
             });
             if(!bindings.some(x=>x.name==='BUSINESS_DB')) bindings.push({name:'BUSINESS_DB',type:'d1',database_id:DB});
-            const metadata={main_module:ENTRY,compatibility_date:r.script_runtime.compatibility_date,
+            const metadata={main_module:CLIENT,compatibility_date:r.script_runtime.compatibility_date,
               compatibility_flags:r.script_runtime.compatibility_flags??[],keep_assets:true,keep_bindings:['secret_text'],bindings,
               ...(r.script_runtime.usage_model?{usage_model:r.script_runtime.usage_model}:{}),
               annotations:{'workers/tag':TAG,'workers/message':baseMessage(d.version)}};
@@ -709,6 +759,7 @@ jobs:
               for(let attempt=0;attempt<4;attempt++){
                 try{
                   await health('https://'+HOST+'/__kepler/business-onboarding/health?release_check='+SHA+'-'+Date.now(),'rust');
+                  await clientHealth();
                   await noAuth();
                   const after=await legacyHealth();
                   check(same(before,after),'Existing website release changed: '+Object.keys(before).filter(h=>before[h]!==after[h]).join(', '));
@@ -733,15 +784,15 @@ jobs:
               await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Production rollback completed\n\nReason: '+reason+'\n\nPrevious Worker version restored; additive Business D1 schema retained.\n');
               throw Error('Live check failed: '+reason+'; previous Worker version restored. Additive D1 schema retained.');
             }
-            await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Production deployed\n\nVersion: `'+id+'`\n\nCommit: `'+SHA+'`\n\nIndependent Business D1 schema, Rust company onboarding and legacy health passed. Real email delivery and TestFlight acceptance still require testing.\n');
+            await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,'### Production deployed\n\nVersion: `'+id+'`\n\nCommit: `'+SHA+'`\n\nRust customer API, Business D1 schema, native company onboarding and legacy health passed. Real email delivery and TestFlight acceptance still require testing.\n');
           }
           run().catch(e=>{console.error(e.message);process.exitCode=1});
-          RELEASE_EOF
+          ACTIVATE_EOF
           node --check "$RUNNER_TEMP/kepler-router.mjs"
           node --check "$RUNNER_TEMP/kepler-publish.mjs"
       - name: Test compiled production adapter and independent D1 locally
         shell: bash
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           python3 - <<'PY_LIVE_GATE'
@@ -749,7 +800,7 @@ jobs:
           from pathlib import Path
           sys.path.insert(0,str(Path.cwd()/'scripts'))
           from local_runtime import local_env,open_local,free_port,stop_group
-          
+
           root=Path.cwd()
           runner=Path(os.environ['RUNNER_TEMP'])
           sha=os.environ['RELEASE_SHA']
@@ -767,7 +818,13 @@ jobs:
               expected="const host = 'iumrah-backend.helloiumrah.workers.dev';"
               assert router.count(expected)==1,'Unexpected production router host configuration'
               (runtime/'kepler-business-release.mjs').write_text(router.replace(expected,"const host = '127.0.0.1';"))
-              # Stub only the legacy website, not the Rust module, D1, auth or production adapter.
+              client=(root/'deploy'/'kepler-client-release.mjs').read_text()
+              assert client.count(expected)==1 and client.count('./kepler-client/index.js')==1
+              client=client.replace('./kepler-client/index.js','./kepler-native/index.js')
+              (runtime/'kepler-client-release.mjs').write_text(client.replace(expected,"const host = '127.0.0.1';"))
+              from smoke_client_runtime import EXTRA, schema as client_schema
+              import uuid,secrets
+              # The website is the only stub. The client and Business share the real compiled module.
               (runtime/'entry.mjs').write_text("import {WorkflowEntrypoint} from 'cloudflare:workers'; export function compose(){return null} export class HotelImportWorkflow extends WorkflowEntrypoint {async run(){}} export default {fetch(){return Response.json({legacy:true})},scheduled(){}};")
               settings=json.loads((runner/'kepler-runtime-settings.json').read_text())
               tested=json.loads((runner/'kepler-production-runtime-tested.json').read_text())
@@ -776,27 +833,47 @@ jobs:
               print(f"Testing exact production compatibility date {settings['compatibility_date']} with Wrangler {tested['wrangler_version']}",flush=True)
               cfg=tmp/'wrangler.json'
               cfg.write_text(json.dumps(dict(
-                  name='kepler-live-local-check',main='runtime/kepler-business-release.mjs',
+                  name='kepler-live-local-check',main='runtime/kepler-client-release.mjs',
                   compatibility_date=settings['compatibility_date'],compatibility_flags=settings['compatibility_flags'],
                   workers_dev=False,preview_urls=False,no_bundle=True,find_additional_modules=True,
                   rules=[dict(type='ESModule',globs=['**/*.js','**/*.mjs'],fallthrough=True),
                          dict(type='CompiledWasm',globs=['**/*.wasm'],fallthrough=True)],
-                  d1_databases=[dict(binding='BUSINESS_DB',database_name='kepler-live-local-db',database_id='00000000-0000-4000-8000-000000000001')],
-                  vars=dict(RESEND_API_KEY='local-configuration-check-only',ACCOUNT_EMAIL_FROM='no-reply@example.invalid',ACCOUNT_EMAIL_REPLY_TO='no-reply@example.invalid')
+                  d1_databases=[dict(binding='BUSINESS_DB',database_name='kepler-live-local-db',database_id='00000000-0000-4000-8000-000000000001')]+[
+                      dict(binding=name+'_DB',database_name='device-'+name.lower(),database_id=str(uuid.uuid4())) for name in EXTRA],
+                  vars=dict(IUMRAH_SESSION_SECRET=uuid.uuid4().hex,PACKAGE_QUOTE_SEAL_KEY=secrets.token_urlsafe(32),RESEND_API_KEY='local-configuration-check-only',ACCOUNT_EMAIL_FROM='no-reply@example.invalid',ACCOUNT_EMAIL_REPLY_TO='no-reply@example.invalid')
               )))
               env=local_env(tmp)
               state=tmp/'state'
               plan=json.loads((runner/'kepler-migration-plan.json').read_text())
               import hashlib
+              local_sql=[]
               for name,digest in plan:
                   migration=root/'migrations'/name
                   assert hashlib.sha256(migration.read_bytes()).hexdigest()==digest,'Migration changed after preflight'
-                  subprocess.run([cli,'d1','execute','BUSINESS_DB','--local','--persist-to',str(state),'--config',str(cfg),'--file',str(root/'migrations'/name),'--yes'],env=env,cwd=tmp,check=True,stdout=subprocess.DEVNULL)
+                  sql=migration.read_text()
+                  if name=='business25_active_sandbox.sql':
+                      # Wrangler's local splitter needs whitespace before nested CASE.
+                      # Keep the hashed migration and the production SQL unmodified.
+                      sql=sql.replace('=CASE ', '= CASE ').replace('+CASE ', '+ CASE ')
+                  local_sql.append(sql)
+              business=tmp/'business.sql'
+              business.write_text('\n'.join(local_sql))
+              import sqlite3
+              with sqlite3.connect(':memory:') as db:
+                  db.executescript(business.read_text())
+                  actual={(r[0],r[1]) for r in db.execute("SELECT name,type FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'")}
+                  assert actual=={(r['name'],r['type']) for r in json.loads((runner/'kepler-schema.json').read_text())}
+              subprocess.run([cli,'d1','execute','BUSINESS_DB','--local','--persist-to',str(state),'--config',str(cfg),'--file',str(business),'--yes'],env=env,cwd=tmp,check=True,stdout=subprocess.DEVNULL,timeout=120)
+              for name in EXTRA:
+                  ddl=tmp/(name+'.sql')
+                  ddl.write_text(client_schema(name))
+                  subprocess.run([cli,'d1','execute',name+'_DB','--local','--persist-to',str(state),'--config',str(cfg),'--file',str(ddl),'--yes'],env=env,cwd=tmp,check=True,stdout=subprocess.DEVNULL,timeout=75)
               port=free_port()
               base=f'http://127.0.0.1:{port}'
-              def request(path,body=None):
+              def request(path,body=None,client=False):
                   req=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),headers={'Content-Type':'application/json'} if body is not None else {})
-                  with open_local(req,timeout=5) as response:
+                  if client: req.add_header('X-Iumrah-Client','ios-rust-2.1')
+                  with open_local(req,timeout=45) as response:
                       try: data=json.load(response)
                       except ValueError: data={}
                       return response.status,data,response.headers
@@ -822,6 +899,14 @@ jobs:
                       assert status==401 and data.get('error')=='INVALID_CREDENTIALS',(status,data)
                       status,data,_=request('/api/package/client/account/login',{})
                       assert status==200 and data.get('legacy') is True,(status,data)
+                      status,h,headers=request('/__kepler/customer/health')
+                      assert status==200 and h.get('ok') and h.get('schema') and h.get('scope')=='rust-client' and h.get('routes',0)>=131,h
+                      status,airports,headers=request('/api/airports?q=TAS',client=True)
+                      assert status==200 and 'TAS' in str(airports) and headers.get('x-iumrah-api')=='ios-rust-2.1'
+                      status,_,headers=request('/api/catalog/hotels/client/trips',client=True)
+                      assert status in (401,403) and headers.get('x-iumrah-api')=='ios-rust-2.1'
+                      status,user,_=request('/api/business/v1/organizations',client=True)
+                      assert status==401 and user.get('error')=='ACCOUNT_REQUIRED'
                       (runner/'kepler-production-http-tested.json').write_text(json.dumps(dict(
                           release_sha=sha,settings=settings,cli=cli,wrangler_version=tested['wrangler_version'])))
                       print('PASS exact compiled Worker + adapter + empty independent D1 in live mode (no live secrets, outbound email or Cloudflare preview)')

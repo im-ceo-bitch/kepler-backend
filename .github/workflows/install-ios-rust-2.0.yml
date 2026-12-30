@@ -1,163 +1,565 @@
-name: Install iumrah iOS Rust 2.0
+name: Sync iOS Rust 2.1
 on:
   workflow_dispatch:
-    inputs:
-      create_review_branch:
-        description: 'После успешных проверок создать отдельную ветку review/ios-rust-…'
-        type: boolean
-        required: false
-        default: true
 
 permissions:
   contents: read
+concurrency:
+  group: kepler-backend-main-mutation
+  cancel-in-progress: false
 
 jobs:
-  check:
-    if: github.ref == 'refs/heads/main'
-    timeout-minutes: 75
+  merge:
+    name: Verify production and sync Rust 2.1 to main
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    env:
-      PYTHONOPTIMIZE: '0'
-      WRANGLER_SEND_METRICS: 'false'
-      CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Verify baseline and unpack in runner
-        shell: python
-        run: |
-          import hashlib, json, stat, zipfile
-          from pathlib import Path
-          def require(ok, message):
-              if not ok:
-                  raise SystemExit(message)
-          def sha(data):
-              return hashlib.sha256(data).hexdigest()
-          archive = Path('kepler-backend-ios-rust-2.0.zip')
-          require(sha(archive.read_bytes()) == '83011d52aa9017e9fb4fa83eb4600a10090a15a046741b904aee4c1655a00d86', 'Use the original ZIP and matching YAML.')
-          with zipfile.ZipFile(archive) as z:
-              index = json.loads(z.read('contracts/ios-review.json'))
-              names = set(index['files']) | {'contracts/ios-review.json'}
-              require(set(z.namelist()) == names and len(z.infolist()) == len(names), 'Unexpected ZIP entries')
-              require(set(index['remove']) == {'src/referral_http.rs'}, 'Unexpected removal')
-              for key, expected in {**index['base'], **index['remove']}.items():
-                  p = Path(key)
-                  require(not p.is_absolute() and '..' not in p.parts and p.resolve() == Path.cwd()/p and not p.is_symlink(), 'Invalid path')
-                  current = sha(p.read_bytes()) if p.is_file() else None
-                  require(current == expected, 'Base differs from the reviewed repository at ' + key)
-              for item in z.infolist():
-                  name = item.filename
-                  p = Path(name)
-                  require(name in index['base'] and p.as_posix() == name and not stat.S_ISLNK(item.external_attr >> 16), 'Unexpected member ' + name)
-                  require(p.parts[0] in ('crates','src','docs','contracts','migrations','scripts','README.md'), 'Unsupported root')
-                  data = z.read(item)
-                  if name in index['files']:
-                      require(sha(data) == index['files'][name], 'File checksum mismatch')
-                  p.parent.mkdir(parents=True, exist_ok=True)
-                  p.write_bytes(data)
-              for key in index['remove']:
-                  Path(key).unlink()
-          print('Checked and unpacked',len(names),'files in the disposable checkout.')
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Check code and D1 statements
-        run: |
-          set -euo pipefail
-          python3 -B scripts/release_foundation.py preflight
-          python3 -B scripts/check_preview.py
-          python3 -B scripts/check_route_source.py
-          python3 -B scripts/check_smoke_seed.py
-          for suite in scripts/test_{client_delivery,flight_admin,supplier_sql,hotel_report_sql,telegram_sql}.py scripts/test_retention_sql.py scripts/test_client_care.py scripts/test_trip_security.py crates/package/tests/{checkout,saved_offers}_sql.py scripts/test_{identity,completion,quote,migration,booking_identity,hotel_package,security,flight}_sql.py; do
-            python3 -B "$suite"
-          done
-      - name: Compile Rust and run tests
-        run: |
-          set -euo pipefail
-          rustup toolchain install 1.93.1 --profile minimal --target wasm32-unknown-unknown
-          rustup override set 1.93.1
-          cargo test --workspace --locked
-          cargo check --workspace --locked --target wasm32-unknown-unknown
-      - name: Test compiled Worker on local data
-        run: |
-          set -euo pipefail
-          npm install --global wrangler@4.107.0
-          cargo install worker-build --version 0.8.7 --locked
-          worker-build --release --no-opt
-          for suite in worker quote migration ios_rust client_runtime package_admin identity; do
-            python3 -B "scripts/smoke_${suite}.py"
-          done
-          python3 -B scripts/test_telegram_storefront.py
-          python3 -B scripts/bundle_customer.py "$RUNNER_TEMP/customer"
-          cd "$RUNNER_TEMP/customer"
-          sha256sum -c SHA256SUMS
-          wrangler deploy --dry-run --outdir "$RUNNER_TEMP/dry-stage"
-          echo "Проверки локального Worker завершены. Публикации в Cloudflare не было." >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: iumrah-client-worker
-          path: ${{ runner.temp }}/customer
-          if-no-files-found: error
-          retention-days: 14
-
-  review:
-    if: inputs.create_review_branch && github.ref == 'refs/heads/main'
-    needs: check
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: write
+    outputs:
+      release_sha: ${{ steps.install.outputs.release_sha }}
+      review_sha: ${{ steps.install.outputs.review_sha }}
+      changed: ${{ steps.install.outputs.changed }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-      - name: Recheck the exact ZIP in a fresh checkout
-        shell: python
-        run: |
-          import hashlib, json, stat, zipfile
-          from pathlib import Path
-          def require(ok, message):
-              if not ok:
-                  raise SystemExit(message)
-          def sha(data):
-              return hashlib.sha256(data).hexdigest()
-          archive = Path('kepler-backend-ios-rust-2.0.zip')
-          require(sha(archive.read_bytes()) == '83011d52aa9017e9fb4fa83eb4600a10090a15a046741b904aee4c1655a00d86', 'Use the original ZIP and matching YAML.')
-          with zipfile.ZipFile(archive) as z:
-              index = json.loads(z.read('contracts/ios-review.json'))
-              names = set(index['files']) | {'contracts/ios-review.json'}
-              require(set(z.namelist()) == names and len(z.infolist()) == len(names), 'Unexpected ZIP entries')
-              require(set(index['remove']) == {'src/referral_http.rs'}, 'Unexpected removal')
-              for key, expected in {**index['base'], **index['remove']}.items():
-                  p = Path(key)
-                  require(not p.is_absolute() and '..' not in p.parts and p.resolve() == Path.cwd()/p and not p.is_symlink(), 'Invalid path')
-                  current = sha(p.read_bytes()) if p.is_file() else None
-                  require(current == expected, 'Base differs from the reviewed repository at ' + key)
-              for item in z.infolist():
-                  name = item.filename
-                  p = Path(name)
-                  require(name in index['base'] and p.as_posix() == name and not stat.S_ISLNK(item.external_attr >> 16), 'Unexpected member ' + name)
-                  require(p.parts[0] in ('crates','src','docs','contracts','migrations','scripts','README.md'), 'Unsupported root')
-                  data = z.read(item)
-                  if name in index['files']:
-                      require(sha(data) == index['files'][name], 'File checksum mismatch')
-                  p.parent.mkdir(parents=True, exist_ok=True)
-                  p.write_bytes(data)
-              for key in index['remove']:
-                  Path(key).unlink()
-          print('Checked and unpacked',len(names),'files in the disposable checkout.')
-      - name: Create review branch only
+      - name: Require kepler-backend main
         run: |
           set -euo pipefail
-          branch="review/ios-rust-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          git switch -c "$branch"
-          git config user.name "iumrah-ci"
-          git config user.email "actions@users.noreply.github.com"
-          git rm -- kepler-backend-ios-rust-2.0.zip
-          git add -A -- README.md src crates migrations/local scripts docs contracts
-          git diff --cached --check
-          git commit -m "Review iOS customer Rust migration [skip ci]"
-          git push origin "HEAD:refs/heads/$branch"
-          echo "Создана ветка $branch. main и Cloudflare оставлены без изменений." >> "$GITHUB_STEP_SUMMARY"
+          test "$GITHUB_REPOSITORY" = "im-ceo-bitch/kepler-backend"
+          test "$GITHUB_REF" = "refs/heads/main"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # same checkout as run 52814604283
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Prepare Rust sources, test and README
+        shell: python3 -I {0}
+        run: |
+          from pathlib import Path
+          import os
+          patch = r"""diff --git a/README.md b/README.md
+          --- a/README.md
+          +++ b/README.md
+          @@ -1,3 +1,20 @@
+          +# Kepler Backend · iOS 2.1
+          +
+          +Клиентский API написан на Rust и собирается в WebAssembly без исходников iOS. Внешний адрес остаётся прежним. Общий Worker сохраняет обработчики сайта и iumrah Business.
+          +
+          +## Рабочая версия
+          +
+          +- `deploy/kepler-client-release.mjs` передаёт разрешённые мобильные запросы в Rust. Заголовок `X-Iumrah-Client: ios-rust-2.1` выбирает обработчик. Проверка доступа по-прежнему обязательна.
+          +- Для проверки клиента откройте [состояние API](https://iumrah-backend.helloiumrah.workers.dev/__kepler/customer/health). Ожидаются `ok=true`, `schema=true`, `scope=rust-client`, `release=ios-rust-2.1` и 131 маршрут. У [регистрации Business](https://iumrah-backend.helloiumrah.workers.dev/__kepler/business-onboarding/health) проверьте `ok=true` и `schemaReady=true`.
+          +- Планировщик `ios-only-v1` обрабатывает чеки с префиксом `ios-` и очередь удаления медиа. Общие задания остаются у основного Worker.
+          +- В GitHub Actions задача **Sync iOS Rust 2.1** проверяет рабочий API и синхронизирует исходники с `main`. Публикация выполняется отдельно через `deploy-iumrah-backend.yml`. Установочный архив 2.0 загружать повторно не нужно.
+          +- Клиентский архив `iumrah-beta-update-client-2.1.zip` предназначен для корня `kepler-ios`. Его обрабатывает `apply-beta-update.yml`.
+          +
+          +<details>
+          +<summary>Архив от 30 декабря 2026 года. Инструкция и состояние на этапе проверки 2.0</summary>
+          +
+          +Сведения ниже относятся к старой сборке. Файлы установки и публикации с тех пор заменены.
+          +
+           # Kepler Backend · клиент iumrah 2.0
+          @BLANK-CONTEXT@
+           Клиентский API собирается из Rust в WebAssembly. Для сборки не нужен репозиторий iOS, папка cleanup или исходный TypeScript. Три режима одного бинарного файла запускаются по отдельности. Основной обслуживает клиентов, второй обслуживает сотрудников Package Engine, третий импортирует отели. Веб-сайт и центральный сервер iumrah Business остаются на своём адресе.
+          @@ -21,3 +38,5 @@
+           - [Снимок Cloudflare до изменений](docs/CLOUDFLARE_RU.md)
+          @BLANK-CONTEXT@
+           Текущий workflow `deploy-iumrah-backend.yml` публикует общую сборку Business с прежним сервером. Он не активирует новый клиентский режим. Итоговые настройки публикации потребуют отдельной проверки на тестовых ресурсах. Сохраните архив прежнего сервера для сверки и восстановления.
+          +
+          +</details>
+          diff --git a/scripts/test_client_delivery.py b/scripts/test_client_delivery.py
+          --- a/scripts/test_client_delivery.py
+          +++ b/scripts/test_client_delivery.py
+          @@ -156,7 +156,9 @@
+                   self.db.executemany(
+                       "INSERT INTO booking_payment_receipts(id,booking_id,payment_method,object_key,content_type,created_at) "
+                       "VALUES(?,'trip','visa',?,'image/jpeg',?)",
+          -            [("receipt","a",NOW),("old","b","2020-01-01")])
+          +            [("receipt","private/receipts/trip/ios-1.png",NOW),
+          +             ("web","private/receipts/trip/123.png",NOW),
+          +             ("old","private/receipts/trip/ios-2.png","2020-01-01")])
+                   def due(at):
+                       return [(r["receipt_id"],r["device_token"]) for r in self.sql("RECEIPT_DUE",topic,"2019",at)]
+                   def claim(device, lease, at=NOW):
+          diff --git a/src/booking_checkout_http.rs b/src/booking_checkout_http.rs
+          --- a/src/booking_checkout_http.rs
+          +++ b/src/booking_checkout_http.rs
+          @@ -620,7 +620,10 @@
+               } else {
+                   "passports"
+               };
+          -    let key = format!("private/{prefix}/{id}/{item}.{ext}");
+          +    // Keep the receipt ID unchanged. Only these object keys are enqueued
+          +    // by the iOS cron, so receipts already sent by the web app stay separate.
+          +    let marker = if action == Action::Receipt { "ios-" } else { "" };
+          +    let key = format!("private/{prefix}/{id}/{marker}{item}.{ext}");
+               let bucket = storage.hotel_media()?;
+               let metadata = worker::HttpMetadata {
+                   content_type: Some(mime.clone()),
+          diff --git a/src/client_delivery.rs b/src/client_delivery.rs
+          --- a/src/client_delivery.rs
+          +++ b/src/client_delivery.rs
+          @@ -258,6 +258,13 @@
+            next_attempt_at=?5,lease_token=NULL,lease_until=NULL,last_error=CASE WHEN ?3='1' AND ?4='1' THEN NULL ELSE 'CREATION_DISPATCH_RETRY' END,
+            device_token=CASE WHEN ?4='1' THEN NULL ELSE device_token END WHERE booking_id=?1 AND lease_token=?2"#;
+          @BLANK-CONTEXT@
+          +pub async fn ios_receipts(env: &Env) -> Result<()> {
+          +    if !enabled(env) {
+          +        return Ok(());
+          +    }
+          +    Outbox::new(env)?.receipts().await
+          +}
+          +
+           pub async fn tick(env: &Env) -> Result<()> {
+               if !enabled(env) {
+                   return Ok(());
+          diff --git a/src/client_delivery/receipts.rs b/src/client_delivery/receipts.rs
+          --- a/src/client_delivery/receipts.rs
+          +++ b/src/client_delivery/receipts.rs
+          @@ -8,6 +8,7 @@
+            JOIN business_push_devices d ON d.enabled=1 AND d.created_at<=r.created_at
+            LEFT JOIN ios_receipt_staff_delivery j ON j.receipt_id=r.id AND j.device_token=d.device_token
+            WHERE r.review_status='submitted' AND t.status='payment_pending'
+          + AND r.object_key GLOB 'private/receipts/*/ios-*'
+            AND r.created_at>=?2 AND r.created_at>=(SELECT handled_at FROM ios_delivery_events WHERE event_id='_started')
+            AND NOT EXISTS(SELECT 1 FROM booking_tombstones b WHERE b.booking_id=r.booking_id)
+            AND d.platform='ios' AND COALESCE(NULLIF(d.app_bundle_id,''),?1)=?1
+          diff --git a/src/client_runtime.rs b/src/client_runtime.rs
+          --- a/src/client_runtime.rs
+          +++ b/src/client_runtime.rs
+          @@ -165,11 +165,23 @@
+               Ok(None)
+           }
+           pub async fn schedule(event: &ScheduledEvent, env: &Env) {
+          -    if !live(env)
+          -        || value(env, "KEPLER_CLIENT_SCHEDULER") != "rust-v1"
+          -        || event.cron() != "*/5 * * * *"
+          -    {
+          +    if !live(env) || event.cron() != "*/5 * * * *" {
+                   return;
+          +    }
+          +    match value(env, "KEPLER_CLIENT_SCHEDULER").as_str() {
+          +        // On the shared host the original cron owns the common queues. Poll
+          +        // only the two sources of work produced exclusively by this client.
+          +        "ios-only-v1" => {
+          +            let (receipts, media) = futures_util::join!(
+          +                crate::client_delivery::ios_receipts(env),
+          +                crate::hotel_account_delete::drain(env)
+          +            );
+          +            if receipts.is_err() { worker::console_error!("iOS receipt delivery failed"); }
+          +            if media.is_err() { worker::console_error!("iOS media cleanup failed"); }
+          +            return;
+          +        }
+          +        "rust-v1" => {}
+          +        _ => return,
+               }
+               let (notices, telegram, flights, report, media) = futures_util::join!(
+                   crate::client_delivery::tick(env),
+          """
+          with (Path(os.environ["RUNNER_TEMP"]) / "iumrah-client-2.1.patch").open('wb') as out:
+              out.write(patch.replace("@BLANK-CONTEXT@", " ").encode("utf8"))
+      - name: Prepare the client router
+        shell: python3 -I {0}
+        run: |
+          from pathlib import Path
+          import os
+          patch = r"""diff --git a/deploy/kepler-client-release.mjs b/deploy/kepler-client-release.mjs
+          new file mode 100644
+          --- /dev/null
+          +++ b/deploy/kepler-client-release.mjs
+          @@ -0,0 +1,208 @@
+          +// iumrah-client-release-v2.1
+          +import common from './kepler-business-release.mjs';
+          +import client from './kepler-client/index.js';
+          +export { compose, HotelImportWorkflow } from './kepler-business-release.mjs';
+          +
+          +const host = 'iumrah-backend.helloiumrah.workers.dev';
+          +const label = 'ios-rust-2.1';
+          +const readiness = '/__kepler/customer/health';
+          +const patterns = [
+          +  "GET /api/airports",
+          +  "POST /api/bookings",
+          +  "GET /api/bookings/{id}",
+          +  "GET /api/catalog/hotels",
+          +  "POST /api/catalog/hotels/client/account/link-booking",
+          +  "POST /api/catalog/hotels/client/account/logout",
+          +  "DELETE /api/catalog/hotels/client/account/profile",
+          +  "PUT /api/catalog/hotels/client/account/profile",
+          +  "GET /api/catalog/hotels/client/account/session",
+          +  "DELETE /api/catalog/hotels/client/bookings/{id}",
+          +  "POST /api/catalog/hotels/client/bookings/{id}/cancel-request",
+          +  "GET /api/catalog/hotels/client/bookings/{id}/refund-preview",
+          +  "POST /api/catalog/hotels/client/chats/{id}/attachments",
+          +  "GET /api/catalog/hotels/client/chats/{id}/messages",
+          +  "POST /api/catalog/hotels/client/chats/{id}/messages",
+          +  "POST /api/catalog/hotels/client/chats/{id}/read",
+          +  "POST /api/catalog/hotels/client/notifications/devices",
+          +  "GET /api/catalog/hotels/client/notifications/feed",
+          +  "POST /api/catalog/hotels/client/notifications/feed/{id}/read",
+          +  "POST /api/catalog/hotels/client/notifications/test",
+          +  "POST /api/catalog/hotels/client/push/devices",
+          +  "GET /api/catalog/hotels/client/trips",
+          +  "GET /api/catalog/hotels/client/trips/{id}",
+          +  "GET /api/catalog/hotels/client/trips/{id}/checkout",
+          +  "POST /api/catalog/hotels/client/trips/{id}/feedback",
+          +  "GET /api/catalog/hotels/client/trips/{id}/itinerary",
+          +  "POST /api/catalog/hotels/client/trips/{id}/receipt",
+          +  "GET /api/catalog/hotels/client/trips/{id}/security",
+          +  "PUT /api/catalog/hotels/client/trips/{id}/security",
+          +  "POST /api/catalog/hotels/client/trips/{id}/security/passport",
+          +  "POST /api/catalog/hotels/client/trips/{id}/sync",
+          +  "PUT /api/catalog/hotels/client/trips/{id}/travelers/{position}",
+          +  "POST /api/catalog/hotels/client/trips/{id}/travelers/{position}/passport",
+          +  "POST /api/catalog/hotels/intelligence/events",
+          +  "GET /api/catalog/hotels/team",
+          +  "GET /api/catalog/hotels/{id}",
+          +  "GET /api/catalog/ziyarats",
+          +  "POST /api/offers/saved",
+          +  "GET /api/offers/saved/{id}",
+          +  "PATCH /api/offers/saved/{id}",
+          +  "POST /api/offers/saved/{id}/booking",
+          +  "GET /api/offers/saved/{id}/thread",
+          +  "POST /api/offers/saved/{id}/thread",
+          +  "POST /api/package/booking-contact/email/confirm",
+          +  "POST /api/package/booking-contact/email/start",
+          +  "POST /api/package/booking-contact/recover",
+          +  "POST /api/package/booking-contact/sms/confirm",
+          +  "POST /api/package/booking-contact/sms/start",
+          +  "PATCH /api/package/booking/{id}",
+          +  "PATCH /api/package/booking/{id}/contact",
+          +  "PATCH /api/package/booking/{id}/customization",
+          +  "GET /api/package/booking/{id}/itinerary",
+          +  "DELETE /api/package/booking/{id}/share",
+          +  "POST /api/package/booking/{id}/share",
+          +  "POST /api/package/booking/{id}/verified-email",
+          +  "POST /api/package/booking/{id}/verified-phone",
+          +  "POST /api/package/care-requests",
+          +  "POST /api/package/client/account/activate",
+          +  "POST /api/package/client/account/activate/email/confirm",
+          +  "POST /api/package/client/account/activate/email/start",
+          +  "POST /api/package/client/account/activate/sms/confirm",
+          +  "POST /api/package/client/account/activate/sms/start",
+          +  "POST /api/package/client/account/apple/link",
+          +  "POST /api/package/client/account/apple/sign-in",
+          +  "POST /api/package/client/account/apple/unlink",
+          +  "POST /api/package/client/account/booking-session",
+          +  "POST /api/package/client/account/email/confirm",
+          +  "POST /api/package/client/account/email/start",
+          +  "POST /api/package/client/account/google/link",
+          +  "POST /api/package/client/account/google/sign-in",
+          +  "POST /api/package/client/account/google/unlink",
+          +  "POST /api/package/client/account/login",
+          +  "POST /api/package/client/account/login/email/confirm",
+          +  "POST /api/package/client/account/login/email/start",
+          +  "POST /api/package/client/account/login/sms/confirm",
+          +  "POST /api/package/client/account/login/sms/start",
+          +  "POST /api/package/client/account/password/recovery/confirm",
+          +  "POST /api/package/client/account/password/recovery/start",
+          +  "POST /api/package/client/account/phone/confirm",
+          +  "POST /api/package/client/account/phone/start",
+          +  "GET /api/package/client/account/phone/status",
+          +  "GET /api/package/client/account/public-card",
+          +  "POST /api/package/client/account/register/email/confirm",
+          +  "POST /api/package/client/account/register/email/start",
+          +  "POST /api/package/client/account/register/sms/confirm",
+          +  "POST /api/package/client/account/register/sms/start",
+          +  "GET /api/package/client/account/security",
+          +  "POST /api/package/client/account/security/authorize/apple",
+          +  "POST /api/package/client/account/security/authorize/google",
+          +  "POST /api/package/client/account/security/authorize/password",
+          +  "POST /api/package/client/account/security/claim-primary",
+          +  "POST /api/package/client/account/security/password/change",
+          +  "POST /api/package/client/account/security/phone/confirm",
+          +  "POST /api/package/client/account/security/phone/start",
+          +  "POST /api/package/client/account/security/recovery/confirm",
+          +  "POST /api/package/client/account/security/recovery/start",
+          +  "POST /api/package/client/account/security/register",
+          +  "DELETE /api/package/client/account/security/sessions/{id}",
+          +  "GET /api/package/client/account/wallet-pass",
+          +  "POST /api/package/estimate",
+          +  "GET /api/package/flights/data",
+          +  "GET /api/package/flights/detail",
+          +  "GET /api/package/flights/recommendations",
+          +  "POST /api/package/flights/recommendations/resolve",
+          +  "POST /api/package/flights/search",
+          +  "GET /api/package/health",
+          +  "GET /api/package/hotel/{id}/pricing-sources",
+          +  "GET /api/package/hotel/{id}/room-categories",
+          +  "GET /api/package/nuitee/hotel",
+          +  "GET /api/package/nuitee/hotels",
+          +  "POST /api/package/nuitee/rates",
+          +  "GET /api/package/nuitee/reviews",
+          +  "GET /api/package/primary-hotel",
+          +  "POST /api/package/quote",
+          +  "POST /api/package/quote/commit/{id}",
+          +  "POST /api/package/smart/plan",
+          +  "GET /api/package/storefront/flights",
+          +  "GET /api/services/advisor/audio",
+          +  "GET /api/services/advisor/translations",
+          +  "GET /api/storefront/packages",
+          +  "POST /api/storefront/packages",
+          +  "POST /api/storefront/packages/snapshot",
+          +  "GET /api/storefront/packages/{id}",
+          +  "GET /api/telegram/link",
+          +  "POST /api/telegram/link",
+          +  "GET /api/services/weather",
+          +  "GET /api/services/fx",
+          +  "GET /api/services/prayer",
+          +  "GET /api/services/advisor/audio/{id}/{id}",
+          +  "GET /api/catalog/hotels/client/trips/{id}/media/{id}",
+          +  "GET /api/catalog/hotels/client/trips/{id}/payme-qr"
+          +];
+          +const exact = new Set(patterns.filter(p=>!p.includes('{')));
+          +const dynamic = patterns.filter(p=>p.includes('{')).map(p=>p.split('/'));
+          +function matches(method, path) {
+          +  if (path.includes('//') || /%2f|%5c|%00/i.test(path)) return false;
+          +  const name = method+' '+path;
+          +  if (exact.has(name)) return true;
+          +  const input = name.split('/');
+          +  return dynamic.some(row=>input.length===row.length && row.every((v,i)=>
+          +    v==='{id}' ? input[i].length>0 : v==='{position}' ? /^[0-9]+$/.test(input[i]) : v===input[i]));
+          +}
+          +function mobile(req,u) {
+          +  if (u.hostname!==host || req.headers.has('origin') || req.headers.has('sec-fetch-site')) return false;
+          +  const marker=req.headers.get('X-Iumrah-Client');
+          +  if (marker!==label && (marker || !/^iumrah-ios-beta\/(0\.2[567])$/i.test(req.headers.get('user-agent')||''))) return false;
+          +  if (req.method==='POST' && u.pathname==='/api/bookings' && !/^application\/json\b/i.test(req.headers.get('content-type')||'')) return false;
+          +  return matches(req.method,u.pathname);
+          +}
+          +const allow = ('HOTELS_DB BOOKINGS_DB FLIGHTS_DB PASSPORTS HOTELS_MEDIA TELEGRAM_ASSETS '+
+          + 'PACKAGE_QUOTE_SEAL_KEY IUMRAH_SESSION_SECRET IUMRAH_TELEGRAM_BOT_TOKEN TELEGRAM_LOGIN_CLIENT_ID '+
+          + 'ACCOUNT_EMAIL_FROM ACCOUNT_EMAIL_REPLY_TO RESEND_API_KEY DEVSMS_API_TOKEN '+
+          + 'APPLE_BUNDLE_ID APPLE_WEB_CLIENT_ID APPLE_TEAM_ID GOOGLE_SERVER_CLIENT_ID APNS_PRIVATE_KEY APNS_KEY_ID FCM_SERVICE_ACCOUNT_JSON '+
+          + 'WALLET_CERT_PEM WALLET_WWDR_CERT_PEM WALLET_KEY_PEM WALLET_PASS_TYPE_ID WALLET_ORGANIZATION_NAME WALLET_TEAM_ID IUMRAH_PUBLIC_ID_ORIGIN '+
+          + 'NUITEE_API_KEY IGNAV_API_KEY IGNAV_MONTHLY_REQUEST_BUDGET TRAVELPAYOUTS_API_TOKEN AERODATABOX_RAPIDAPI_KEY AERODATABOX_RAPIDAPI_KEY_BACKUP '+
+          + 'ADVISOR_SUPABASE_URL ADVISOR_SUPABASE_ANON_KEY').split(' ');
+          +function native(env,ctx) {
+          +  const e=Object.fromEntries(allow.filter(k=>env[k]!=null).map(k=>[k,env[k]]));
+          +  if (!e.HOTELS_DB || !e.BOOKINGS_DB || !e.FLIGHTS_DB || !e.IUMRAH_SESSION_SECRET || !e.PACKAGE_QUOTE_SEAL_KEY) throw Error('client configuration');
+          +  Object.assign(e,{KEPLER_CLIENT_MODE:'rust-v1',KEPLER_CLIENT_HOST:host,KEPLER_PUBLIC_SERVICES_MODE:'live-v1',
+          +    KEPLER_IDENTITY_PROVIDER_MODE:'live-v1',KEPLER_IOS_DELIVERY:'live-v1', KEPLER_CLIENT_SCHEDULER:'ios-only-v1'});
+          +  return new client(ctx,e);
+          +}
+          +const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-iumrah-api':label}});
+          +async function probe(env,ctx,origin) {
+          +  const h=native(env,ctx);
+          +  const get=path=>h.fetch(new Request(origin+path,{headers:{'X-Iumrah-Client':label}}));
+          +  const health=await (await get(readiness)).json();
+          +  if(health.ok!==true||health.scope!=='rust-client'||!health.schema)return json({ok:false,schema:false},503);
+          +  const pack=await (await get('/api/package/health')).json();
+          +  const search=await get('/api/airports?q=TAS');
+          +  const denied=await get('/api/catalog/hotels/client/trips');
+          +  const ok=pack.ok===true&&pack.quoteSealingMode==='dedicated'&&pack.bookingRoomColumnsReady===true&&
+          +      search.status===200&&(await search.text()).includes('TAS')&&[401,403].includes(denied.status);
+          +  return json({ok,scope:'rust-client',release:label,schema:true,routes:patterns.length},ok?200:503);
+          +}
+          +export default {
+          +  async fetch(req,env,ctx) {
+          +    const u=new URL(req.url);
+          +    if(u.pathname===readiness && req.method==='GET'){
+          +      if(u.hostname!==host && !/^[a-f0-9]{8}-iumrah-backend\.helloiumrah\.workers\.dev$/.test(u.hostname))return json({ok:false},404);
+          +      try {return await probe(env,ctx,u.hostname===host?u.origin:'https://'+host)} catch {return json({ok:false},503)}
+          +    }
+          +    if(!mobile(req,u))return common.fetch(req,env,ctx);
+          +    try {
+          +      const result=await native(env,ctx).fetch(req);
+          +      const headers=new Headers(result.headers);
+          +      headers.set('x-iumrah-api',label);
+          +      return new Response(result.body,{status:result.status,statusText:result.statusText,headers});
+          +    } catch {return json({ok:false,error:'CUSTOMER_API_UNAVAILABLE'},503)}
+          +  },
+          +  async scheduled(event,env,ctx){
+          +    // Only receipts created by this client and its R2 deletion queue.
+          +    // The shared worker is the sole owner of every other periodic job.
+          +    const jobs=Promise.resolve().then(()=>native(env,ctx).scheduled(event));
+          +    ctx.waitUntil(jobs);
+          +    return common.scheduled(event,env,ctx);
+          +  }
+          +};
+          """
+          with (Path(os.environ["RUNNER_TEMP"]) / "iumrah-client-2.1.patch").open('ab') as out:
+              out.write(patch.replace("@BLANK-CONTEXT@", " ").encode("utf8"))
+      - id: install
+        name: Verify both workflows, sources and live APIs before a normal push
+        shell: python3 -I {0}
+        env:
+          GIT_NO_REPLACE_OBJECTS: "1"
+        run: |
+          import hashlib, http.client, io, json, os, subprocess, zipfile
+          from pathlib import Path
+
+          BASE = "b08d21e208a8cbc7a5d5c06a60f8e232377d85ce"
+          SOURCE = "1381dd0a1f654377c0dbf243249c73684f086dd3"
+          TREE = "db35cc11ce121872ec3e75d282b6597133e0aef7"
+          REVIEW = "refs/heads/review/ios-rust-52814604283-1"
+          ARCHIVE = "kepler-backend-ios-rust-2.0.zip"
+          SHA256 = "83011d52aa9017e9fb4fa83eb4600a10090a15a046741b904aee4c1655a00d86"
+          MANIFEST = "contracts/ios-review.json"
+          MAIN = "refs/heads/main"
+          start = os.environ["GITHUB_SHA"]
+
+          def require(condition, reason):
+              if not condition:
+                  raise SystemExit(reason)
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          def line(*args):
+              return git(*args).decode("ascii").strip()
+
+          def remote(ref):
+              row = line("ls-remote", "--refs", "origin", ref)
+              return row.split()[0] if row else None
+
+          def tree(commit):
+              files = {}
+              for entry in git("ls-tree", "-r", "-z", commit).split(b"\0"):
+                  if entry:
+                      meta, path = entry.split(b"\t", 1)
+                      files[path.decode("utf8")] = meta.decode("ascii")
+              return files
+
+          def difference(left, right):
+              return {k for k in left.keys() | right.keys() if left.get(k) != right.get(k)}
+
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+
+          def clean():
+              require(not git("status", "--porcelain"), "Unexpected worktree changes")
+
+          workflow = ".github/workflows/install-ios-rust-2.0.yml"
+          deploy = ".github/workflows/deploy-iumrah-backend.yml"
+          workflows = {workflow, deploy}
+          marker = "deploy/kepler-client-release.mjs"
+          wf = "im-ceo-bitch/kepler-backend/" + workflow + "@" + MAIN
+          require(os.environ["GITHUB_WORKFLOW_REF"] == wf and os.environ["GITHUB_REF"] == MAIN, "Run manually from main")
+          require(start == line("rev-parse", "HEAD") == remote(MAIN), "main moved. Rerun from latest main")
+          clean()
+          require(line("rev-list", "-n1", "--parents", SOURCE) == SOURCE + " " + BASE,
+                  "Unexpected review commit or parent")
+          require(line("rev-parse", SOURCE + "^{tree}") == TREE, "Unexpected review tree")
+          before, reviewed, current = tree(BASE), tree(SOURCE), tree(start)
+          payload = git("show", BASE + ":" + ARCHIVE)
+          require(digest(payload) == SHA256, "Original archive checksum differs")
+          with zipfile.ZipFile(io.BytesIO(payload)) as z:
+              m = json.loads(z.read(MANIFEST))
+              additions = set(m["files"]) | {MANIFEST}
+              removals = {ARCHIVE, "src/referral_http.rs"}
+              require(set(m["remove"]) == removals - {ARCHIVE}, "Unapproved deletion")
+              require(len(additions) == len(z.infolist()) == 144 and additions == set(z.namelist()),
+                      "Unexpected archive contents")
+              require(difference(before, reviewed) == additions | removals and
+                      before.keys() - reviewed.keys() == removals, "Review contains unrelated changes")
+              for path, expected in {**m["base"], **m["remove"]}.items():
+                  actual = digest(git("show", BASE + ":" + path)) if path in before else None
+                  require(actual == expected, "Base checksum differs at " + path)
+              for path in additions:
+                  data = git("show", SOURCE + ":" + path)
+                  require(data == z.read(path) and reviewed[path].startswith("100644 blob "),
+                          "Review file or mode differs at " + path)
+                  if path != MANIFEST:
+                      require(digest(data) == m["files"][path], "Manifest mismatch at " + path)
+
+          deploy_digest = "10a2122ae1f32d26d56a0876cd5f0897dade3f41672abbcc6b52e9d3bf90d1a7"
+          patch_digest = "106131381c1751e0851b4b0f7455a92112c5b0dd4869ce741b4cdfd4edc25a0c"
+          expected = {
+              "README.md": "b860522f919d50ce2745fbb765b98dcfa33859abdef1fb52b3eddf30af4e19b4",
+              "deploy/kepler-client-release.mjs": "c3b9c6442111f22d86a686b50013ce44b608afa7ef151dbdf36269ee26a2ffba",
+              "scripts/test_client_delivery.py": "061a00b264a99059b097d716e109b396077a791a91a8e2aaa8b22efe26b90ff7",
+              "src/booking_checkout_http.rs": "ed5350e799be4fc9d8e8d56db25d37659ca58ec5443be4c947d3224633c62c5b",
+              "src/client_delivery.rs": "f87f2a6338b086147a5ad6e0049663d9dcecf1f20a14be9c784d10df455949f8",
+              "src/client_delivery/receipts.rs": "4290008f2667252b05dcfb3cded34bc9167e9f2e2d9e6d33d901ac5e5af8b7aa",
+              "src/client_runtime.rs": "14e1c9ce7624d8baf8754cdf97cb288aaae7c29f699f47cc39b6fe8262c5ddca"
+          }
+
+          def verify_workflows(commit, files):
+              require(all(p in before and files.get(p, "").startswith("100644 blob ") and files[p] != before[p]
+                          for p in workflows), "Replace both the installer and deployment workflows")
+              require(digest(git("show", commit + ":" + deploy)) == deploy_digest,
+                      "Deployment workflow checksum differs. Use the matching GitHub files")
+
+          def verify_install(parent, commit):
+              previous, result = tree(parent), tree(commit)
+              verify_workflows(parent, previous)
+              require(difference(previous, reviewed) == workflows, "Unexpected pre-installation tree")
+              require(difference(previous, result) == set(expected), "Unexpected client patch changes")
+              require(result.keys() - previous.keys() == {marker} and not (previous.keys() - result.keys()),
+                      "Unexpected files added or deleted")
+              for path, checksum in expected.items():
+                  require(result[path].startswith("100644 blob ") and digest(git("show", commit + ":" + path)) == checksum,
+                          "Final file checksum differs for " + path)
+
+          def health(path):
+              connection = http.client.HTTPSConnection("iumrah-backend.helloiumrah.workers.dev", timeout=20)
+              try:
+                  connection.request("GET", path, headers={"Accept":"application/json", "Cache-Control":"no-cache"})
+                  response = connection.getresponse()
+                  require(response.status == 200, path + " returned HTTP " + str(response.status))
+                  body = response.read(65537)
+                  require(len(body) <= 65536, path + " returned an oversized response")
+                  result = json.loads(body)
+                  require(isinstance(result, dict) and result.get("ok") is True, path + " is unavailable")
+                  return result
+              finally:
+                  connection.close()
+
+          def verify_live():
+              client = health("/__kepler/customer/health")
+              require(client.get("scope") == "rust-client" and client.get("release") == "ios-rust-2.1"
+                      and client.get("schema") is True and type(client.get("routes")) is int and client["routes"] == 131,
+                      "Customer API has an unexpected version, schema or route count")
+              business = health("/__kepler/business-onboarding/health")
+              require(business.get("schemaReady") is True, "Business onboarding schema unavailable")
+              print("Production checks passed for Rust iOS 2.1 and Business onboarding.")
+
+          verify_workflows(start, current)
+          if marker in current:
+              # Check the installation point. Never replace later changes in main.
+              installed = line("log", "--first-parent", "--format=%H", "--diff-filter=A", "-1", start, "--", marker)
+              require(installed and len(line("rev-list", "-n1", "--parents", installed).split()) == 2,
+                      "Missing installation history")
+              verify_install(line("rev-parse", installed + "^"), installed)
+              require(current.get(MANIFEST) == reviewed[MANIFEST] and all(
+                      current.get(path, "").startswith("100644 blob ") for path in expected)
+                      and not (removals & current.keys()), "Incomplete Rust installation")
+              release = start
+              verify_live()
+              print("Rust and client adapter are already installed. Preserving subsequent updates.")
+          else:
+              wanted = {**reviewed, **{path: current[path] for path in workflows}}
+              git("config", "user.name", "iumrah-ci")
+              git("config", "user.email", "actions@users.noreply.github.com")
+              git("merge-base", "--is-ancestor", BASE, start)
+              merge = start
+              if current != wanted:
+                  require(difference(before, current) == workflows, "Other changes on main. Review before merging")
+                  require(remote(REVIEW) == SOURCE, "Review branch missing or changed")
+                  git("merge", "--no-edit", "--no-ff", "-m", "Merge verified iOS Rust 2.0 from run 52814604283", SOURCE)
+                  merge = line("rev-parse", "HEAD")
+                  require(line("rev-list", "-n1", "--parents", merge).split() == [merge, start, SOURCE],
+                          "Unexpected merge parents")
+                  require(tree(merge) == wanted, "Unexpected merge result")
+                  clean()
+              patch = (Path(os.environ["RUNNER_TEMP"]) / "iumrah-client-2.1.patch").read_bytes()
+              require(digest(patch) == patch_digest, "Release patch checksum mismatch")
+              subprocess.run(["git", "apply", "--index", "--whitespace=error-all", "-"], input=patch, check=True)
+              git("diff", "--cached", "--check")
+              git("commit", "-m", "Install Rust client 2.1 routing and isolate iOS receipt and media jobs")
+              release = line("rev-parse", "HEAD")
+              require(line("rev-list", "-n1", "--parents", release).split() == [release, merge],
+                      "Unexpected client patch commit")
+              verify_install(merge, release)
+              git("diff", "--check", start, release)
+              clean()
+              verify_live()
+              require(remote(MAIN) == start and (merge == start or remote(REVIEW) == SOURCE),
+                      "Branches moved. Rerun after review")
+              git("push", "origin", release + ":" + MAIN)
+          require(remote(MAIN) == release, "Confirm main before continuing")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("release_sha=" + release, "review_sha=" + SOURCE,
+                    "changed=" + str(release != start).lower(), sep="\n", file=out)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              print("Основная ветка содержит Rust 2.1. Коммит main `" + release + "`.", file=out)
+              print("Проверены 144 файла Rust 2.0, изменения 2.1, версия API, 131 маршрут в перечне и статус регистрации Business.", file=out)
+              print("Этот workflow синхронизирует GitHub. Публикация в Cloudflare не запускалась.", file=out)
