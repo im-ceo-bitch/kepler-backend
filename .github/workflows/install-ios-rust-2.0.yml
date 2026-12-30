@@ -1,0 +1,163 @@
+name: Install iumrah iOS Rust 2.0
+on:
+  workflow_dispatch:
+    inputs:
+      create_review_branch:
+        description: 'После успешных проверок создать отдельную ветку review/ios-rust-…'
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 75
+    runs-on: ubuntu-latest
+    env:
+      PYTHONOPTIMIZE: '0'
+      WRANGLER_SEND_METRICS: 'false'
+      CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify baseline and unpack in runner
+        shell: python
+        run: |
+          import hashlib, json, stat, zipfile
+          from pathlib import Path
+          def require(ok, message):
+              if not ok:
+                  raise SystemExit(message)
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+          archive = Path('kepler-backend-ios-rust-2.0.zip')
+          require(sha(archive.read_bytes()) == '83011d52aa9017e9fb4fa83eb4600a10090a15a046741b904aee4c1655a00d86', 'Use the original ZIP and matching YAML.')
+          with zipfile.ZipFile(archive) as z:
+              index = json.loads(z.read('contracts/ios-review.json'))
+              names = set(index['files']) | {'contracts/ios-review.json'}
+              require(set(z.namelist()) == names and len(z.infolist()) == len(names), 'Unexpected ZIP entries')
+              require(set(index['remove']) == {'src/referral_http.rs'}, 'Unexpected removal')
+              for key, expected in {**index['base'], **index['remove']}.items():
+                  p = Path(key)
+                  require(not p.is_absolute() and '..' not in p.parts and p.resolve() == Path.cwd()/p and not p.is_symlink(), 'Invalid path')
+                  current = sha(p.read_bytes()) if p.is_file() else None
+                  require(current == expected, 'Base differs from the reviewed repository at ' + key)
+              for item in z.infolist():
+                  name = item.filename
+                  p = Path(name)
+                  require(name in index['base'] and p.as_posix() == name and not stat.S_ISLNK(item.external_attr >> 16), 'Unexpected member ' + name)
+                  require(p.parts[0] in ('crates','src','docs','contracts','migrations','scripts','README.md'), 'Unsupported root')
+                  data = z.read(item)
+                  if name in index['files']:
+                      require(sha(data) == index['files'][name], 'File checksum mismatch')
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_bytes(data)
+              for key in index['remove']:
+                  Path(key).unlink()
+          print('Checked and unpacked',len(names),'files in the disposable checkout.')
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check code and D1 statements
+        run: |
+          set -euo pipefail
+          python3 -B scripts/release_foundation.py preflight
+          python3 -B scripts/check_preview.py
+          python3 -B scripts/check_route_source.py
+          python3 -B scripts/check_smoke_seed.py
+          for suite in scripts/test_{client_delivery,flight_admin,supplier_sql,hotel_report_sql,telegram_sql}.py scripts/test_retention_sql.py scripts/test_client_care.py scripts/test_trip_security.py crates/package/tests/{checkout,saved_offers}_sql.py scripts/test_{identity,completion,quote,migration,booking_identity,hotel_package,security,flight}_sql.py; do
+            python3 -B "$suite"
+          done
+      - name: Compile Rust and run tests
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.93.1 --profile minimal --target wasm32-unknown-unknown
+          rustup override set 1.93.1
+          cargo test --workspace --locked
+          cargo check --workspace --locked --target wasm32-unknown-unknown
+      - name: Test compiled Worker on local data
+        run: |
+          set -euo pipefail
+          npm install --global wrangler@4.107.0
+          cargo install worker-build --version 0.8.7 --locked
+          worker-build --release --no-opt
+          for suite in worker quote migration ios_rust client_runtime package_admin identity; do
+            python3 -B "scripts/smoke_${suite}.py"
+          done
+          python3 -B scripts/test_telegram_storefront.py
+          python3 -B scripts/bundle_customer.py "$RUNNER_TEMP/customer"
+          cd "$RUNNER_TEMP/customer"
+          sha256sum -c SHA256SUMS
+          wrangler deploy --dry-run --outdir "$RUNNER_TEMP/dry-stage"
+          echo "Проверки локального Worker завершены. Публикации в Cloudflare не было." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iumrah-client-worker
+          path: ${{ runner.temp }}/customer
+          if-no-files-found: error
+          retention-days: 14
+
+  review:
+    if: inputs.create_review_branch && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Recheck the exact ZIP in a fresh checkout
+        shell: python
+        run: |
+          import hashlib, json, stat, zipfile
+          from pathlib import Path
+          def require(ok, message):
+              if not ok:
+                  raise SystemExit(message)
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+          archive = Path('kepler-backend-ios-rust-2.0.zip')
+          require(sha(archive.read_bytes()) == '83011d52aa9017e9fb4fa83eb4600a10090a15a046741b904aee4c1655a00d86', 'Use the original ZIP and matching YAML.')
+          with zipfile.ZipFile(archive) as z:
+              index = json.loads(z.read('contracts/ios-review.json'))
+              names = set(index['files']) | {'contracts/ios-review.json'}
+              require(set(z.namelist()) == names and len(z.infolist()) == len(names), 'Unexpected ZIP entries')
+              require(set(index['remove']) == {'src/referral_http.rs'}, 'Unexpected removal')
+              for key, expected in {**index['base'], **index['remove']}.items():
+                  p = Path(key)
+                  require(not p.is_absolute() and '..' not in p.parts and p.resolve() == Path.cwd()/p and not p.is_symlink(), 'Invalid path')
+                  current = sha(p.read_bytes()) if p.is_file() else None
+                  require(current == expected, 'Base differs from the reviewed repository at ' + key)
+              for item in z.infolist():
+                  name = item.filename
+                  p = Path(name)
+                  require(name in index['base'] and p.as_posix() == name and not stat.S_ISLNK(item.external_attr >> 16), 'Unexpected member ' + name)
+                  require(p.parts[0] in ('crates','src','docs','contracts','migrations','scripts','README.md'), 'Unsupported root')
+                  data = z.read(item)
+                  if name in index['files']:
+                      require(sha(data) == index['files'][name], 'File checksum mismatch')
+                  p.parent.mkdir(parents=True, exist_ok=True)
+                  p.write_bytes(data)
+              for key in index['remove']:
+                  Path(key).unlink()
+          print('Checked and unpacked',len(names),'files in the disposable checkout.')
+      - name: Create review branch only
+        run: |
+          set -euo pipefail
+          branch="review/ios-rust-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
+          git config user.name "iumrah-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git rm -- kepler-backend-ios-rust-2.0.zip
+          git add -A -- README.md src crates migrations/local scripts docs contracts
+          git diff --cached --check
+          git commit -m "Review iOS customer Rust migration [skip ci]"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Создана ветка $branch. main и Cloudflare оставлены без изменений." >> "$GITHUB_STEP_SUMMARY"
