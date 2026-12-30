@@ -50,7 +50,7 @@ thread_local! { static APPLE:RefCell<Option<Cached>>=const{RefCell::new(None)}; 
 async fn keys(provider:Provider,env:&Env,force:bool)->std::result::Result<Vec<Value>,()> {
     // Local smoke tests exercise real RSA signature verification with ephemeral
     // keys, not a verification bypass. Never accept fixture keys in production.
-    if !crate::PRODUCTION_READY && env.var("KEPLER_OAUTH_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1") && env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1") {
+    if !crate::client_runtime::live(env) && !crate::PRODUCTION_READY && env.var("KEPLER_OAUTH_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1") && env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1") {
         let raw=env.var("KEPLER_OAUTH_FIXTURE_JWKS").map_err(|_|())?.to_string();
         let value:Value=serde_json::from_str(&raw).map_err(|_|())?;
         return value[name(provider)]["keys"].as_array().filter(|v|!v.is_empty()&&v.len()<=64).cloned().ok_or(());
@@ -155,14 +155,13 @@ async fn sign_in(req:&Request,body:&Value,db:&D1Database,provider:Provider,ident
     let results=results?;
     if !accepted(&results)?{return perr(provider,409,"ACCOUNT_CREATION_FAILED");}
     let Some(profile)=results.last().ok_or_else(||worker::Error::RustError("missing session result".into()))?.results::<Pilgrim>()?.into_iter().next() else {return err(403,"DEVICE_AUTHENTICATION_FAILED");};
-    if created{reg::referral(req,db,pid,&now).await?;}
     Response::from_json(&json!({"ok":true,"account":profile.profile(false),"session":{"token":token,"expiresAt":exp}}))
 }
 
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     let path=req.path();let provider=if path.contains("/apple") {Provider::Apple}else{Provider::Google};let signin=path.ends_with("/sign-in");let link=path.ends_with("/link");
     if req.method()!=Method::Post{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
-    if env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return err(503,"IDENTITY_PREVIEW_DISABLED");}
+    if !crate::client_runtime::identity(env){return err(503,"IDENTITY_PREVIEW_DISABLED");}
     let storage=Storage::new(env);let now=iso(js_sys::Date::now())?;
     let auth=if signin{None}else{
         let header=req.headers().get("authorization")?.unwrap_or_default();let Some(token)=bearer(&header)else{return err(401,"ACCOUNT_SESSION_REQUIRED")};let th=sha256_hex(token);

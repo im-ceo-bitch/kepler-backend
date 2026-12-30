@@ -46,7 +46,7 @@ async fn discoveries(db:&D1Database,q:&[(String,String)],o:&str,d:&str,date:&str
 async fn dispatch_inner(req:&Request,env:&Env,path:&str)->Result<Response>{
  if req.method().to_string()=="OPTIONS"{return Ok(Response::empty()?.with_status(if allowed_origin(req)?.is_some(){204}else{403}));}
  if req.method().to_string()!="GET"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","GET, OPTIONS")?;return Ok(r);}
- if env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return err(503,"FLIGHT_PREVIEW_DISABLED");}
+ if !crate::client_runtime::live(env)&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return err(503,"FLIGHT_PREVIEW_DISABLED");}
  if path=="/health"{return Response::from_json(&json!({"ok":true,"service":"iumrah-backend","version":2,"database_connected":env.d1("FLIGHTS_DB").is_ok()}));}
  let Ok(db)=env.d1("FLIGHTS_DB")else{return err(503,"FLIGHTS_DB_BINDING_MISSING")};
  let q=query(req)?;let now=js_sys::Date::now() as i64;

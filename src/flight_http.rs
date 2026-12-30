@@ -1,5 +1,4 @@
-//! Exact flight detail route, with a separately gated fixture-only source.
-//! No external API or paid requests until the live provider adapter is accepted.
+//! Exact flight detail and customer-facing published recommendations.
 use kepler_flight::{matching_detail, DetailQuery};
 use serde_json::{json, Value};
 use worker::{Env, Request, Response, Result};
@@ -12,7 +11,7 @@ pub async fn detail(req:&Request,env:&Env)->Result<Response>{
     let url=req.url()?;
     let get=|name:&str|url.query_pairs().find(|(k,_)|k==name).map(|(_,v)|v.into_owned()).unwrap_or_default();
     let Some(q)=DetailQuery::parse(&get("number"),&get("date"),&get("origin"),&get("destination"),&get("time")) else{return response(400,None,Some("invalid_request"));};
-    if env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){
+    if crate::client_runtime::live(env)||env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){
         return match crate::aero_provider::request_detail(env,&q).await {
             Ok(payload)=>match matching_detail(&payload,&q,js_sys::Date::now() as i64){Some(v)=>response(200,Some(v),None),None=>response(200,None,Some("no_match"))},
             Err(reason)=>response(200,None,Some(reason)),
@@ -31,7 +30,7 @@ pub const CURATED_EXACT: &str = "SELECT * FROM curated_flight_offers WHERE publi
 fn catalog_error(status:u16,error:&str)->Result<Response>{Ok(Response::from_json(&json!({"ok":false,"error":error}))?.with_status(status))}
 pub async fn recommendations(req:&Request,env:&Env)->Result<Response>{
     if req.method().to_string()!="GET"{let mut r=catalog_error(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","GET")?;return Ok(r);}
-    if env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return catalog_error(503,"HOTELS_DB_NOT_CONFIGURED");}
+    if !crate::client_runtime::live(env)&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return catalog_error(503,"HOTELS_DB_NOT_CONFIGURED");}
     use wasm_bindgen::JsValue;
     use kepler_flight::{valid_airport,valid_day,public_recommendation};
     let url=req.url()?;let get=|name:&str|url.query_pairs().find(|(k,_)|k==name).map(|(_,v)|v.into_owned());

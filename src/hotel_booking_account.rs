@@ -18,7 +18,7 @@ fn clean_id(value:&Value,max:usize)->String{if value.is_null(){return String::ne
 pub fn is_path(path:&str)->bool{matches!(path,"/api/catalog/hotels/client/account/activate"|"/api/catalog/hotels/client/account/link-booking")}
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     if req.method().to_string()!="POST"{let mut r=error(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
-    if crate::PRODUCTION_READY||env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return error(503,"IDENTITY_PREVIEW_DISABLED");}
+    if !crate::client_runtime::identity(env){return error(503,"IDENTITY_PREVIEW_DISABLED");}
     let link=req.path().ends_with("/link-booking");let storage=Storage::new(env);let hotels=storage.hotels()?;
     let now=iso(js_sys::Date::now())?;
     // Legacy link authenticates the account before reading the booking body.

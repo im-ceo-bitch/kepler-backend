@@ -36,7 +36,7 @@ pub async fn overview_with_device(req:&Request,env:&Env,install:&str,secret:&str
 async fn dispatch_inner(req:&Request,env:&Env,overview_only:bool,credentials:Option<(&str,&str)>)->Result<Response>{
     let path=req.path();let target=if overview_only{None}else{path.strip_prefix("/api/package/client/account/security/sessions/")};let expected=if target.is_some(){"DELETE"}else{"GET"};
     if !overview_only && req.method().to_string()!=expected{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow",expected)?;return Ok(r);}
-    if env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return err(503,"IDENTITY_PREVIEW_DISABLED");}
+    if !crate::client_runtime::identity(env){return err(503,"IDENTITY_PREVIEW_DISABLED");}
     let header=req.headers().get("authorization")?.unwrap_or_default();let Some(token)=bearer(&header) else{return err(401,"ACCOUNT_SESSION_REQUIRED")};let hash=sha256_hex(token);
     let now=js_sys::Date::new_0().to_iso_string().as_string().ok_or_else(||worker::Error::RustError("clock unavailable".into()))?;
     let storage=Storage::new(env);let Some(p)=storage.account(&hash,&now).await? else{return err(401,"ACCOUNT_SESSION_INVALID")};

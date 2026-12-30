@@ -33,7 +33,7 @@ async fn owner(req:&Request,db:&D1Database,hotels:&D1Database,id:&str,now:&str)-
 }
 pub async fn dispatch(req:&Request,env:&Env)->Result<Response>{
     // Same isolated fixtures gate as the existing booking/account handlers.
-    if env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return error(503,"SHARING_UNAVAILABLE");}
+    if !crate::client_runtime::identity(env){return error(503,"SHARING_UNAVAILABLE");}
     match inner(req,env).await{Ok(r)=>Ok(r),Err(_)=>error(503,"SHARING_UNAVAILABLE")}
 }
 async fn inner(req:&Request,env:&Env)->Result<Response>{

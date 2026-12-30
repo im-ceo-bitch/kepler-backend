@@ -31,7 +31,7 @@ pub async fn dispatch(route: IdentityRoute, req: &Request, env: &Env) -> Result<
     if crate::native_business_release::active(env)&&matches!(route,IdentityRoute::PackageSession|IdentityRoute::PackageLogout){
         return crate::native_business_release::session(req,env,route==IdentityRoute::PackageLogout).await;
     }
-    if env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref() != Some("local-fixtures-v1") {
+    if !crate::client_runtime::identity(env) {
         return error(route,503,"IDENTITY_PREVIEW_DISABLED");
     }
     // Cookie-authenticated mutations have an Origin check; bearer mutations do not use cookies.

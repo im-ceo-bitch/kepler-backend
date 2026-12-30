@@ -58,8 +58,8 @@ fn upstream_error(value:&Value,token:&str)->String{
 }
 pub async fn dispatch(req:&Request,env:&Env)->Result<Response>{
     if req.method().to_string()!="GET"{let mut r=error(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","GET")?;return Ok(r);}
-    let live=PRODUCTION_READY&&env.var("KEPLER_FLIGHT_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
-    let fixtures=if !PRODUCTION_READY&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1"){
+    let live=crate::client_runtime::live(env);
+    let fixtures=if !crate::client_runtime::live(env)&&!PRODUCTION_READY&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1"){
         env.var("KEPLER_AVIASALES_FIXTURE_PAYLOAD").ok().and_then(|v|serde_json::from_str::<Value>(&v.to_string()).ok()).filter(Value::is_array)
     }else{None};
     let token=if live{env.secret("TRAVELPAYOUTS_API_TOKEN").ok().map(|v|v.to_string().trim().to_owned()).unwrap_or_default()}else{String::new()};
@@ -92,8 +92,8 @@ pub async fn dispatch(req:&Request,env:&Env)->Result<Response>{
 /// Only fixed-origin URLs created by the parsed Avia identity are accepted.
 pub async fn quote_rows(env:&Env,url:&str)->std::result::Result<Vec<Value>,&'static str>{
  if !url.starts_with("https://api.travelpayouts.com/aviasales/v3/prices_for_dates?"){return Err("AVIASALES_IDENTITY_INVALID")}
- let live=PRODUCTION_READY&&env.var("KEPLER_FLIGHT_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
- let fixture=if !PRODUCTION_READY&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1"){env.var("KEPLER_AVIASALES_QUOTE_FIXTURE").ok().and_then(|v|serde_json::from_str::<Value>(&v.to_string()).ok())}else{None};
+ let live=crate::client_runtime::live(env);
+ let fixture=if !crate::client_runtime::live(env)&&!PRODUCTION_READY&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1"){env.var("KEPLER_AVIASALES_QUOTE_FIXTURE").ok().and_then(|v|serde_json::from_str::<Value>(&v.to_string()).ok())}else{None};
  let bytes=if let Some(f)=fixture{
   let entry=f.as_array().and_then(|a|a.iter().find(|v|v["url"]==url)).ok_or("AVIASALES_DATA_ERROR")?;
   entry["body"].as_str().ok_or("AVIASALES_DATA_ERROR")?.as_bytes().to_vec()
@@ -110,10 +110,10 @@ pub async fn quote_rows(env:&Env,url:&str)->std::result::Result<Vec<Value>,&'sta
 /// Smart Data uses the same normalized response and exact upstream URL as the board.
 pub async fn smart_offers(env:&Env,q:&Query)->std::result::Result<Vec<Value>,&'static str>{
  let url=q.upstream(false);
- let f=if !PRODUCTION_READY&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1"){env.var("KEPLER_SMART_DATA_FIXTURE").ok().and_then(|v|serde_json::from_str::<Value>(&v.to_string()).ok())}else{None};
+ let f=if !crate::client_runtime::live(env)&&!PRODUCTION_READY&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1"){env.var("KEPLER_SMART_DATA_FIXTURE").ok().and_then(|v|serde_json::from_str::<Value>(&v.to_string()).ok())}else{None};
  let bytes=if let Some(fixtures)=f{
   fixtures.as_array().and_then(|a|a.iter().find(|v|v["url"]==url)).and_then(|v|v["body"].as_str()).ok_or("SMART_DATA_UNAVAILABLE")?.as_bytes().to_vec()
- }else if PRODUCTION_READY&&env.var("KEPLER_FLIGHT_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1"){
+ }else if crate::client_runtime::live(env){
   let token=env.secret("TRAVELPAYOUTS_API_TOKEN").ok().map(|v|v.to_string()).filter(|v|!v.trim().is_empty()).ok_or("SMART_DATA_UNAVAILABLE")?;
   fetch_payload(&url,&token).await.map_err(|_|"SMART_DATA_UNAVAILABLE")?
  }else{return Err("SMART_DATA_UNAVAILABLE")};

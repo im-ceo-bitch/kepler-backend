@@ -16,7 +16,7 @@ pub const UPSERT_PASSWORD: &str = "INSERT INTO iumrah_accounts(pilgrim_id,passwo
 pub const ISSUE: &str = "INSERT INTO iumrah_account_sessions(token_hash,pilgrim_id,created_at,expires_at,last_used_at) SELECT ?1,?2,?3,?4,?3 WHERE EXISTS(SELECT 1 FROM iumrah_client_security_audit WHERE id=?5 AND pilgrim_id=?2)";
 pub const PRIMARY: &str = "UPDATE iumrah_client_devices SET is_primary=CASE WHEN installation_id=?1 THEN 1 ELSE 0 END WHERE pilgrim_id=?2 AND revoked_at IS NULL AND EXISTS(SELECT 1 FROM iumrah_account_sessions WHERE token_hash=?3 AND pilgrim_id=?2)";
 pub const AUDIT_SESSION: &str = "UPDATE iumrah_client_security_audit SET actor_session_id=?1,target_session_id=?1 WHERE id=?2 AND pilgrim_id=?3 AND EXISTS(SELECT 1 FROM iumrah_client_session_bindings WHERE session_id=?1 AND pilgrim_id=?3 AND token_hash=?4)";
-pub const REFERRAL: &str = "INSERT OR IGNORE INTO iumrah_referrals(invitee_id,referrer_id,created_at,reward_usd) SELECT ?1,c.pilgrim_id,?2,100 FROM iumrah_referral_codes c WHERE c.code=?3 AND c.pilgrim_id<>?1 AND NOT EXISTS(SELECT 1 FROM iumrah_friends_redemptions g WHERE g.redeemer_pilgrim_id=?1 AND g.status<>'cancelled')";
+
 pub const EMAIL_REUSE: &str = "SELECT p.id FROM pilgrims p WHERE LOWER(TRIM(COALESCE(p.email,'')))=?1 AND NOT EXISTS(SELECT 1 FROM iumrah_accounts a WHERE a.pilgrim_id=p.id) AND NOT EXISTS(SELECT 1 FROM iumrah_client_account_emails a WHERE a.pilgrim_id=p.id) AND NOT EXISTS(SELECT 1 FROM iumrah_client_account_phones a WHERE a.pilgrim_id=p.id) AND NOT EXISTS(SELECT 1 FROM iumrah_client_apple_links a WHERE a.pilgrim_id=p.id) AND NOT EXISTS(SELECT 1 FROM iumrah_client_google_links a WHERE a.pilgrim_id=p.id) AND NOT EXISTS(SELECT 1 FROM iumrah_client_devices a WHERE a.pilgrim_id=p.id) AND NOT EXISTS(SELECT 1 FROM iumrah_account_sessions a WHERE a.pilgrim_id=p.id) ORDER BY p.id LIMIT 2";
 pub const EMAIL_NEW: &str = "INSERT INTO pilgrims(email,first_name,last_name,display_name,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,?5) RETURNING id";
 pub const EMAIL_COLLISION: &str = "SELECT pilgrim_id FROM iumrah_client_account_emails WHERE email_normalized=?1 AND (?2 IS NULL OR pilgrim_id<>?2) LIMIT 1";
@@ -90,19 +90,12 @@ pub(crate) async fn booking_owner(req:&Request,env:&Env,db:&D1Database,booking:&
  if db.prepare("SELECT id FROM pilgrims WHERE id=?1").bind(&[n(trip.pilgrim_id)])?.first::<Id>(None).await?.is_none(){return Ok(Err((409,"BOOKING_ACCOUNT_NOT_READY")));}
  Ok(Ok(trip.pilgrim_id))
 }
-pub(crate) async fn referral(req:&Request,db:&D1Database,id:u64,now:&str)->Result<()>{
- let code=req.headers().get("x-iumrah-referral-code")?.unwrap_or_default().trim().to_ascii_uppercase();
- if code.len()==29&&code.starts_with("IUMR-")&&code[5..].bytes().all(|b|b.is_ascii_hexdigit()){
-  // Legacy attribution is best effort and never turns a successful registration into a failed response.
-  if let Ok(stmt)=db.prepare(REFERRAL).bind(&[n(id),s(now),s(&code)]){let _=stmt.run().await;}
- }Ok(())
-}
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
  let path=req.path();let sms=path.contains("/sms/");let start=path.ends_with("/start");let booking=path.contains("/activate");let direct=path.ends_with("/activate");let q=if sms{&SMS}else{&EMAIL};let purpose=purpose(sms,booking);let prefix=prefix(sms,booking);
  if req.method().to_string()!="POST"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
  let fixtures=env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
  let native=crate::native_business_release::active(env)&&crate::native_business_release::email_registration(&path);
- let live=(PRODUCTION_READY&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1")) || (native&&crate::native_business_release::live(env));
+ let live=((PRODUCTION_READY||crate::client_runtime::live(env))&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1")) || (native&&crate::native_business_release::live(env));
  if native&&!crate::native_business_release::origin_allowed(&req)?{return err(403,"ORIGIN_NOT_ALLOWED");}
  if !fixtures&&!live{return err(503,"IDENTITY_PREVIEW_DISABLED");}
  if req.headers().get("content-length")?.and_then(|v|v.parse::<usize>().ok()).is_some_and(|v|v>16384){return err(413,"REQUEST_TOO_LARGE");}
@@ -159,6 +152,5 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
  if booking&&!direct{batch.push(db.prepare(otp_login_http::AUDIT).bind(&[s(&format!("audit-{}",random()?)),s(if sms{"booking_sms_activation_completed"}else{"booking_email_activation_completed"}),s(&now),s(&th),pidv.clone()])?);}
  batch.push(db.prepare(login::FINISH).bind(&[s(&th),pidv,s(&d.installation_id),s(&dh)])?);
  let result=db.batch(batch).await?;let Some(profile)=result.last().ok_or_else(||worker::Error::RustError("missing activation result".into()))?.results::<Pilgrim>()?.into_iter().next()else{if !available(&db,pid,&now).await?{return err(409,"ACCOUNT_ALREADY_ACTIVE");}return err(400,"VERIFICATION_CODE_INVALID")};
- if !direct&&!native{referral(&req,&db,pid,&now).await?;}
  Response::from_json(&json!({"ok":true,"account":profile.profile(false),"session":{"token":token,"expiresAt":exp}}))
 }

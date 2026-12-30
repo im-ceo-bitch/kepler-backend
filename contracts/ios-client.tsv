@@ -1,0 +1,133 @@
+method	path	swift	status	profile	rust	note_ru
+GET	/api/airports	AirportSearchService.swift:14	rust	Flight	src/flight_catalog_http.rs	Локальный поиск по 54 аэропортам из iOS.
+POST	/api/bookings	AppConfig.swift:23	rust	iOS	src/client_booking_http.rs	Новая гостевая бронь, подтверждённый контакт и сохранённая цена.
+GET	/api/bookings/{id}	BookingService.swift:61	rust	iOS	src/booking_checkout_http.rs	Запрос с X-Booking-Token.
+GET	/api/catalog/hotels	HotelCatalogService.swift:13	rust	Hotel	src/hotel_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/catalog/hotels/client/account/link-booking	IumrahAccountService.swift:239	rust	Identity	src/hotel_booking_account.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/catalog/hotels/client/account/logout	IumrahAccountService.swift:207	rust	Identity	src/identity_http.rs	Обработчик Rust в отдельном окружении клиента.
+DELETE	/api/catalog/hotels/client/account/profile	IumrahAccountService.swift:201	rust	Identity	src/hotel_account_delete.rs	Обработчик Rust в отдельном окружении клиента.
+PUT	/api/catalog/hotels/client/account/profile	IumrahAccountService.swift:215	rust	Identity	src/hotel_account_http.rs	Обработчик Rust в отдельном окружении клиента.
+GET	/api/catalog/hotels/client/account/session	IumrahAccountService.swift:194	rust	Identity	src/identity_http.rs	Обработчик Rust в отдельном окружении клиента.
+DELETE	/api/catalog/hotels/client/bookings/{id}	BookingService.swift:280	rust	Identity	src/booking_control_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/catalog/hotels/client/bookings/{id}/cancel-request	BookingService.swift:271	rust	iOS	src/booking_checkout_http.rs	Проверка прав на бронь. Для файлов требуются локальные хранилища.
+GET	/api/catalog/hotels/client/bookings/{id}/refund-preview	BookingRefundView.swift:71	rust	iOS	src/booking_checkout_http.rs	Расчёт по серверной цене, времени отмены, визам, трансферу и подтверждённым платежам. Для старых цен нужна ручная проверка.
+POST	/api/catalog/hotels/client/chats/{id}/attachments	ChatService.swift:28	rust	iOS+Identity	src/client_care_http.rs	Сессия или токен поездки для чата. Лента привязана к установке и текущей сессии.
+GET	/api/catalog/hotels/client/chats/{id}/messages	ChatService.swift:11	rust	iOS+Identity	src/client_care_http.rs	Сессия или токен поездки для чата. Лента привязана к установке и текущей сессии.
+POST	/api/catalog/hotels/client/chats/{id}/messages	ChatService.swift:19	rust	iOS+Identity	src/client_care_http.rs	Сессия или токен поездки для чата. Лента привязана к установке и текущей сессии.
+POST	/api/catalog/hotels/client/chats/{id}/read	ChatService.swift:47	rust	iOS+Identity	src/client_care_http.rs	Сессия или токен поездки для чата. Лента привязана к установке и текущей сессии.
+POST	/api/catalog/hotels/client/notifications/devices	ClientNotificationCenter.swift:243	integration	iOS+Identity	src/client_care_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/catalog/hotels/client/notifications/feed	ClientNotificationCenter.swift:277	rust	iOS+Identity	src/client_care_http.rs	Сессия или токен поездки для чата. Лента привязана к установке и текущей сессии.
+POST	/api/catalog/hotels/client/notifications/feed/{id}/read	ClientNotificationCenter.swift:314	rust	iOS+Identity	src/client_care_http.rs	Сессия или токен поездки для чата. Лента привязана к установке и текущей сессии.
+POST	/api/catalog/hotels/client/notifications/test	ClientNotificationCenter.swift:268	integration	iOS+Identity	src/client_care_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/catalog/hotels/client/push/devices	ClientPushService.swift:14	integration	iOS+Identity	src/client_care_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/catalog/hotels/client/trips	IumrahAccountService.swift:224	rust	Identity	src/hotel_trip_http.rs	Обработчик Rust в отдельном окружении клиента.
+GET	/api/catalog/hotels/client/trips/{id}	BookingService.swift:110,IumrahAccountService.swift:232	rust	Identity	src/hotel_trip_http.rs	Обработчик Rust в отдельном окружении клиента.
+GET	/api/catalog/hotels/client/trips/{id}/checkout	IumrahAccountService.swift:248	rust	iOS	src/booking_checkout_http.rs	Проверка прав на бронь. Для файлов требуются локальные хранилища.
+POST	/api/catalog/hotels/client/trips/{id}/feedback	BookingService.swift:267	rust	iOS	src/booking_checkout_http.rs	Проверка прав на бронь. Для файлов требуются локальные хранилища.
+GET	/api/catalog/hotels/client/trips/{id}/itinerary	BookingService.swift:117,BookingService.swift:137	rust	iOS	src/booking_checkout_http.rs	Проверка прав на бронь. Для файлов требуются локальные хранилища.
+POST	/api/catalog/hotels/client/trips/{id}/receipt	IumrahAccountService.swift:323	rust	iOS	src/booking_checkout_http.rs	Проверка прав на бронь. Для файлов требуются локальные хранилища.
+GET	/api/catalog/hotels/client/trips/{id}/security	BookingService.swift:227	rust	iOS	src/trip_security_http.rs	Проверка токена и владельца. Только четыре последних символа документа.
+PUT	/api/catalog/hotels/client/trips/{id}/security	BookingService.swift:255	rust	iOS	src/trip_security_http.rs	Передача на ручную проверку, без автоматического подтверждения личности.
+POST	/api/catalog/hotels/client/trips/{id}/security/passport	BookingService.swift:239	rust	iOS	src/trip_security_http.rs	Закрытое хранилище PASSPORTS. Тестовый режим, без публичного URL.
+POST	/api/catalog/hotels/client/trips/{id}/sync	BookingService.swift:76,BookingService.swift:99	rust	iOS	src/booking_checkout_http.rs	Проверка прав на бронь. Для файлов требуются локальные хранилища.
+PUT	/api/catalog/hotels/client/trips/{id}/travelers/{position}	IumrahAccountService.swift:304	rust	iOS	src/booking_checkout_http.rs	Проверка прав на бронь. Для файлов требуются локальные хранилища.
+POST	/api/catalog/hotels/client/trips/{id}/travelers/{position}/passport	IumrahAccountService.swift:313	rust	iOS	src/booking_checkout_http.rs	Проверка прав на бронь. Для файлов требуются локальные хранилища.
+POST	/api/catalog/hotels/intelligence/events	IumrahIntelligence.swift:15	rust	iOS	src/client_integrations_http.rs	Только события текущей версии iOS, до 20 в одном запросе. Повторные ключи не дублируются.
+GET	/api/catalog/hotels/team	ChatService.swift:114,ChatService.swift:139	rust	Hotel	src/hotel_http/directory.rs	Проверить с локальными данными.
+GET	/api/catalog/hotels/{id}	HotelCatalogService.swift:20	rust	Hotel	src/hotel_http/directory.rs	Обработчик Rust в отдельном окружении клиента.
+GET	/api/catalog/ziyarats	ZiyaratService.swift:24	rust	Hotel	src/hotel_http/directory.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/offers/saved	TripSummarySupport.swift:134	rust	iOS	src/saved_offers_http.rs	Доступ по X-Package-Owner. Для привязки существующей брони дополнительно требуется X-Booking-Token. Ответы сотрудников не проверены.
+GET	/api/offers/saved/{id}	PackageLifecycleViews.swift:26	rust	iOS	src/saved_offers_http.rs	Доступ по X-Package-Owner. Для привязки существующей брони дополнительно требуется X-Booking-Token. Ответы сотрудников не проверены.
+PATCH	/api/offers/saved/{id}	TripSummarySupport.swift:133	rust	iOS	src/saved_offers_http.rs	Доступ по X-Package-Owner. Для привязки существующей брони дополнительно требуется X-Booking-Token. Ответы сотрудников не проверены.
+POST	/api/offers/saved/{id}/booking	PackageLifecycleViews.swift:37	rust	iOS	src/saved_offers_http.rs	Доступ по X-Package-Owner. Для привязки существующей брони дополнительно требуется X-Booking-Token. Ответы сотрудников не проверены.
+GET	/api/offers/saved/{id}/thread	PackageLifecycleViews.swift:29	rust	iOS	src/saved_offers_http.rs	Доступ по X-Package-Owner. Для привязки существующей брони дополнительно требуется X-Booking-Token. Ответы сотрудников не проверены.
+POST	/api/offers/saved/{id}/thread	PackageLifecycleViews.swift:33	rust	iOS	src/saved_offers_http.rs	Доступ по X-Package-Owner. Для привязки существующей брони дополнительно требуется X-Booking-Token. Ответы сотрудников не проверены.
+GET	/api/package/airports/board	IumrahAirportBoardService.swift:47	ios_off	Flight	src/flight_catalog_http.rs	Отключено IumrahClientReleasePolicy, маршрут есть в Rust.
+POST	/api/package/booking-contact/email/confirm	IumrahBookingContactService.swift:68	rust	iOS	src/guest_contact_http.rs	Проверка предварительно созданного тестового кода.
+POST	/api/package/booking-contact/email/start	IumrahBookingContactService.swift:64	integration	iOS	src/guest_contact_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/booking-contact/recover	BookingService.swift:52	rust	Identity	src/booking_recovery_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/booking-contact/sms/confirm	IumrahBookingContactService.swift:58	rust	iOS	src/guest_contact_http.rs	Проверка предварительно созданного тестового кода.
+POST	/api/package/booking-contact/sms/start	IumrahBookingContactService.swift:51	integration	iOS	src/guest_contact_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+PATCH	/api/package/booking/{id}	BookingService.swift:174,BookingService.swift:186	rust	Identity	src/booking_control_http.rs	Обработчик Rust в отдельном окружении клиента.
+PATCH	/api/package/booking/{id}/contact	BookingService.swift:198	rust	Identity	src/booking_control_http.rs	Обработчик Rust в отдельном окружении клиента.
+PATCH	/api/package/booking/{id}/customization	BookingService.swift:210,BookingService.swift:219	rust	Identity	src/booking_control_http.rs	Обработчик Rust в отдельном окружении клиента.
+GET	/api/package/booking/{id}/itinerary	BookingService.swift:122	rust	Identity	src/itinerary_http.rs	Обработчик Rust в отдельном окружении клиента.
+DELETE	/api/package/booking/{id}/share	BookingService.swift:46	rust	Identity	src/booking_share_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/booking/{id}/share	BookingService.swift:36	rust	Identity	src/booking_share_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/booking/{id}/verified-email	IumrahBookingContactService.swift:73	rust	iOS	src/guest_contact_http.rs	Привязка подтверждённого контакта к доступной брони.
+POST	/api/package/booking/{id}/verified-phone	IumrahBookingContactService.swift:81	rust	iOS	src/guest_contact_http.rs	Привязка подтверждённого контакта к доступной брони.
+POST	/api/package/care-requests	IumrahCareRequestService.swift:12	rust	Care	src/care_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/activate	IumrahAccountService.swift:8	rust	Identity	src/registration_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/activate/email/confirm	IumrahAccountService.swift:38	rust	Identity	src/registration_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/activate/email/start	IumrahAccountService.swift:20	integration	Identity	src/registration_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/activate/sms/confirm	IumrahAccountActivationBridge.swift:57,IumrahAccountService.swift:69	rust	Identity	src/registration_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/activate/sms/start	IumrahAccountActivationBridge.swift:43,IumrahAccountService.swift:51	integration	Identity	src/registration_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/apple/link	IumrahAccountService.swift:439	integration	Identity+OAuth	src/oauth_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/apple/sign-in	IumrahAccountService.swift:428	integration	Identity+OAuth	src/oauth_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/apple/unlink	IumrahAccountService.swift:447	integration	Identity	src/account_links_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/booking-session	IumrahBookingContactService.swift:44	rust	Identity	src/booking_session_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/email/confirm	IumrahAccountService.swift:506	rust	Identity	src/contact_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/email/start	IumrahAccountService.swift:498	integration	Identity	src/contact_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/google/link	IumrahAccountService.swift:466	integration	Identity+OAuth	src/oauth_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/google/sign-in	IumrahAccountService.swift:455	integration	Identity+OAuth	src/oauth_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/google/unlink	IumrahAccountService.swift:474	integration	Identity	src/account_links_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/login	IumrahAccountService.swift:114	rust	Identity	src/login.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/login/email/confirm	IumrahAccountService.swift:132	rust	Identity	src/otp_login_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/login/email/start	IumrahAccountService.swift:125	integration	Identity	src/otp_login_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/login/sms/confirm	IumrahAccountService.swift:150	rust	Identity	src/otp_login_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/login/sms/start	IumrahAccountService.swift:143	integration	Identity	src/otp_login_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/password/recovery/confirm	IumrahAccountService.swift:535	rust	Identity	src/recovery_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/password/recovery/start	IumrahAccountService.swift:528	integration	Identity	src/recovery_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/phone/confirm	IumrahAccountService.swift:102	rust	Identity	src/booking_phone_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/phone/start	IumrahAccountService.swift:90	integration	Identity	src/booking_phone_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/package/client/account/phone/status	IumrahAccountService.swift:83	rust	Identity	src/booking_phone_http.rs	Обработчик Rust в отдельном окружении клиента.
+GET	/api/package/client/account/public-card	IumrahAccountService.swift:357	rust	Identity	src/account_links_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/register/email/confirm	IumrahAccountActivationBridge.swift:83	rust	Identity	src/registration_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/register/email/start	IumrahAccountActivationBridge.swift:70	integration	Identity	src/registration_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/register/sms/confirm	IumrahAccountService.swift:183	rust	Identity	src/registration_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/register/sms/start	IumrahAccountService.swift:167	integration	Identity	src/registration_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/package/client/account/security	IumrahAccountService.swift:364	rust	Identity	src/security_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/security/authorize/apple	IumrahAccountService.swift:389	integration	Identity+OAuth	src/oauth_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/security/authorize/google	IumrahAccountService.swift:397	integration	Identity+OAuth	src/oauth_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/security/authorize/password	IumrahAccountService.swift:380	rust	Identity	src/credential_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/security/claim-primary	IumrahAccountService.swift:371	rust	Identity	src/credential_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/security/password/change	IumrahAccountService.swift:514	rust	Identity	src/credential_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/security/phone/confirm	IumrahAccountService.swift:490	rust	Identity	src/contact_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/security/phone/start	IumrahAccountService.swift:482	integration	Identity	src/contact_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/security/recovery/confirm	IumrahAccountService.swift:413	rust	Identity	src/primary_recovery_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/client/account/security/recovery/start	IumrahAccountService.swift:405	integration	Identity	src/primary_recovery_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/client/account/security/register	IumrahAccountService.swift:341	rust	Identity	src/device_registration_http.rs	Обработчик Rust в отдельном окружении клиента.
+DELETE	/api/package/client/account/security/sessions/{id}	IumrahAccountService.swift:421	rust	Identity	src/security_http.rs	Обработчик Rust в отдельном окружении клиента.
+GET	/api/package/client/account/wallet-pass	IumrahAccountService.swift:349	integration	iOS+Identity	src/client_wallet_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/estimate	RemotePackageEngineClient.swift:9	rust	iOS+Hotel	src/client_package_http.rs	Предварительная оценка без фиксации цены.
+GET	/api/package/family/circle	IumrahFamilyService.swift:27	ios_off	—	—	Отключено IumrahClientReleasePolicy. Обработчик в этом Rust Worker не найден.
+POST	/api/package/family/circle	IumrahFamilyService.swift:27	ios_off	—	—	Отключено IumrahClientReleasePolicy. Обработчик в этом Rust Worker не найден.
+GET	/api/package/flights/data	AviasalesFlightDiscoveryService.swift:150,AviasalesFlightDiscoveryService.swift:167	integration	Flight	src/aviasales_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/package/flights/detail	IumrahFlightDetailService.swift:18	integration	Flight	src/flight_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/flights/live-activity	IumrahFlightActivityManager.swift:18	ios_off	—	—	Отключено IumrahClientReleasePolicy. Обработчик в этом Rust Worker не найден.
+POST	/api/package/flights/live-activity/stop	IumrahFlightActivityManager.swift:18	ios_off	—	—	Отключено IumrahClientReleasePolicy. Обработчик в этом Rust Worker не найден.
+GET	/api/package/flights/recommendations	CuratedFlightRecommendationService.swift:106	integration	Flight	src/flight_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/flights/recommendations/resolve	CuratedFlightRecommendationService.swift:243	integration	Flight	src/flight_catalog_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/flights/search	IgnavFlightInventoryProvider.swift:80	integration	Flight	src/flight_search_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/package/health	AppConfig.swift:22	rust	iOS	src/client_package_http.rs	Проверяется доступность схем, без автоматического изменения таблиц.
+GET	/api/package/hotel/{id}/pricing-sources	RemotePackageEngineClient.swift:28	rust	Hotel	src/hotel_http.rs	Обработчик Rust в отдельном окружении клиента.
+GET	/api/package/hotel/{id}/room-categories	RemotePackageEngineClient.swift:21	rust	Hotel	src/hotel_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/journey/notifications	IumrahJourneyNotifications.swift:69	ios_off	—	—	Отключено IumrahClientReleasePolicy. Обработчик в этом Rust Worker не найден.
+POST	/api/package/journey/notifications/stop	IumrahJourneyNotifications.swift:59	ios_off	—	—	Отключено IumrahClientReleasePolicy. Обработчик в этом Rust Worker не найден.
+GET	/api/package/nuitee/hotel	NuiteeHotelService.swift:138	integration	Hotel	src/hotel_http/nuitee.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/package/nuitee/hotels	NuiteeHotelService.swift:41,NuiteeHotelService.swift:75,NuiteeHotelService.swift:99	integration	Hotel	src/hotel_http/nuitee.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/package/nuitee/rates	NuiteeHotelService.swift:178,NuiteeHotelService.swift:183,NuiteeHotelService.swift:187	integration	Hotel	src/hotel_http/nuitee.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/package/nuitee/reviews	NuiteeHotelService.swift:146	integration	Hotel	src/hotel_http/nuitee.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/package/primary-hotel	RemotePackageEngineClient.swift:35	rust	Hotel	src/hotel_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/quote	RemotePackageEngineClient.swift:146	rust	Hotel	src/quote_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/quote/commit/{id}	RemotePackageEngineClient.swift:168	rust	Hotel	src/quote_gateway_http.rs	Обработчик Rust в отдельном окружении клиента.
+POST	/api/package/smart/plan	SmartConfiguratorStore.swift:130,SmartConfiguratorStore.swift:158	rust	Hotel	src/package_http.rs	Обработчик Rust в отдельном окружении клиента.
+GET	/api/package/storefront/flights	HotelStorefrontService.swift:231	rust	Flight	src/flight_catalog_http.rs	Обработчик Rust в отдельном окружении клиента.
+GET	/api/services/advisor/audio	UmrahFlowSupabaseClient.swift:24	integration	Services	src/public_services_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/services/advisor/translations	UmrahFlowSupabaseClient.swift:24	integration	Services	src/public_services_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+GET	/api/storefront/packages	HotelStorefrontService.swift:151	rust	iOS	src/storefront_packages_http.rs	Снимки и генерация из опубликованных тарифов.
+POST	/api/storefront/packages	HotelStorefrontService.swift:184	rust	iOS	src/storefront_packages_http.rs	Снимки и генерация из опубликованных тарифов.
+POST	/api/storefront/packages/snapshot	HotelStorefrontService.swift:216	rust	iOS	src/storefront_packages_http.rs	Снимки и генерация из опубликованных тарифов.
+GET	/api/storefront/packages/{id}	HotelStorefrontService.swift:204	rust	iOS	src/storefront_packages_http.rs	Снимки и генерация из опубликованных тарифов.
+GET	/api/telegram/link	TelegramBookingIntegrationService.swift:56	integration	iOS	src/client_integrations_http.rs	Требует проверки с учётными данными соответствующего сервиса.
+POST	/api/telegram/link	TelegramBookingIntegrationService.swift:35	integration	iOS	src/client_integrations_http.rs	Требует проверки с учётными данными соответствующего сервиса.

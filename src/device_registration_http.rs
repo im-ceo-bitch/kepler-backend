@@ -32,7 +32,7 @@ pub async fn dispatch(mut req: Request, env: &Env) -> Result<Response> {
         response.headers_mut().set("allow", "POST")?;
         return Ok(response);
     }
-    if env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref() != Some("local-fixtures-v1") {
+    if !crate::client_runtime::identity(env) {
         return err(503, "IDENTITY_PREVIEW_DISABLED");
     }
     let authorization = req.headers().get("authorization")?.unwrap_or_default();

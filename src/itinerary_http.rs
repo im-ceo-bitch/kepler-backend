@@ -34,7 +34,7 @@ pub async fn dispatch(req: &Request, env: &Env) -> Result<Response> {
     if req.method().to_string() != "GET" {
         return err(405, "METHOD_NOT_ALLOWED");
     }
-    if !crate::booking_recovery_http::fixture(env) {
+    if !crate::client_runtime::identity(env) {
         return err(503, "IDENTITY_PREVIEW_DISABLED");
     }
     let path = req.path();

@@ -31,7 +31,7 @@ pub async fn verify_approval(env:&Env,a:&Value,t:&Value,rooms:&[Value])->Result<
  let row=db.prepare(VERIFY_APPROVAL).bind(&[s(field(a,"packageID")),JsValue::from_f64(rev as f64)])?.first::<Value>(None).await?;
  Ok(row.is_some_and(|v|room_match(&v,t,rooms)))
 }
-async fn attach(db:&D1Database,id:&str,snap:&Value,now:&str)->Result<std::result::Result<&'static str,&'static str>>{
+pub(crate) async fn attach(db:&D1Database,id:&str,snap:&Value,now:&str)->Result<std::result::Result<&'static str,&'static str>>{
  for sql in [SCHEMA,INDEX]{db.prepare(sql).run().await?;}
  let quote=field(snap,"quoteId");let version=field(snap,"pricingVersion");if quote.is_empty()||version.is_empty(){return Ok(Err("INVALID_QUOTE_PROOF"))}
  let report=snap.to_string();
@@ -58,7 +58,7 @@ async fn attach(db:&D1Database,id:&str,snap:&Value,now:&str)->Result<std::result
 }
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
  if req.method().to_string()!="POST"{return err(405,"METHOD_NOT_ALLOWED")}
- if !crate::hotel_http::fixture_enabled(env){return err(503,"PACKAGE_PREVIEW_DISABLED")}
+ if !crate::client_runtime::live(env) && !crate::hotel_http::fixture_enabled(env){return err(503,"PACKAGE_PREVIEW_DISABLED")}
  let path=req.path();let id=path.strip_prefix("/api/package/quote/commit/").unwrap_or("");
  let Ok(bookings)=env.d1("BOOKINGS_DB")else{return err(503,"BOOKING_DB_NOT_CONFIGURED")};
  let Ok(hotels)=env.d1("HOTELS_DB")else{return err(503,"HOTELS_DB_NOT_CONFIGURED")};

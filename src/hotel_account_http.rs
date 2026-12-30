@@ -28,7 +28,7 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response> {
     let is_login=path.ends_with("/login");
     let expected=if is_login {"POST"} else {"PUT"};
     if req.method().to_string()!=expected { let mut response=error(405,"METHOD_NOT_ALLOWED")?;response.headers_mut().set("allow",expected)?;return Ok(response); }
-    if crate::PRODUCTION_READY || env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1") {return error(503,"IDENTITY_PREVIEW_DISABLED");}
+    if !crate::client_runtime::identity(env) {return error(503,"IDENTITY_PREVIEW_DISABLED");}
     let ms=js_sys::Date::now(); let now=iso(ms)?;
     let storage=Storage::new(env);
     // Original profile endpoint authenticates before processing its body.

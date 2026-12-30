@@ -11,7 +11,7 @@ pub fn is_path(p:&str)->bool{p.starts_with("/api/package/public/id/")}
 fn setting(env:&Env,key:&str)->Option<String>{env.secret(key).ok().map(|v|v.to_string()).or_else(||env.var(key).ok().map(|v|v.to_string()))}
 pub async fn dispatch(req:&Request,env:&Env)->Result<Response>{
     if req.method()!=Method::Get{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","GET")?;return Ok(r);}
-    if env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return err(503,"IDENTITY_PREVIEW_DISABLED");}
+    if !crate::client_runtime::identity(env){return err(503,"IDENTITY_PREVIEW_DISABLED");}
     let Ok(db)=env.d1("HOTELS_DB")else{return err(503,"HOTELS_DB_NOT_CONFIGURED");};
     let path=req.path();let raw=path.strip_prefix("/api/package/public/id/").unwrap_or("");if !(6..=8).contains(&raw.len())||!raw.bytes().all(|b|b.is_ascii_digit()){return err(404,"NOT_FOUND");}
     let id=raw.parse::<u64>().unwrap_or(0);if id==0{return err(404,"IDENTITY_NOT_FOUND");}

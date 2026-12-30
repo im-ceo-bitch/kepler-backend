@@ -58,7 +58,7 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     let unconfigured=if sms{"SMS_DELIVERY_NOT_CONFIGURED"}else{"EMAIL_DELIVERY_NOT_CONFIGURED"};
     if req.method().to_string()!="POST"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
     let fixtures=env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
-    let live=PRODUCTION_READY&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
+    let live=(PRODUCTION_READY||crate::client_runtime::live(env))&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
     if !fixtures&&!live{return err(503,"IDENTITY_PREVIEW_DISABLED");}
     let header=req.headers().get("authorization")?.unwrap_or_default();let Some(token)=bearer(&header)else{return err(401,"ACCOUNT_SESSION_REQUIRED")};let th=sha256_hex(token);
     let storage=Storage::new(env);let now=iso(js_sys::Date::now())?;

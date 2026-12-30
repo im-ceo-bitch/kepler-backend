@@ -1,6 +1,5 @@
-//! Booking edits and Friends policy, independent of Worker runtime.
+//! Booking edits and financial-history safeguards, independent of Worker runtime.
 use serde_json::{json, Map, Value};
-use unicode_normalization::UnicodeNormalization;
 
 pub fn clean(v: &Value, max: usize) -> String {
     v.as_str().unwrap_or("").trim().chars().take(max).collect()
@@ -115,23 +114,6 @@ pub fn hotel_update(
     }] = snapshot.clone();
     snapshot
 }
-pub fn gift_code(v: &Value) -> Option<String> {
-    let code: String = clean(v, 40)
-        .nfkc()
-        .flat_map(char::to_uppercase)
-        .filter(|c| !c.is_whitespace())
-        .collect();
-    let bytes = code.as_bytes();
-    (bytes.len() == 14
-        && (bytes.starts_with(b"IUMF-") || bytes.starts_with(b"IUMG-"))
-        && bytes[5..]
-            .iter()
-            .all(|c| c.is_ascii_uppercase() || matches!(c, b'2'..=b'9')))
-    .then_some(code)
-}
-pub fn max_discount(total: f64) -> f64 {
-    total.max(0.).min(if total > 2000. { 200. } else { 100. })
-}
 pub fn paid_source(s: &str) -> bool {
     matches!(
         s.trim().replace('-', "_").to_uppercase().as_str(),
@@ -158,21 +140,37 @@ pub fn is_paid(source: &str, mirror: &str, payment: &str) -> bool {
         && !refunded(payment)
         && !matches!(payment.trim().to_lowercase().as_str(), "unpaid" | "failed")
 }
-pub fn summary(
-    id: &str,
-    total: f64,
-    confirmed: bool,
-    credits: f64,
-    balance: f64,
-    gifts: &[Value],
-) -> Value {
-    let gift: f64 = gifts
+// Historical entries are read only. An unconfirmed booking cannot be
+// erased after a settlement, a refund or a previously granted adjustment.
+pub const FINANCIAL_TABLES: &[&str] = &[
+    "booking_payment_receipts",
+    "booking_receipt_reviews_v3",
+    "booking_payment_reconciliation_v3",
+    "booking_cancellation_v3",
+    "booking_refunds_v3",
+    "booking_financial_close_v3",
+    "iumrah_friends_redemptions",
+    "iumrah_friends_credit_ledger",
+];
+pub fn preserve_financial_table(name: &str) -> bool {
+    FINANCIAL_TABLES
         .iter()
-        .filter_map(|v| v["discount_usd"].as_f64())
-        .sum();
-    let discount = gift + credits;
-    json!({"ok":true,"bookingID":id,"identityConfirmed":confirmed,"totalUsd":total,"maxDiscountUsd":max_discount(total),"giftDiscountUsd":gift,"creditAppliedUsd":credits,"totalDiscountUsd":discount,"remainingAllowanceUsd":(max_discount(total)-discount).max(0.),"payableUsd":(total-discount).max(0.),"availableCreditUsd":balance.max(0.),"appliedGifts":gifts.iter().map(|g|json!({"code":g["gift_token"],"discountUsd":g["discount_usd"],"rewardStatus":g["reward_status"]})).collect::<Vec<_>>()})
+        .any(|t| t.eq_ignore_ascii_case(name))
+        || name.to_ascii_lowercase().ends_with("_ledger")
 }
+pub fn has_paid_history(row: &Value) -> bool {
+    ["old_status", "new_status"]
+        .iter()
+        .filter_map(|k| row[*k].as_str())
+        .any(|v| {
+            paid_source(v)
+                || matches!(
+                    v.trim().to_ascii_lowercase().as_str(),
+                    "refund" | "refunded" | "chargeback"
+                )
+        })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -213,33 +211,35 @@ mod tests {
         assert!(!city_matches("madinah", "Makkah"));
     }
     #[test]
-    fn gifts_normalize() {
-        assert_eq!(
-            gift_code(&json!(" ｉｕｍｆ-ABC 234XYZ ")).as_deref(),
-            Some("IUMF-ABC234XYZ")
-        );
-        assert!(gift_code(&json!("IUMF-ABC234XY1")).is_none());
-    }
-    #[test]
-    fn reward_boundaries() {
-        assert_eq!(max_discount(49.0), 49.);
-        assert_eq!(max_discount(2000.), 100.);
-        assert_eq!(max_discount(2000.01), 200.);
+    fn paid_state_requires_both_sources() {
         assert!(!is_paid("PAID", "payment_pending", "paid"));
         assert!(!is_paid("COMPLETED", "completed", "refunded"));
         assert!(is_paid("DOCUMENTS_READY", "booking_confirmed", "paid"));
     }
     #[test]
-    fn summary_calculation() {
-        let s = summary(
-            "A",
-            2100.,
-            true,
-            100.,
-            200.,
-            &[json!({"gift_token":"X","discount_usd":100,"reward_status":"pending"})],
-        );
-        assert_eq!(s["remainingAllowanceUsd"], 0.);
-        assert_eq!(s["payableUsd"], 1900.);
+    fn past_payment_blocks_unconfirmed_erase_even_after_status_reset() {
+        assert!(has_paid_history(
+            &json!({"old_status":"booking_confirmed","new_status":"availability_check"})
+        ));
+        assert!(has_paid_history(&json!({"new_status":"refunded"})));
+        assert!(!has_paid_history(
+            &json!({"old_status":"new","new_status":"availability_check"})
+        ));
+        for table in FINANCIAL_TABLES {
+            assert!(preserve_financial_table(table))
+        }
+        assert!(preserve_financial_table("additional_LEDGER"));
+        assert!(!preserve_financial_table("booking_documents"));
+    }
+    #[test]
+    fn edits_preserve_already_recorded_payable_amounts() {
+        let mut p =
+            json!({"totalUsd":1100,"iumrahFriends":{"payableUsd":1000,"totalDiscountUsd":100}});
+        let old = p["iumrahFriends"].clone();
+        let edits = json!({"totalUsd":1,"iumrahFriends":{"payableUsd":0}});
+        contact(&mut p, &edits);
+        customization(&mut p, &edits);
+        assert_eq!(p["totalUsd"], 1100);
+        assert_eq!(p["iumrahFriends"], old);
     }
 }

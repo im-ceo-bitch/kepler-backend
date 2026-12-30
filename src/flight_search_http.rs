@@ -1,6 +1,6 @@
 //! Customer IGNAV search: original broad query, verified provider results,
 //! existing D1 cache/calendar/usage tables and an owned, renewable search lock.
-//! Live provider calls remain closed until the production rollout is approved.
+//! Standalone mode uses server credentials and never consumes fixture payloads.
 use crate::PRODUCTION_READY;
 use futures_util::future::{select,Either};
 use kepler_flight::{ignav,search_cache::{cached_response,search_identity}};
@@ -24,7 +24,7 @@ fn s(v:&str)->JsValue{JsValue::from_str(v)}
 fn field(v:&Value,key:&str)->JsValue{v[key].as_str().map_or(JsValue::NULL,s)}
 fn str_field<'a>(v:&'a Value,key:&str)->&'a str{v[key].as_str().unwrap_or("")}
 fn error(status:u16,code:&str)->Result<Response>{Ok(Response::from_json(&json!({"ok":false,"error":code}))?.with_status(status))}
-fn upstream_error(status:u16)->Result<Response>{let retryable=matches!(status,0|424|503);Ok(Response::from_json(&json!({"ok":false,"error":"FLIGHT_SEARCH_UPSTREAM_FAILED","retryable":retryable,"upstream_status":if status==0{Value::Null}else{json!(status)}}))?.with_status(if retryable{503}else{502}))}
+pub(crate) fn upstream_error(status:u16)->Result<Response>{let retryable=matches!(status,0|424|503);Ok(Response::from_json(&json!({"ok":false,"error":"FLIGHT_SEARCH_UPSTREAM_FAILED","retryable":retryable,"upstream_status":if status==0{Value::Null}else{json!(status)}}))?.with_status(if retryable{503}else{502}))}
 fn iso(ms:f64)->Result<String>{js_sys::Date::new(&JsValue::from_f64(ms)).to_iso_string().as_string().ok_or_else(||worker::Error::RustError("clock unavailable".into()))}
 struct Search {identity:String,key:String,body:Value}
 impl Search {
@@ -55,7 +55,7 @@ async fn renew(db:&D1Database,key:&str,expiry:&mut String)->Result<bool>{
     let row=db.prepare(RENEW).bind(&[s(&next),s(key),s(expiry),s(&now)])?.first::<Value>(None).await?;
     if let Some(value)=row.and_then(|r|r["expires_at"].as_str().map(str::to_owned)){*expiry=value;Ok(true)}else{Ok(false)}
 }
-async fn usage(db:&D1Database,observed:&str)->Result<()> {
+pub(crate) async fn usage(db:&D1Database,observed:&str)->Result<()> {
     db.prepare(USAGE).bind(&[s(&observed[..7]),s(observed)])?.run().await?;Ok(())
 }
 async fn store(db:&D1Database,search:&Search,payload:&Value,observed:&str)->Result<()> {
@@ -73,13 +73,22 @@ async fn store(db:&D1Database,search:&Search,payload:&Value,observed:&str)->Resu
 
 // Transport errors are mapped to the original upstream status/retryable shape.
 // No API key or provider body is logged, redirected or returned.
-async fn fetch_once(key:&str,body:&str)->std::result::Result<(u16,Value),u16>{
-    fn make_request(key:&str,body:&str)->Result<Request>{
+pub(super) async fn fetch_once(key:&str,body:&str,monitor:bool)->std::result::Result<(u16,Value),u16>{
+    fetch_endpoint(key,body,if monitor{FareEndpoint::OneWay}else{FareEndpoint::Search}).await
+}
+pub(crate) enum FareEndpoint { Search, OneWay, RoundTrip }
+pub(crate) async fn fetch_endpoint(key:&str,body:&str,endpoint:FareEndpoint)->std::result::Result<(u16,Value),u16>{
+    fn make_request(key:&str,body:&str,endpoint:FareEndpoint)->Result<Request>{
         let headers=Headers::new();headers.set("content-type","application/json")?;headers.set("accept","application/json")?;headers.set("x-api-key",key)?;
         let mut init=RequestInit::new();init.with_method(Method::Post).with_headers(headers).with_redirect(RequestRedirect::Error).with_body(Some(s(body)));
-        Request::new_with_init("https://ignav.com/api/fares/search",&init)
+        let url=match endpoint{
+            FareEndpoint::OneWay=>"https://ignav.com/api/fares/one-way",
+            FareEndpoint::RoundTrip=>"https://ignav.com/api/fares/round-trip",
+            FareEndpoint::Search=>"https://ignav.com/api/fares/search",
+        };
+        Request::new_with_init(url,&init)
     }
-    let request=make_request(key,body).map_err(|_|0u16)?;
+    let request=make_request(key,body,endpoint).map_err(|_|0u16)?;
     let controller=AbortController::default();let signal=controller.signal();
     let work=Box::pin(async{
         let mut response=Fetch::Request(request).send_with_signal(&signal).await.map_err(|_|0u16)?;
@@ -100,7 +109,7 @@ async fn fetch_ignav(db:&D1Database,search:&Search,key:&str,lease:&mut String)->
         // Renew the legacy 35 s lease before every 20 s provider attempt;
         // a previous owner's finally block cannot delete this lease.
         if !renew(db,&search.key,lease).await.unwrap_or(false){return Err(0);}
-        let status=match fetch_once(key,&search.identity).await{
+        let status=match fetch_once(key,&search.identity,false).await{
             Ok((status,value)) if (200..300).contains(&status)=>return Ok(value),
             Ok((status,_))=>status,Err(status)=>status,
         };
@@ -126,8 +135,8 @@ async fn run_locked(db:&D1Database,search:&Search,key:&str,fixture:Option<&Value
 }
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     if req.method().to_string()!="POST"{let mut r=error(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
-    let fixtures=!PRODUCTION_READY&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
-    let live=PRODUCTION_READY&&env.var("KEPLER_FLIGHT_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
+    let fixtures=!crate::client_runtime::live(env)&&!PRODUCTION_READY&&env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
+    let live=crate::client_runtime::live(env);
     let key=if live{env.secret("IGNAV_API_KEY").ok().map(|v|v.to_string().trim().to_owned()).unwrap_or_default()}else{String::new()};
     if !fixtures&&key.is_empty(){return error(503,"FLIGHT_PROVIDER_NOT_CONFIGURED");}
     if req.headers().get("content-length")?.and_then(|v|v.parse::<usize>().ok()).is_some_and(|n|n>16384){return error(413,"REQUEST_TOO_LARGE");}
