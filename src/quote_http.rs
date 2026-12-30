@@ -48,7 +48,7 @@ async fn avia(env:&Env,id:&str,pax:u64,now:&str)->std::result::Result<(Value,Val
  let back=if a.mode=="ow"{vec![]}else if a.mode=="rt"{crate::aviasales_http::quote_rows(env,&a.lookup(true)).await.unwrap_or_default()}else{crate::aviasales_http::quote_rows(env,&a.lookup(true)).await?};
  flight::avia(id,&a,&rows,&back,pax,now)
 }
-async fn resolve_flight(env:&Env,db:&D1Database,raw:&Value,id:&str,legs:&[Value],tr:&Value,now:&str,ms:i64)->std::result::Result<(Value,Value),&'static str>{
+pub(crate) async fn resolve_flight(env:&Env,db:&D1Database,raw:&Value,id:&str,legs:&[Value],tr:&Value,now:&str,ms:i64)->std::result::Result<(Value,Value),&'static str>{
  let a=tr["adults"].as_u64().unwrap();let c=tr["children"].as_u64().unwrap();let i=tr["infants"].as_u64().unwrap();let pax=a+c+i;
  if id.starts_with("curated:"){return curated(db,id,pax,now,ms).await}
  if id.starts_with("aviasales:"){
@@ -127,7 +127,7 @@ async fn calculate(req:&Request,env:&Env,raw:&Value)->std::result::Result<Value,
  let variant=b"89ab"[(random.as_bytes()[16] as usize)%4] as char;
  let quoteid=format!("server-{}-{}-4{}-{}{}-{}",&random[..8],&random[8..12],&random[13..16],variant,&random[17..20],&random[20..32]);
  let result=kepler_pricing::calculate(&input,false,&quoteid)?;let mut snapshot=result["snapshot"].clone();
- snapshot["bookingContract"]=json!({"legs":legs,"schedule":schedule,"makkahRoomId":h.room,"madinahRoomId":m.as_ref().and_then(|v|v.room.as_deref())});
+ snapshot["bookingContract"]=json!({"stayPlan":plan,"stayPolicy":policy,"legs":legs,"schedule":schedule,"makkahRoomId":h.room,"madinahRoomId":m.as_ref().and_then(|v|v.room.as_deref())});
  if supplier.is_object(){
   snapshot["nuiteeRooms"]=supplier["rooms"].clone();snapshot["bookingAllowed"]=supplier["bookingAllowed"].clone();snapshot["supplierMode"]=supplier["supplierMode"].clone();snapshot["supplierReservationConfirmed"]=json!(false);
   if supplier["supplierMode"]=="sandbox"{if let Some(components)=snapshot["components"].as_array_mut(){for c in components{if matches!(t(c,"code"),"makkah_hotel"|"madinah_hotel"){c["label"]=json!(format!("{} · Sandbox",t(c,"label")));}}}}
@@ -142,7 +142,7 @@ async fn calculate(req:&Request,env:&Env,raw:&Value)->std::result::Result<Value,
 }
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
  if req.method().to_string()!="POST"{return err(405,"METHOD_NOT_ALLOWED")}
- if !crate::hotel_http::fixture_enabled(env){return err(503,"PACKAGE_PREVIEW_DISABLED")}
+ if !crate::client_runtime::live(env) && !crate::hotel_http::fixture_enabled(env){return err(503,"PACKAGE_PREVIEW_DISABLED")}
  let bytes=req.bytes().await?;if bytes.len()>262144{return err(413,"REQUEST_TOO_LARGE")}
  let Ok(raw)=serde_json::from_slice::<Value>(&bytes)else{return err(400,"INVALID_JSON")};
  match calculate(&req,env,&raw).await{Ok(q)=>Response::from_json(&json!({"ok":true,"quote":q})),Err(e)=>failure(e)}

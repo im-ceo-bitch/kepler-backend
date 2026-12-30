@@ -1,4 +1,8 @@
 //! Trusted D1 hotel price selection and public projection. No supplier network calls.
+pub mod localization;
+pub mod storefront;
+pub mod nuitee;
+pub mod directory;
 use serde_json::{json,Value};
 use std::collections::BTreeSet;
 pub fn city(raw:&str)->Option<&'static str>{match raw.trim().to_lowercase().as_str(){"makkah"|"mecca"|"makka"=>Some("Makkah"),"madinah"|"medina"|"madina"|"medinah"|"al madinah"|"al medina"|"al madina"|"al medinah"|"madinah al munawwarah"|"medina al munawwarah"|"madina al munawwarah"|"al madinah al munawwarah"|"al medina al munawwarah"|"al madina al munawwarah"=>Some("Madinah"),_=>None}}

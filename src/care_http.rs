@@ -109,25 +109,28 @@ async fn schema(db: &D1Database) -> Result<()> {
     }
     Ok(())
 }
-pub(crate) async fn staff(req: &Request, env: &Env) -> Result<bool> {
+pub(crate) async fn staff_actor(req: &Request, env: &Env) -> Result<Option<String>> {
     let Some(token) = cookie(
         &req.headers().get("cookie")?.unwrap_or_default(),
         STAFF_COOKIE,
     ) else {
-        return Ok(false);
+        return Ok(None);
     };
     let secret = crate::staff_login_http::setting(env, "IUMRAH_SESSION_SECRET");
     let Some(claims) = verify_staff_token(&token, &secret, (js_sys::Date::now() / 1000.) as u64)
     else {
-        return Ok(false);
+        return Ok(None);
     };
     if !crate::business_http::authorized(req, env, &token).await? {
-        return Ok(false);
+        return Ok(None);
     }
     Ok(staff_version_matches(
         &claims,
         crate::storage::Storage::new(env).staff_version().await?,
-    ))
+    ).then_some(claims.sub))
+}
+pub(crate) async fn staff(req: &Request, env: &Env) -> Result<bool> {
+    Ok(staff_actor(req, env).await?.is_some())
 }
 async fn body(req: &mut Request) -> Result<Option<Value>> {
     let bytes = req.bytes().await?;
@@ -137,7 +140,7 @@ async fn body(req: &mut Request) -> Result<Option<Value>> {
     Ok(serde_json::from_slice(&bytes).ok())
 }
 pub async fn dispatch(mut req: Request, env: &Env) -> Result<Response> {
-    if env
+    if !crate::client_runtime::live(env) && !crate::package_admin::live(env) && env
         .var("KEPLER_CARE_FIXTURE_MODE")
         .ok()
         .map(|v| v.to_string())

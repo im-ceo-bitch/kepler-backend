@@ -104,7 +104,7 @@ async fn client_esims(env:&Env,db:&D1Database,id:&str)->Result<Vec<Value>>{
         let last=js_sys::Date::parse(text(&row["last_usage_sync_at"]));let stale=!last.is_finite()||js_sys::Date::now()-last>=60_000.0;
         // Real provider credentials must not be used by the isolated Stage 06
         // fixture runner. The complete transport is present for later cutover.
-        let row=if crate::PRODUCTION_READY&&!access.is_empty()&&(provider.is_empty()||provider=="esim_access")&&nonempty(&row["iccid"]).is_some()&&stale{sync_esim(db,&row,&access).await.unwrap_or(row)}else{row};
+        let row=if crate::client_runtime::live(env)&&!access.is_empty()&&(provider.is_empty()||provider=="esim_access")&&nonempty(&row["iccid"]).is_some()&&stale{sync_esim(db,&row,&access).await.unwrap_or(row)}else{row};
         result.push(map_esim(&row));
     }
     Ok(result)
@@ -123,7 +123,7 @@ async fn client_detail(env:&Env,db:&D1Database,id:&str,trip:Value)->Result<Value
 pub fn is_path(path:&str)->bool{path=="/api/catalog/hotels/client/trips"||path.strip_prefix("/api/catalog/hotels/client/trips/").is_some_and(|p|!p.is_empty()&&!p.contains('/'))}
 pub async fn dispatch(req:&Request,env:&Env)->Result<Response>{
     if req.method().to_string()!="GET"{let mut r=error(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","GET")?;return Ok(r);}
-    if crate::PRODUCTION_READY||env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return error(503,"IDENTITY_PREVIEW_DISABLED");}
+    if !crate::client_runtime::identity(env){return error(503,"IDENTITY_PREVIEW_DISABLED");}
     let storage=Storage::new(env);let db=storage.hotels()?;let now=now()?;
     let auth=req.headers().get("authorization")?.unwrap_or_default();let account=if let Some(token)=bearer(&auth){storage.account(&sha256_hex(token),&now).await?}else{None};
     let path=req.path();

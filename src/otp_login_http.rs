@@ -52,7 +52,7 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     let missing=if sms{"PHONE_ACCOUNT_NOT_FOUND"}else{"EMAIL_ACCOUNT_NOT_FOUND"};
     if req.method().to_string()!="POST"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
     let fixtures=env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
-    let live=PRODUCTION_READY&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
+    let live=(PRODUCTION_READY||crate::client_runtime::live(env))&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
     if !fixtures&&!live{return err(503,"IDENTITY_PREVIEW_DISABLED");}
     if req.headers().get("content-length")?.and_then(|v|v.parse::<usize>().ok()).is_some_and(|v|v>16384){return err(413,"REQUEST_TOO_LARGE");}
     let bytes=req.bytes().await?;if bytes.len()>16384{return err(413,"REQUEST_TOO_LARGE");}

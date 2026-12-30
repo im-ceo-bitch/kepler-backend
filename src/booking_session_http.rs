@@ -28,7 +28,7 @@ fn iso(ms:f64)->Result<String>{js_sys::Date::new(&JsValue::from_f64(ms)).to_iso_
 fn owner(v:Option<Value>)->Option<u64>{v.and_then(|v|v["pilgrim_id"].as_u64()).filter(|p|*p>0)}
 pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
  if req.method().to_string()!="POST"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
- if env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return err(503,"IDENTITY_PREVIEW_DISABLED");}
+ if !crate::client_runtime::identity(env){return err(503,"IDENTITY_PREVIEW_DISABLED");}
  if req.headers().get("content-length")?.and_then(|v|v.parse::<usize>().ok()).is_some_and(|v|v>16384){return err(413,"REQUEST_TOO_LARGE");}let bytes=req.bytes().await?;if bytes.len()>16384{return err(413,"REQUEST_TOO_LARGE");}let body=serde_json::from_slice::<Value>(&bytes).unwrap_or(Value::Null);
  let booking=clean(body["bookingID"].as_str().unwrap_or(""),80);let db=env.d1("HOTELS_DB")?;let context=match reg::booking_owner(&req,env,&db,&booking).await?{Ok(id)=>id,Err((status,message))=>return err(status,message)};
  let proof=body["verificationToken"].as_str().unwrap_or("");let channel=body["channel"].as_str().unwrap_or("");if proof.len()!=64||!proof.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))||!matches!(channel,"email"|"sms"){return err(403,"BOOKING_PROOF_INVALID");}

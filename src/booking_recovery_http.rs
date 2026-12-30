@@ -89,18 +89,11 @@ pub async fn read(db: &D1Database, sql: &str, id: &str, hash: &str) -> Result<Op
         .first::<Value>(None)
         .await
 }
-pub fn fixture(env: &Env) -> bool {
-    env.var("KEPLER_IDENTITY_FIXTURE_MODE")
-        .ok()
-        .map(|v| v.to_string())
-        .as_deref()
-        == Some("local-fixtures-v1")
-}
 pub async fn dispatch(mut req: Request, env: &Env) -> Result<Response> {
     if req.method().to_string() != "POST" {
         return err(405, "METHOD_NOT_ALLOWED");
     }
-    if !fixture(env) {
+    if !crate::client_runtime::identity(env) {
         return err(503, "IDENTITY_PREVIEW_DISABLED");
     }
     let (Ok(db), Ok(bookings)) = (env.d1("HOTELS_DB"), env.d1("BOOKINGS_DB")) else {

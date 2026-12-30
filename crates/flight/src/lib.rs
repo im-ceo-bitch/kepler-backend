@@ -1,6 +1,8 @@
 //! Flight domain rules migrated from the unified Package Engine and FlightHub.
 //! No fabricated telemetry, provider calls or destructive maintenance.
+pub mod sweep;
 pub mod search_cache;
+pub mod airports;
 pub mod aviasales;
 pub mod ignav;
 pub mod hub_public;

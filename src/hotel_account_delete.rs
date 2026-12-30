@@ -1,5 +1,4 @@
-//! Account erasure from HotelsWorker handleClientAccount. The old cross-store
-//! operation is not atomic with R2; this route is restricted to local fixtures.
+//! Account removal with durable post-commit cleanup for R2.
 use crate::storage::Storage;
 use kepler_identity::{bearer,sha256_hex};
 use serde_json::{json,Value};
@@ -27,7 +26,7 @@ fn guard(financial_checks:&[String])->String{
 
 pub async fn dispatch(req:&Request,env:&Env)->Result<Response>{
  if req.method().to_string()!="DELETE"{return err(405,"METHOD_NOT_ALLOWED");}
- if crate::PRODUCTION_READY||env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return err(503,"IDENTITY_PREVIEW_DISABLED");}
+ if !crate::client_runtime::identity(env){return err(503,"IDENTITY_PREVIEW_DISABLED");}
  let header=req.headers().get("authorization")?.unwrap_or_default();let Some(token)=bearer(&header)else{return err(401,"ACCOUNT_AUTH_REQUIRED")};
  let hash=sha256_hex(token);let storage=Storage::new(env);let Some(p)=storage.account(&hash,&now()?).await?else{return err(401,"ACCOUNT_SESSION_EXPIRED")};let id=p.id;let db=storage.hotels()?;
  if db.prepare(HAS_TRIPS).bind(&[n(id)])?.first::<Value>(None).await?.is_some(){return err(409,"ACCOUNT_HAS_TRIPS");}
@@ -49,15 +48,12 @@ pub async fn dispatch(req:&Request,env:&Env)->Result<Response>{
  if db.prepare(SECURITY).bind(&[n(id)])?.first::<Value>(None).await?.is_some(){return err(409,"ACCOUNT_SECURITY_REVIEW_REQUIRED");}
  let key=format!("care-pilgrim:{id}");let account_key=format!("account:{id:08}");
  let attachments=db.prepare(ATTACHMENTS).bind(&[s(&key),s(&account_key)])?.all().await?.results::<Value>()?;
- // The old API deletes R2 before D1. No real bucket may be bound to this
- // preview. Retain this ordering for parity; production requires a reviewed
- // cross-store retention/compensation strategy before this can be enabled.
- if !attachments.is_empty(){
-  let Ok(bucket)=storage.hotel_media()else{return err(503,"DOCUMENT_STORAGE_NOT_CONFIGURED")};
-  for attachment in attachments {let Some(object_key)=attachment["object_key"].as_str().filter(|v|!v.is_empty())else{return err(503,"DOCUMENT_STORAGE_NOT_CONFIGURED")};bucket.delete(object_key).await?;}
- }
+ if !attachments.is_empty() && storage.hotel_media().is_err() {return err(503,"DOCUMENT_STORAGE_NOT_CONFIGURED")}
  let now=now()?;let guard=guard(&financial_checks);
  let mut batch=Vec::new();
+ if crate::client_runtime::live(env) {
+     batch.push(db.prepare(format!("INSERT OR IGNORE INTO ios_deleted_chat_objects(object_key,queued_at) SELECT object_key,?3 FROM business_chat_attachments WHERE booking_id IN (?4,?5) AND object_key<>'' AND {guard}")).bind(&[n(id),s(&hash),s(&now),s(&key),s(&account_key)])?);
+ }
  for table in ["business_chat_messages","business_chat_attachments","business_chat_threads"] {
   batch.push(db.prepare(format!("DELETE FROM {table} WHERE booking_id IN (?4,?5) AND {guard}")).bind(&[n(id),s(&hash),s(&now),s(&key),s(&account_key)])?);
  }
@@ -68,5 +64,20 @@ pub async fn dispatch(req:&Request,env:&Env)->Result<Response>{
  let results=db.batch(batch).await?;
  let deleted=results.last().ok_or_else(||worker::Error::RustError("missing deletion result".into()))?.results::<Value>()?;
  if deleted.len()!=1{return err(409,"ACCOUNT_DELETE_CONFLICT");}
+ if crate::client_runtime::live(env) && !attachments.is_empty() {let _=drain(env).await;}
  Response::from_json(&json!({"ok":true}))
+}
+
+pub async fn drain(env:&Env)->Result<()>{
+ let db=env.d1("HOTELS_DB")?;
+ let rows=db.prepare("SELECT object_key FROM ios_deleted_chat_objects o WHERE NOT EXISTS (SELECT 1 FROM business_chat_attachments a WHERE a.object_key=o.object_key) ORDER BY queued_at LIMIT 24").all().await?.results::<Value>()?;
+ if rows.is_empty(){return Ok(())}
+ let bucket=env.bucket("HOTELS_MEDIA")?;
+ for row in rows{
+  let Some(path)=row["object_key"].as_str()else{continue};
+  if !path.starts_with("chat/")||path.contains(".."){continue}
+  bucket.delete(path).await?;
+  db.prepare("DELETE FROM ios_deleted_chat_objects WHERE object_key=?").bind(&[s(path)])?.run().await?;
+ }
+ Ok(())
 }

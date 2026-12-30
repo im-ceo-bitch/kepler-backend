@@ -1,5 +1,6 @@
 //! Customer fare normalization, ported from ignav-flights.ts and flight-cache.ts.
 //! Only verified, temporally consistent provider itineraries are returned.
+pub mod curation;
 use crate::{flight_expired, valid_airport};
 use chrono::{DateTime, NaiveDateTime, SecondsFormat, TimeZone, Utc};
 use chrono_tz::Tz;
@@ -89,10 +90,13 @@ fn normalize_leg(v:&Value,expected:&Value,cabin:&str)->Option<Value>{
     Some(json!({"airline":airline,"flight_number":flight,"airline_code":first["marketing_carrier_code"],"origin":expected["origin"],"destination":expected["destination"],
         "departure_at":dep,"arrival_at":arr,"duration_minutes":numeric(duration),"stops":segments.len()-1,"cabin_class":cabin,"segments":segments}))
 }
-fn normalize_itinerary(v:&Value,body:&Value,observed:&str,index:usize,now_ms:i64)->Option<Value>{
+#[derive(Clone, Copy, PartialEq)]
+enum Audience { Customer, Staff }
+fn normalize_itinerary(v:&Value,body:&Value,observed:&str,index:usize,now_ms:i64,audience:Audience)->Option<Value>{
     let amount=v["price"]["amount"].as_f64().filter(|n|n.is_finite()&&*n>0.0)?;
     let status=raw_string(&v["price"]["status"]);
-    if status.to_lowercase()!="verified"{return None;}
+    if audience==Audience::Customer && !status.eq_ignore_ascii_case("verified"){return None;}
+    let status=if status.is_empty(){"unverified".to_string()}else{status};
     let currency=raw_string(&v["price"]["currency"]).to_uppercase();if !code(&currency,3,true){return None;}
     let id=v["ignav_id"].as_str().filter(|s|(1..=160).contains(&s.encode_utf16().count())).map(str::to_owned)
         .unwrap_or_else(||format!("fallback-{}-{}",observed.chars().filter(char::is_ascii_digit).collect::<String>(),index+1));
@@ -108,7 +112,7 @@ pub fn response(body:&Value,upstream:&Value,observed:&str,now_ms:i64)->Option<Va
     let mut items=Vec::new();
     if !upstream["itineraries"].is_null(){
         let raw=upstream["itineraries"].as_array()?;
-        for (i,value) in raw.iter().enumerate(){if let Some(item)=normalize_itinerary(value,body,observed,i,now_ms){items.push(item);}}
+        for (i,value) in raw.iter().enumerate(){if let Some(item)=normalize_itinerary(value,body,observed,i,now_ms,Audience::Customer){items.push(item);}}
     }
     Some(json!({"ok":true,"source":"ignav","observed_at":observed,"legs":body["legs"],"itineraries":items,"cache":{"status":"miss","cached_at":observed,"fresh_until":null,"provider_observed_at":observed}}))
 }

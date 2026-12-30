@@ -74,9 +74,17 @@ def stop_group(proc):
 
 
 @contextlib.contextmanager
-def local_worker(root, config, state, env, port, log_path, timeout=120):
+def local_worker(root, config, state, env, port, log_path, timeout=120, *, client=False, admin=False):
     root, log_path = Path(root), Path(log_path)
     base = f'http://127.0.0.1:{port}'
+    if admin and client:
+        raise ValueError("Only one runtime is allowed at a time")
+    probe = "/__kepler/health"
+    expected = None
+    if admin:
+        probe, expected = "/__kepler/package-admin/health", {"scope": "package-admin", "ok": True}
+    elif client:
+        probe, expected = "/__kepler/customer/health", {"scope": "rust-client", "ok": True, "schema": True}
     stage = int((root / 'STAGE').read_text().strip())
     revision = os.environ.get('GITHUB_SHA', 'local')
     with log_path.open('w') as log:
@@ -90,9 +98,10 @@ def local_worker(root, config, state, env, port, log_path, timeout=120):
                 if proc.poll() is not None:
                     raise RuntimeError(f'local workerd exited ({proc.returncode}) before ready')
                 try:
-                    with open_local(urllib.request.Request(base + '/__kepler/health'), timeout=2) as response:
+                    with open_local(urllib.request.Request(base + probe), timeout=2) as response:
                         if response.status == 200:
-                            if not expected_health(json.load(response), stage, revision):
+                            data = json.load(response)
+                            if not (data == expected if expected else expected_health(data, stage, revision)):
                                 raise RuntimeError('Local server returned a different release identity')
                             break
                 except (OSError, ValueError):

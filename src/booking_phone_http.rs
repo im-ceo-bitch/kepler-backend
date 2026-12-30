@@ -23,7 +23,7 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
  let path=req.path();let status=path.ends_with("/status");let start=path.ends_with("/start");let expected=if status{"GET"}else{"POST"};
  if req.method().to_string()!=expected{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow",expected)?;return Ok(r);}
  let fixtures=env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
- let live=PRODUCTION_READY&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
+ let live=(PRODUCTION_READY||crate::client_runtime::live(env))&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1");
  if !fixtures&&!live{return err(503,"IDENTITY_PREVIEW_DISABLED");}
  let body=if status{Value::Null}else{if req.headers().get("content-length")?.and_then(|v|v.parse::<usize>().ok()).is_some_and(|v|v>16384){return err(413,"REQUEST_TOO_LARGE");}let bytes=req.bytes().await?;if bytes.len()>16384{return err(413,"REQUEST_TOO_LARGE");}serde_json::from_slice::<Value>(&bytes).unwrap_or(Value::Null)};
  let booking=if status{clean(&req.url()?.query_pairs().find(|(k,_)|k=="bookingID").map(|(_,v)|v.into_owned()).unwrap_or_default(),80)}else{text(&body,"bookingID",80)};

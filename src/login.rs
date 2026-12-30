@@ -31,7 +31,7 @@ fn random()->Result<String>{random_token().ok_or_else(||worker::Error::RustError
 pub async fn login(mut req:Request,env:&Env)->Result<Response>{
     if req.method().to_string()!="POST" {let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
     let native=crate::native_business_release::active(env);
-    if !native && env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return err(503,"IDENTITY_PREVIEW_DISABLED");}
+    if !native && !crate::client_runtime::identity(env){return err(503,"IDENTITY_PREVIEW_DISABLED");}
     if native && !crate::native_business_release::origin_allowed(&req)?{return err(403,"ORIGIN_NOT_ALLOWED");}
     // Bounded request; native admission is checked before WebCrypto.
     if req.headers().get("content-length")?.and_then(|s|s.parse::<usize>().ok()).is_some_and(|n|n>16384){return err(413,"REQUEST_TOO_LARGE");}

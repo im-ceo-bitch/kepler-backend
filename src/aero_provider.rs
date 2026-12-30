@@ -1,5 +1,4 @@
-//! Rust AeroDataBox transport. Dormant until the production gate and a separate
-//! provider rollout switch are both approved. Never run during fixture CI.
+//! AeroDataBox transport with separate daily budgets and provider cooldowns.
 use std::time::Duration;
 use futures_util::future::{select,Either};
 use kepler_flight::{daily_limit,provider_cooldown,DetailQuery,QUOTA_RESERVE,QUOTA_COOLDOWN};
@@ -54,8 +53,7 @@ async fn fetch_provider(q:&DetailQuery,c:&Credential,timeout:u64)->Result<Provid
 /// No credential values, provider URLs or errors are logged or returned.
 /// D1 ledger names/keys match the unified legacy engine, to prevent duplicate budgets.
 pub async fn request_detail(env:&Env,q:&DetailQuery)->std::result::Result<Value,&'static str>{
-    // Double gate: current code cannot send paid requests even if env is misconfigured.
-    if !crate::PRODUCTION_READY||env.var("KEPLER_FLIGHT_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("live-v1"){return Err("not_configured");}
+    if !crate::client_runtime::live(env){return Err("not_configured");}
     let credentials=credentials(env);if credentials.is_empty(){return Err("not_configured");}
     let db=env.d1("HOTELS_DB").map_err(|_|"not_configured")?;
     let deadline=js_sys::Date::now()+12000.0;let mut reason="quota_exhausted";

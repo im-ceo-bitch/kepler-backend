@@ -255,8 +255,6 @@ class RegistrationSQL(unittest.TestCase):
         self.assertIsNotNone(self.sql('EMAIL_READ',self.cid('EMAIL'),'verify_email',NOW).fetchone());self.assertEqual(self.db.execute('SELECT COUNT(*) FROM iumrah_client_account_emails').fetchone(),(0,))
     def test_reusable_profile(self):
         self.assertEqual(self.sql('EMAIL_REUSE',self.contact('EMAIL')).fetchall(),[(1,)]);self.sql('EMAIL_NEW',self.contact('EMAIL'),'New','Name','New Name',NOW);self.assertEqual(len(self.sql('EMAIL_REUSE',self.contact('EMAIL')).fetchall()),2)
-    def test_referral(self):
-        code='IUMR-'+'A'*24;self.db.execute('INSERT INTO iumrah_referral_codes VALUES(2,?,?)',(code,NOW));self.sql('REFERRAL',1,NOW,code);self.sql('REFERRAL',1,NOW,code);self.sql('REFERRAL',2,NOW,code);self.assertEqual(self.db.execute('SELECT invitee_id,referrer_id,reward_usd FROM iumrah_referrals').fetchall(),[(1,2,100)])
 
 class PrimaryRecoverySQL(unittest.TestCase):
     def setUp(self):

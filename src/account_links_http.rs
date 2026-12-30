@@ -18,7 +18,7 @@ pub async fn dispatch(req:&Request,env:&Env)->Result<Response>{
     let card=path.ends_with("/public-card");
     let expected=if card{"GET"}else{"POST"};
     if req.method().to_string()!=expected{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow",expected)?;return Ok(r);}
-    if env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){return err(503,"IDENTITY_PREVIEW_DISABLED");}
+    if !crate::client_runtime::identity(env){return err(503,"IDENTITY_PREVIEW_DISABLED");}
     let header=req.headers().get("authorization")?.unwrap_or_default();
     let Some(token)=bearer(&header)else{return err(401,"ACCOUNT_SESSION_REQUIRED")};
     let hash=sha256_hex(token);

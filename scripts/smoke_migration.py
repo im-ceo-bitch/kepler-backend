@@ -23,8 +23,6 @@ def main():
 INSERT INTO pilgrims(id,first_name,last_name) VALUES(42,'Fixture','Owner'),(43,'Fixture','Friend');
 INSERT INTO pilgrim_trips(id,booking_id,booking_number,pilgrim_id,status) VALUES('itinerary','{booking}',12345,42,'ready_to_travel'),('reward','IUM-2026-GIFT234',12346,42,'payment_pending'),('editable','IUM-2026-EDIT234',12347,42,'availability_check');
 INSERT INTO iumrah_identity_confirmations(id,booking_id,identity_fingerprint,status,created_at,updated_at) VALUES('identity','IUM-2026-GIFT234','fixture-fingerprint','confirmed','2026-01-01','2026-01-01');
-INSERT INTO iumrah_friends_credit_ledger VALUES('opening',42,200,'fixture','fixture-opening',NULL,'2026-01-01');
-INSERT INTO iumrah_friends_gifts(id,gift_token,referrer_pilgrim_id,position,created_at) VALUES('gift','IUMG-ABC234XYZ',43,1,'2026-01-01');
 INSERT INTO hotels(id,slug,name,city,stars,status) VALUES('fixture-hotel','fixture-hotel','Fixture Hotel','Makkah',5,'published');
 INSERT INTO hotel_room_categories(id,hotel_id,category,display_name,max_guests,bed_configuration,position) VALUES('fixture-hotel:DOUBLE','fixture-hotel','DOUBLE','Double Room',2,'1 King Bed',1);
 """
@@ -81,15 +79,16 @@ INSERT INTO bookings(id,access_token_hash,status,created_at,updated_at,lang,plan
                 req('POST',recovery,403,{'bookingNumber':12345,'verificationToken':bad,'channel':'email'})
                 req('POST',recovery,403,{'bookingNumber':12345,'verificationToken':proof2,'channel':'email'})
                 req('POST',recovery,400,{'bookingNumber':'x','verificationToken':proof2,'channel':'email'})
-                aasa,_=req('GET','/.well-known/apple-app-site-association',200);assert len(aasa['applinks']['details'][0]['components'])==8
+                aasa,_=req('GET','/.well-known/apple-app-site-association',200)
+                components=aasa['applinks']['details'][0]['components']
+                assert len(components)==8 and {v['/'] for v in components}=={'/connect','/api/offers','/offer/*','/flights/package/*','/booking/*','/h/*','/hotel/*'}
+                assert components[1].get('exclude') is True and components[1].get('?')=={'preview':'1'}
                 logo,headers=req('GET','/api/package/email-brand/logo.png',200,raw=True);assert logo[:8]==b'\x89PNG\r\n\x1a\n' and headers.get('Content-Type',headers.get('content-type'))=='image/png'
                 page,_=req('GET','/h/test%22token',200,raw=True);assert b'iumrahapp://hotel/test%22token' in page
                 page,_=req('GET','/booking/'+booking,200,raw=True);assert primary.encode() not in page and b'iumrah://widget/booking/' in page
-                # Booking mutations and Friends, with real D1 operations.
+                # Booking mutations, with real D1 operations.
                 editable='/api/package/booking/IUM-2026-EDIT234';reward='/api/package/booking/IUM-2026-GIFT234'
                 booking_auth={'X-Booking-Token':primary};account={'Authorization':'Bearer account-session-token'}
-                other={'Authorization':'Bearer other-account-token'}
-                device={**account,'X-Iumrah-Device-Id':'fixture-installation-42','X-Iumrah-Device-Secret':'abcdefghijklmnopqrstuvwxyz012345'}
                 req('PATCH',editable+'/contact',404,{'telegram':'@a'})
                 req('PATCH',editable+'/contact',200,{'telegram':'@a','whatsapp':'+123'},booking_auth)
                 changed,_=req('PATCH',editable+'/customization',200,{'esim':False,'ziyaratMadinah':True},account)
@@ -99,21 +98,10 @@ INSERT INTO bookings(id,access_token_hash,status,created_at,updated_at,lang,plan
                 assert changed['hotelSelection']['roomName']=='Double Room'
                 req('PATCH',reward,409,{'hotelId':'fixture-hotel'},account)
                 req('DELETE',reward,409,headers=account)
-                req('GET',reward+'/friends',404,headers=other)
-                guest_summary,_=req('GET',reward+'/friends',200,headers=booking_auth);assert guest_summary['availableCreditUsd']==0
-                owner_summary,_=req('GET',reward+'/friends',200,headers=account);assert owner_summary['availableCreditUsd']==200 and owner_summary['maxDiscountUsd']==200
-                req('POST',reward+'/friends/credit',403,{'amountUsd':100},{**other,**booking_auth})
-                req('POST',reward+'/friends/credit',400,{'amountUsd':99},account)
-                spent,_=req('POST',reward+'/friends/credit',200,{'amountUsd':100},account);assert spent['payableUsd']==2400 and spent['availableCreditUsd']==100
-                again,_=req('POST',reward+'/friends/credit',200,{'amountUsd':100},account);assert again==spent
-                redeemed,_=req('POST',reward+'/friends/redeem',200,{'code':'IUMG-ABC234XYZ'},account);assert redeemed['payableUsd']==2300 and redeemed['remainingAllowanceUsd']==0
-                again,_=req('POST',reward+'/friends/redeem',200,{'code':'IUMG-ABC234XYZ'},account);assert again==redeemed
-                dashboard='/api/package/client/account/friends'
-                req('GET',dashboard,428,headers=account)
-                req('GET',dashboard,403,headers={**device,'X-Iumrah-Device-Secret':'bad-secret'})
-                friends,_=req('GET',dashboard,200,headers=device);assert len(friends['gifts'])==3 and friends['availableCreditUsd']==100
-                again,_=req('GET',dashboard,200,headers=device);assert again['gifts']==friends['gifts'] and again['invitation']==friends['invitation']
-                landing,headers=req('GET','/ref/'+friends['invitation']['code'],200,raw=True);assert b'iumrahapp://referral/' in landing and 'text/html' in next(v for k,v in headers.items() if k.lower()=='content-type')
+                # No bonus writes or public referral links remain in the Rust customer router.
+                for path in [reward+'/friends/credit',reward+'/friends/redeem']:
+                    req('POST',path,405,{'amountUsd':100},account)
+                req('GET','/ref/IUMR-'+'A'*24,503)
                 req('DELETE','/api/admin/package/booking/IUM-2026-EDIT234',401)
                 req('DELETE','/api/admin/package/booking/IUM-2026-EDIT234',409,headers=auth)
                 req('DELETE',editable,200,headers=account)

@@ -1,0 +1,561 @@
+{
+  "payment_review": {
+    "ru": {
+      "title": "Оплата обновлена",
+      "body": "Проверьте состояние оплаты в бронировании."
+    },
+    "en": {
+      "title": "Payment updated",
+      "body": "Check the payment status in your booking."
+    },
+    "uz": {
+      "title": "To‘lov yangilandi",
+      "body": "Brondagi to‘lov holatini tekshiring."
+    },
+    "uz-cyrl": {
+      "title": "Тўлов янгиланди",
+      "body": "Брондаги тўлов ҳолатини текширинг."
+    }
+  },
+  "travel_document": {
+    "ru": {
+      "title": "Документы обновлены",
+      "body": "Проверьте актуальные документы поездки."
+    },
+    "en": {
+      "title": "Documents updated",
+      "body": "Check your current travel documents."
+    },
+    "uz": {
+      "title": "Hujjatlar yangilandi",
+      "body": "Safar hujjatlarini tekshiring."
+    },
+    "uz-cyrl": {
+      "title": "Ҳужжатлар янгиланди",
+      "body": "Сафар ҳужжатларини текширинг."
+    }
+  },
+  "certificate_update": {
+    "ru": {
+      "title": "Сертификат обновлён",
+      "body": "Проверьте актуальные сертификаты в истории поездки."
+    },
+    "en": {
+      "title": "Certificate updated",
+      "body": "Check the current certificates in trip history."
+    },
+    "uz": {
+      "title": "Sertifikat yangilandi",
+      "body": "Safar tarixidagi amaldagi sertifikatlarni tekshiring."
+    },
+    "uz-cyrl": {
+      "title": "Сертификат янгиланди",
+      "body": "Сафар тарихидаги амалдаги сертификатларни текширинг."
+    }
+  },
+  "umrah_certificate": {
+    "ru": {
+      "title": "Сертификат готов",
+      "body": "Памятный сертификат доступен в истории поездки."
+    },
+    "en": {
+      "title": "Certificate ready",
+      "body": "Your memorial certificate is available in trip history."
+    },
+    "uz": {
+      "title": "Sertifikat tayyor",
+      "body": "Esdalik sertifikati safar tarixida mavjud."
+    },
+    "uz-cyrl": {
+      "title": "Сертификат тайёр",
+      "body": "Эсдалик сертификати сафар тарихида мавжуд."
+    }
+  },
+  "itinerary_update": {
+    "ru": {
+      "title": "Программа поездки обновлена",
+      "body": "Откройте актуальное расписание в iumrah."
+    },
+    "en": {
+      "title": "Trip schedule updated",
+      "body": "Open the latest schedule in iumrah."
+    },
+    "uz": {
+      "title": "Safar jadvali yangilandi",
+      "body": "iumrah ilovasida yangi jadvalni oching."
+    },
+    "uz-cyrl": {
+      "title": "Сафар жадвали янгиланди",
+      "body": "iumrah иловасида янги жадвални очинг."
+    }
+  },
+  "availability_delay": {
+    "ru": {
+      "title": "Проверка наличия продолжается",
+      "body": "Нам нужно немного больше времени. Оплата пока не требуется."
+    },
+    "en": {
+      "title": "Availability check continues",
+      "body": "We need a little more time. No payment is required yet."
+    },
+    "uz": {
+      "title": "Mavjudlik tekshiruvi davom etmoqda",
+      "body": "Bizga biroz ko‘proq vaqt kerak. Hozircha to‘lov talab etilmaydi."
+    },
+    "uz-cyrl": {
+      "title": "Мавжудлик текшируви давом этмоқда",
+      "body": "Бизга бироз кўпроқ вақт керак. Ҳозирча тўлов талаб этилмайди."
+    }
+  },
+  "labels": {
+    "ru": {
+      "availability_check": "Бронирование создано · Проверяем наличие",
+      "payment_pending": "Наличие подтверждено · Оплата и данные паломников",
+      "booking_confirmed": "Оплата подтверждена · Подготавливаем поездку",
+      "ready_to_travel": "Документы готовы · Готово к поездке",
+      "in_trip": "Паломник в поездке",
+      "completed": "Поездка завершена",
+      "cancelled": "Отменено"
+    },
+    "en": {
+      "availability_check": "Booking created · Checking availability",
+      "payment_pending": "Availability confirmed · Payment & pilgrim details",
+      "booking_confirmed": "Paid · Booking confirmed",
+      "ready_to_travel": "Documents ready · Ready to travel",
+      "in_trip": "Pilgrim in trip",
+      "completed": "Trip completed",
+      "cancelled": "Cancelled"
+    },
+    "uz": {
+      "availability_check": "Bron yaratildi · Mavjudlik tekshiruvi",
+      "payment_pending": "Mavjudlik tasdiqlandi · To‘lov va ziyoratchi ma’lumotlari",
+      "booking_confirmed": "To‘langan · Bron tasdiqlandi",
+      "ready_to_travel": "Hujjatlar tayyor · Safarga tayyor",
+      "in_trip": "Ziyoratchi safarda",
+      "completed": "Safar yakunlandi",
+      "cancelled": "Bekor qilindi"
+    },
+    "uz-cyrl": {
+      "availability_check": "Брон яратилди · Мавжудлик текшируви",
+      "payment_pending": "Мавжудлик тасдиқланди · Тўлов ва зиёратчи маълумотлари",
+      "booking_confirmed": "Тўланган · Брон тасдиқланди",
+      "ready_to_travel": "Ҳужжатлар тайёр · Сафарга тайёр",
+      "in_trip": "Зиёратчи сафарда",
+      "completed": "Сафар якунланди",
+      "cancelled": "Бекор қилинди"
+    }
+  },
+  "titles": {
+    "ru": "Статус поездки обновлён",
+    "en": "Trip status updated",
+    "uz": "Safar holati yangilandi",
+    "uz-cyrl": "Сафар ҳолати янгиланди"
+  },
+  "sms": {
+    "availability_check": "Бронирование создано. Проверяем наличие. Оплата пока не требуется.",
+    "payment_pending": "Наличие подтверждено. Ожидаем оплату и паспорта.",
+    "booking_confirmed": "Оплата подтверждена. Подготавливаем вашу поездку.",
+    "ready_to_travel": "Документы готовы. Вы готовы к поездке.",
+    "in_trip": "Ваша поездка началась.",
+    "completed": "Ваша поездка завершена.",
+    "cancelled": "Бронирование отменено."
+  },
+  "mail": {
+    "ru": {
+      "head": "Заявка на Умру получена",
+      "intro": "Подождите, пока система повторно проверит наличие всех компонентов. Наличие мест и цены на авиабилеты и отели могут меняться несколько раз в день.",
+      "noPay": "Сейчас вы ничего не оплачиваете. Оплата станет доступна только после повторного подтверждения наличия всех компонентов.",
+      "booking": "Бронирование",
+      "guest": "Паломник",
+      "package": "Пакет",
+      "days": "Продолжительность",
+      "people": "Путешественники",
+      "total": "Итоговая стоимость",
+      "per": "На одного человека",
+      "priceNote": "Предварительная стоимость, подлежит проверке",
+      "hotelM": "Отель в Мекке",
+      "hotelD": "Отель в Медине",
+      "flight": "Перелёт",
+      "next": "Что дальше",
+      "nextBody": "Мы перепроверяем авиабилеты, отели и остальные услуги. Статус обновится автоматически.",
+      "telegram": "Подключите Telegram",
+      "telegramBody": "Получайте обновления поездки, статусы бронирования, уведомления о документах и билетах. Уведомления также доступны в приложении и по электронной почте.",
+      "connect": "Подключить Telegram",
+      "view": "Открыть бронирование",
+      "support": "Нужна помощь?",
+      "footer": "Транзакционное письмо о вашем бронировании iumrah.",
+      "available": "Доступность подтверждена",
+      "availableBody": "Компоненты поездки проверены. Теперь можно перейти к оплате и предоставить паспортные данные.",
+      "paid": "Оплата подтверждена",
+      "paidBody": "Оплата получена, бронирование подтверждено. Мы продолжаем подготовку поездки.",
+      "ready": "Документы готовы",
+      "readyBody": "Документы для вашей поездки подготовлены. Откройте бронирование для безопасного просмотра.",
+      "traveling": "Вы в поездке",
+      "travelingBody": "Желаем благополучной Умры! Информация о поездке доступна в вашем бронировании.",
+      "checking": "Проверяем доступность",
+      "payment": "Ожидается оплата и данные паспорта",
+      "confirmed": "Оплачено и подтверждено",
+      "docs": "Документы готовы",
+      "trip": "В поездке",
+      "status": "Статус"
+    },
+    "en": {
+      "head": "Your Umrah booking request was received",
+      "intro": "Please wait while we recheck availability for every component. Flight and hotel prices and availability can change several times a day.",
+      "noPay": "You pay nothing now. Payment becomes available only after every component is reconfirmed.",
+      "booking": "Booking",
+      "guest": "Pilgrim",
+      "package": "Package",
+      "days": "Duration",
+      "people": "Travelers",
+      "total": "Total package price",
+      "per": "Per person",
+      "priceNote": "Indicative price, subject to reconfirmation",
+      "hotelM": "Makkah hotel",
+      "hotelD": "Madinah hotel",
+      "flight": "Flights",
+      "next": "What happens next",
+      "nextBody": "We are checking flights, hotels, and remaining services. Your status will update automatically.",
+      "telegram": "Connect Telegram",
+      "telegramBody": "Get trip updates, booking statuses, documents and ticket alerts. Updates are also available in the app and by email.",
+      "connect": "Connect Telegram",
+      "view": "View booking",
+      "support": "Need assistance?",
+      "footer": "A transactional message about your iumrah booking.",
+      "available": "Availability confirmed",
+      "availableBody": "Trip components have been checked. You can now proceed to payment and provide passport details.",
+      "paid": "Payment confirmed",
+      "paidBody": "Payment received and booking confirmed. We are preparing your trip.",
+      "ready": "Documents ready",
+      "readyBody": "Your travel documents are ready. Open your booking to view them securely.",
+      "traveling": "You are on your trip",
+      "travelingBody": "Wishing you a blessed Umrah! Your trip details are available in your booking.",
+      "checking": "Checking availability",
+      "payment": "Awaiting payment and passport details",
+      "confirmed": "Paid and confirmed",
+      "docs": "Documents ready",
+      "trip": "On trip",
+      "status": "Status"
+    },
+    "uz": {
+      "head": "Umra uchun arizangiz qabul qilindi",
+      "intro": "Tizim barcha xizmatlarning mavjudligini qayta tekshirguncha kuting. Aviabilet va mehmonxona narxlari hamda mavjudligi kun davomida bir necha marta o‘zgarishi mumkin.",
+      "noPay": "Hozir hech qanday to‘lov qilmaysiz. To‘lov barcha xizmatlar mavjudligi qayta tasdiqlangandan keyin ochiladi.",
+      "booking": "Bron",
+      "guest": "Ziyoratchi",
+      "package": "Paket",
+      "days": "Davomiyligi",
+      "people": "Yo‘lovchilar",
+      "total": "Umumiy narx",
+      "per": "Bir kishi uchun",
+      "priceNote": "Narx dastlabki, qayta tasdiqlanadi",
+      "hotelM": "Makkadagi mehmonxona",
+      "hotelD": "Madinadagi mehmonxona",
+      "flight": "Parvoz",
+      "next": "Keyingi qadam",
+      "nextBody": "Aviabiletlar, mehmonxonalar va xizmatlar qayta tekshiriladi. Holat avtomatik yangilanadi.",
+      "telegram": "Telegramni ulang",
+      "telegramBody": "Safar yangiliklari, bron holati, hujjatlar va chiptalar haqida xabarlar oling. Xabarlar ilova va emailingizga ham keladi.",
+      "connect": "Telegramni ulash",
+      "view": "Bronni ko‘rish",
+      "support": "Yordam kerakmi?",
+      "footer": "iumrah broningiz haqidagi xizmat xabari.",
+      "available": "Mavjudlik tasdiqlandi",
+      "availableBody": "Safar xizmatlari tekshirildi. Endi to‘lov va pasport ma’lumotlarini yuborishingiz mumkin.",
+      "paid": "To‘lov tasdiqlandi",
+      "paidBody": "To‘lov qabul qilindi va bron tasdiqlandi. Safaringiz tayyorlanmoqda.",
+      "ready": "Hujjatlar tayyor",
+      "readyBody": "Safar hujjatlari tayyor. Ularni xavfsiz ko‘rish uchun bronni oching.",
+      "traveling": "Siz safardasiz",
+      "travelingBody": "Umrangiz muborak bo‘lsin! Safar ma’lumotlari broningizda mavjud.",
+      "checking": "Mavjudlik tekshirilmoqda",
+      "payment": "To‘lov va pasport kutilmoqda",
+      "confirmed": "To‘langan va tasdiqlangan",
+      "docs": "Hujjatlar tayyor",
+      "trip": "Safarda",
+      "status": "Holat"
+    },
+    "uz-cyrl": {
+      "head": "Умра учун аризангиз қабул қилинди",
+      "intro": "Тизим барча хизматларнинг мавжудлигини қайта текширгунча кутинг. Авиабилет ва меҳмонхона нархлари ҳамда мавжудлиги кун давомида бир неча марта ўзгариши мумкин.",
+      "noPay": "Ҳозир ҳеч қандай тўлов қилмайсиз. Тўлов барча хизматлар мавжудлиги қайта тасдиқлангандан кейин очилади.",
+      "booking": "Брон",
+      "guest": "Зиёратчи",
+      "package": "Пакет",
+      "days": "Давомийлиги",
+      "people": "Йўловчилар",
+      "total": "Умумий нарх",
+      "per": "Бир киши учун",
+      "priceNote": "Нарх дастлабки, қайта тасдиқланади",
+      "hotelM": "Маккадаги меҳмонхона",
+      "hotelD": "Мадинадаги меҳмонхона",
+      "flight": "Парвоз",
+      "next": "Кейинги қадам",
+      "nextBody": "Авиабилетлар, меҳмонхоналар ва хизматлар қайта текширилади. Ҳолат автоматик янгиланади.",
+      "telegram": "Telegramни уланг",
+      "telegramBody": "Сафар янгиликлари, брон ҳолати, ҳужжатлар ва чипталар ҳақида хабарлар олинг. Хабарлар илова ва электрон почтангизга ҳам келади.",
+      "connect": "Telegramни улаш",
+      "view": "Бронни кўриш",
+      "support": "Ёрдам керакми?",
+      "footer": "iumrah брон ҳақидаги хизмат хабари.",
+      "available": "Мавжудлик тасдиқланди",
+      "availableBody": "Сафар хизматлари текширилди. Энди тўлов ва паспорт маълумотларини юборишингиз мумкин.",
+      "paid": "Тўлов тасдиқланди",
+      "paidBody": "Тўлов қабул қилинди ва брон тасдиқланди. Сафарингиз тайёрланмоқда.",
+      "ready": "Ҳужжатлар тайёр",
+      "readyBody": "Сафар ҳужжатлари тайёр. Уларни хавфсиз кўриш учун бронни очинг.",
+      "traveling": "Сиз сафардасиз",
+      "travelingBody": "Умрангиз муборак бўлсин! Сафар маълумотлари бронда мавжуд.",
+      "checking": "Мавжудлик текширилмоқда",
+      "payment": "Тўлов ва паспорт кутилмоқда",
+      "confirmed": "Тўланган ва тасдиқланган",
+      "docs": "Ҳужжатлар тайёр",
+      "trip": "Сафарда",
+      "status": "Ҳолат"
+    }
+  },
+  "details": {
+    "ru": {
+      "dates": "Даты поездки",
+      "duration": "Продолжительность",
+      "day": "день",
+      "days": "дней",
+      "night": "ночь",
+      "nights": "ночей",
+      "flights": "Авиабилеты",
+      "outbound": "Рейс туда",
+      "inbound": "Обратный рейс",
+      "flightNumber": "Рейс",
+      "route": "Маршрут",
+      "stopsDirect": "Прямой рейс",
+      "stop": "пересадка",
+      "stops": "пересадки",
+      "timeZoneNote": "Время местное для аэропортов",
+      "support": "Связаться с iumrah",
+      "email": "Написать на почту",
+      "phoneUZ": "Телефон · Узбекистан",
+      "phoneSA": "Телефон · Саудовская Аравия",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp",
+      "supportDetail": "Мы поможем с бронированием и подготовкой поездки.",
+      "initialPrice": "Цена предварительная — окончательная сумма будет подтверждена после проверки.",
+      "bookingStage": "Номер заявки"
+    },
+    "en": {
+      "dates": "Travel dates",
+      "duration": "Trip duration",
+      "day": "day",
+      "days": "days",
+      "night": "night",
+      "nights": "nights",
+      "flights": "Flights",
+      "outbound": "Outbound flight",
+      "inbound": "Return flight",
+      "flightNumber": "Flight",
+      "route": "Route",
+      "stopsDirect": "Nonstop",
+      "stop": "stop",
+      "stops": "stops",
+      "timeZoneNote": "Times are local to each airport",
+      "support": "Contact iumrah",
+      "email": "Email us",
+      "phoneUZ": "Phone · Uzbekistan",
+      "phoneSA": "Phone · Saudi Arabia",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp",
+      "supportDetail": "We can help with your booking and travel preparations.",
+      "initialPrice": "Indicative price — the final amount is confirmed after rechecking availability.",
+      "bookingStage": "Request number"
+    },
+    "uz": {
+      "dates": "Safar sanalari",
+      "duration": "Safar davomiyligi",
+      "day": "kun",
+      "days": "kun",
+      "night": "tun",
+      "nights": "tun",
+      "flights": "Parvozlar",
+      "outbound": "Borish reysi",
+      "inbound": "Qaytish reysi",
+      "flightNumber": "Reys",
+      "route": "Yo‘nalish",
+      "stopsDirect": "To‘g‘ridan-to‘g‘ri",
+      "stop": "almashish",
+      "stops": "almashish",
+      "timeZoneNote": "Vaqt aeroportlarning mahalliy vaqtida",
+      "support": "iumrah bilan bog‘lanish",
+      "email": "Emailga yozish",
+      "phoneUZ": "Telefon · O‘zbekiston",
+      "phoneSA": "Telefon · Saudiya Arabistoni",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp",
+      "supportDetail": "Bron va safarga tayyorgarlik bo‘yicha yordam beramiz.",
+      "initialPrice": "Narx dastlabki — yakuniy summa qayta tekshiruvdan so‘ng tasdiqlanadi.",
+      "bookingStage": "Ariza raqami"
+    },
+    "uz-cyrl": {
+      "dates": "Сафар саналари",
+      "duration": "Сафар давомийлиги",
+      "day": "кун",
+      "days": "кун",
+      "night": "тун",
+      "nights": "тун",
+      "flights": "Парвозлар",
+      "outbound": "Бориш рейси",
+      "inbound": "Қайтиш рейси",
+      "flightNumber": "Рейс",
+      "route": "Йўналиш",
+      "stopsDirect": "Тўғридан-тўғри",
+      "stop": "алмашиш",
+      "stops": "алмашиш",
+      "timeZoneNote": "Вақт аэропортларнинг маҳаллий вақтида",
+      "support": "iumrah билан боғланиш",
+      "email": "Email ёзиш",
+      "phoneUZ": "Телефон · Ўзбекистон",
+      "phoneSA": "Телефон · Саудия Арабистони",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp",
+      "supportDetail": "Брон ва сафарга тайёргарлик бўйича ёрдам берамиз.",
+      "initialPrice": "Нарх дастлабки — якуний сумма қайта текширувдан сўнг тасдиқланади.",
+      "bookingStage": "Ариза рақами"
+    }
+  },
+  "terminal": {
+    "ru": {
+      "completed": "Поездка завершена",
+      "completedBody": "Архив поездки доступен в iumrah.",
+      "cancelled": "Бронирование отменено",
+      "cancelledBody": "Откройте бронирование для проверки деталей отмены и связи с поддержкой."
+    },
+    "en": {
+      "completed": "Trip completed",
+      "completedBody": "Your trip archive is available in iumrah.",
+      "cancelled": "Booking cancelled",
+      "cancelledBody": "Open your booking to review cancellation details and contact support."
+    },
+    "uz": {
+      "completed": "Safar yakunlandi",
+      "completedBody": "Safar arxivi iumrah ilovasida mavjud.",
+      "cancelled": "Bron bekor qilindi",
+      "cancelledBody": "Bekor qilish tafsilotlari va yordam uchun bronni oching."
+    },
+    "uz-cyrl": {
+      "completed": "Сафар якунланди",
+      "completedBody": "Сафар архиви iumrah иловасида мавжуд.",
+      "cancelled": "Брон бекор қилинди",
+      "cancelledBody": "Бекор қилиш тафсилотлари ва ёрдам учун бронни очинг."
+    }
+  },
+  "serviceLabels": {
+    "flight": {
+      "ru": "Авиабилеты",
+      "en": "Flights",
+      "uz": "Aviabiletlar",
+      "uz-cyrl": "Авиабилетлар"
+    },
+    "makkahHotel": {
+      "ru": "Отель в Мекке",
+      "en": "Makkah hotel",
+      "uz": "Makka mehmonxonasi",
+      "uz-cyrl": "Макка меҳмонхонаси"
+    },
+    "madinahHotel": {
+      "ru": "Отель в Медине",
+      "en": "Madinah hotel",
+      "uz": "Madina mehmonxonasi",
+      "uz-cyrl": "Мадина меҳмонхонаси"
+    },
+    "visa": {
+      "ru": "Виза",
+      "en": "Visa",
+      "uz": "Viza",
+      "uz-cyrl": "Виза"
+    },
+    "meals": {
+      "ru": "Питание",
+      "en": "Meals",
+      "uz": "Ovqatlanish",
+      "uz-cyrl": "Овқатланиш"
+    },
+    "transfer": {
+      "ru": "Персональный трансфер",
+      "en": "Private transfer",
+      "uz": "Individual transfer",
+      "uz-cyrl": "Индивидуал трансфер"
+    },
+    "accompaniment": {
+      "ru": "Индивидуальное сопровождение",
+      "en": "Personal guide",
+      "uz": "Shaxsiy hamroh",
+      "uz-cyrl": "Шахсий ҳамроҳ"
+    },
+    "ziyaratMakkah": {
+      "ru": "Зияраты в Мекке",
+      "en": "Makkah ziyarat",
+      "uz": "Makka ziyoratlari",
+      "uz-cyrl": "Макка зиёратлари"
+    },
+    "ziyaratMadinah": {
+      "ru": "Зияраты в Медине",
+      "en": "Madinah ziyarat",
+      "uz": "Madina ziyoratlari",
+      "uz-cyrl": "Мадина зиёратлари"
+    },
+    "care": {
+      "ru": "Поддержка iumrah Care",
+      "en": "iumrah Care support",
+      "uz": "iumrah Care yordami",
+      "uz-cyrl": "iumrah Care ёрдами"
+    },
+    "haramainTrain": {
+      "ru": "Поезд Haramain",
+      "en": "Haramain train",
+      "uz": "Haramain poyezdi",
+      "uz-cyrl": "Haramain поезди"
+    },
+    "esim": {
+      "ru": "eSIM",
+      "en": "eSIM",
+      "uz": "eSIM",
+      "uz-cyrl": "eSIM"
+    }
+  },
+  "planNames": {
+    "economy": {
+      "ru": "Эконом",
+      "en": "Economy",
+      "uz": "Ekonom",
+      "uz-cyrl": "Эконом"
+    },
+    "standard": {
+      "ru": "Стандарт",
+      "en": "Standard",
+      "uz": "Standart",
+      "uz-cyrl": "Стандарт"
+    },
+    "comfort": {
+      "ru": "Комфорт",
+      "en": "Comfort",
+      "uz": "Komfort",
+      "uz-cyrl": "Комфорт"
+    },
+    "luxury": {
+      "ru": "Люкс",
+      "en": "Luxury",
+      "uz": "Lyuks",
+      "uz-cyrl": "Люкс"
+    }
+  },
+  "serviceTitle": {
+    "ru": "Компоненты поездки",
+    "en": "Trip components",
+    "uz": "Safar xizmatlari",
+    "uz-cyrl": "Сафар хизматлари"
+  },
+  "roomTitle": {
+    "ru": "Номер",
+    "en": "Room",
+    "uz": "Xona",
+    "uz-cyrl": "Хона"
+  }
+}

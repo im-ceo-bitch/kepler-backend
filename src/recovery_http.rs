@@ -28,7 +28,7 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
     let start=req.path().ends_with("/start");if req.method().to_string()!="POST"{let mut r=err(405,"METHOD_NOT_ALLOWED")?;r.headers_mut().set("allow","POST")?;return Ok(r);}
     let fixtures=env.var("KEPLER_IDENTITY_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()==Some("local-fixtures-v1");
     let native=crate::native_business_release::active(env);
-    let live=(PRODUCTION_READY&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1")) || crate::native_business_release::live(env);
+    let live=((PRODUCTION_READY||crate::client_runtime::live(env))&&env.var("KEPLER_IDENTITY_PROVIDER_MODE").ok().map(|v|v.to_string()).as_deref()==Some("live-v1")) || crate::native_business_release::live(env);
     if native&&!crate::native_business_release::origin_allowed(&req)?{return err(403,"ORIGIN_NOT_ALLOWED");}
     if !fixtures&&!live{return err(503,"IDENTITY_PREVIEW_DISABLED");}if start&&!live{return err(503,"EMAIL_DELIVERY_NOT_CONFIGURED");}
     if start&&env.secret("RESEND_API_KEY").ok().is_none_or(|v|v.to_string().trim().is_empty()){return err(503,"EMAIL_DELIVERY_NOT_CONFIGURED");}
