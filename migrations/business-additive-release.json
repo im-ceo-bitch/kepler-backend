@@ -56,6 +56,10 @@
     {
       "file": "business24_pilot.sql",
       "sha256": "653069c617029c1a1e741447aa289335af13b050f5aeb8401209ebebcfa1e0c7"
+    },
+    {
+      "file": "business25_active_sandbox.sql",
+      "sha256": "96a548adc248293db58ae620a83ea505ce9130c93f662b3548c73a64a6cc3297"
     }
   ]
 }

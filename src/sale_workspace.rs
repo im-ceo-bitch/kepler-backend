@@ -29,11 +29,22 @@ pub(crate) async fn clients(
     if page > 0 && revision.and_then(|n| n.parse::<i64>().ok()) != start["revision"].as_i64() {
         return fail(409, "CLIENT_LIST_CHANGED");
     }
-    let rows = query(db, CLIENTS, &[a[0], a[1], a[2], &(page*40).to_string()])?
+    let sql = if start["hasSandbox"] == 1 { include_str!("active_sandbox/clients.sql") } else { CLIENTS };
+    let rows = query(db, sql, &[a[0], a[1], a[2], &(page*40).to_string()])?
         .all().await?.results::<Value>()?;
     let mut items = Vec::new();
     for row in rows.iter().take(40) {
         let slot = row["slot"].as_i64().unwrap_or(0);
+        if row["mode"].is_string() {
+            let (first, last) = crate::active_sandbox::passenger_name(slot);
+            items.push(json!({
+                "saleID":row["id"],"slot":slot,"revision":row["revision"],
+                "name":format!("{first} {last}"),"title":row["title"],
+                "startDay":row["start_day"],"state":row["state"],
+                "sandboxMode":row["mode"],"sandboxPhase":row["phase"]
+            }));
+            continue;
+        }
         let key = aad(row, &format!("traveler:{slot}"));
         let Some(plain) = crypto::open(env, &key, t(row,"data")).await else {
             return fail(503, "DOCUMENT_VAULT_UNAVAILABLE");

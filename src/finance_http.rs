@@ -93,8 +93,11 @@ async fn snapshot(
     let offset = (u64::from(page) * 50).to_string();
     let page_args = [keys[0], keys[1], keys[2], sale, group, &offset];
     // D1 batch provides one consistent view. Every query reuses the caller's live lease.
-    let rows = db
-        .batch(vec![
+    // Read the isolated subtotal only on the unfiltered first page. Deploying
+    // code before the additive migration must not interrupt the cash journal.
+    let isolated = page == 0 && sale.is_empty() && group.is_empty()
+        && crate::sale_workspace::clock(db, keys).await?.is_some_and(|v| v["hasSandbox"] == 1);
+    let mut statements = vec![
             query(db, ACCESS, keys)?,
             query(db, MEMBERS, keys)?,
             query(db, ACCOUNTS, keys)?,
@@ -111,9 +114,12 @@ async fn snapshot(
             query(db, cash::POCKETS, keys)?,
             query(db, cash::CHECKS, keys)?,
             query(db, include_str!("finance/recent.sql"), keys)?,
-        ])
-        .await?;
-    if rows.len() != 12 {
+        ];
+    if isolated {
+        statements.push(query(db, include_str!("active_sandbox/finance.sql"), keys)?);
+    }
+    let rows = db.batch(statements).await?;
+    if rows.len() != 12 + usize::from(isolated) {
         return fail(503, "FINANCE_UNAVAILABLE");
     }
     let Some(mut v) = rows[0].results::<Value>()?.into_iter().next() else {
@@ -121,6 +127,9 @@ async fn snapshot(
     };
     flags(&mut v, &["owner", "cashier", "canCollect", "canRequest"]);
     v["ok"] = json!(true);
+    if isolated {
+        v["sandbox"] = rows[12].results::<Value>()?.into_iter().next().unwrap_or(Value::Null);
+    }
     let mut members = rows[1].results::<Value>()?;
     for m in &mut members {
         flags(m, &["cashier"]);
@@ -239,10 +248,12 @@ pub async fn dispatch(
     let method = req.method().to_string();
     if method == "GET" {
         if parts == ["revision"] {
-            let Some(access) = query(db, ACCESS, &keys)?.first::<Value>(None).await? else {
+            let sql = format!("SELECT a.revision,coalesce(c.revision,0) AS sandboxRevision FROM ({ACCESS}) a
+               LEFT JOIN kb_sale_clock c ON c.org=a.org AND c.actor=a.uid");
+            let Some(access) = query(db, &sql, &keys)?.first::<Value>(None).await? else {
                 return fail(403, "ACCESS_DENIED");
             };
-            return output(json!({"ok":true,"org":org,"revision":access["revision"]}));
+            return output(json!({"ok":true,"org":org,"revision":access["revision"],"sandboxRevision":access["sandboxRevision"]}));
         }
         let (sale, group, page) = match parts {
             [] => ("", "", "0"),

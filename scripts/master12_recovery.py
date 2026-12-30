@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FOUNDATION = ("business_identity.sql", "business02.sql", "business09.sql", "business10.sql")
 # The recovery procedure is only rehearsed against this reviewed additive set.
 # Extend after reviewing new columns, erasures, balances and outbound queues.
-REVIEWED_RELEASE = "b6ccbd4e57f176e1216cea43f36c6b0f86634d7cbe9544240c76af2c56f9a903"
+REVIEWED_RELEASE = "dd38cc7a9a7a7e153625512b7e1b7c87d082e0364e0143d79484fc50526011e6"
 TENANTS = ("drill-alpha", "drill-beta")
 MARKER = 0x4B423132  # Local simulation only. Never set on a live database.
 DEPOSIT = (43000, 27000)
@@ -48,7 +48,7 @@ def reviewed_plan(root=ROOT):
     require(release["format"] == "kepler-business-additive-v1", "unknown_release")
     canonical = json.dumps(release["migrations"], sort_keys=True, separators=(",", ":")).encode()
     require(hashlib.sha256(canonical).hexdigest() == REVIEWED_RELEASE, "unreviewed_plan")
-    require([item["file"] for item in release["migrations"][13:]] == ["business24_pilot.sql"],
+    require([item["file"] for item in release["migrations"][13:]] == ["business24_pilot.sql", "business25_active_sandbox.sql"],
             "unreviewed_pilot_plan")
     last = 10
     for item in release["migrations"]:

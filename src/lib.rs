@@ -139,6 +139,8 @@ mod operator_boundary_http;
 mod operator_planning_http;
 #[cfg(target_arch = "wasm32")]
 mod active_sale_http;
+#[cfg(any(target_arch = "wasm32", test))]
+mod active_sandbox;
 #[cfg(target_arch = "wasm32")]
 mod sale_workspace;
 #[cfg(target_arch = "wasm32")]

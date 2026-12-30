@@ -1,13 +1,14 @@
 {
-  "base_reference": "kepler-backend-main 3.zip",
-  "base_commit": "42fe3feb350e3aa010a185d1fedc54d07d70cc7c",
-  "base_archive_sha256": "1e39295e1a317c6d1474ca0647e6908002f342fd6ef967da19556e68a7b406a0",
+  "base_reference": "kepler-backend-main(1).zip",
+  "base_commit": "d788f6eb746923e01f44cb4014e094a08a4e5868",
+  "base_archive_sha256": "1ec90030da9692b24c269bb54b55f5a929540b5ce974ea8d3bb99c7bb9224bd9",
   "format": "iumrah-master-12-v1",
   "target": "server",
-  "release": "Master 01–12",
+  "release": "iumrah Business · Active Sale 1.1",
   "previous_manifests": [
     "0a43c06b05c21255dc371fce65c9a7f9fa7164bb1123dddd53bf614005c91297",
     "5639d308b4190a6f44d2214c8d8b20175b51c01a9df01ef8fc9b1e4ea47d923a",
+    "b36d13f51af8c0205f598e488a6d92c1434f77680a239410560fba8722ac8723",
     "d8020c680b4754b3901abaac7cac06c19c6142ca9b864cf93430efa8454ce129"
   ],
   "files": {
@@ -21,175 +22,26 @@
       "sha256": "7e2568aa84268da3709abff27e972879f4f8afa31356dd5f70676c15053aed2c",
       "accepted_preimages": []
     },
+    "PRODUCTION_SANDBOX_1_RU.md": {
+      "before": null,
+      "sha256": "16274d0c3c6f1ede7e5b259a2fcde8e6b87861563b8cdc50df170e0275209783",
+      "accepted_preimages": [
+        "900d1d812b5f0a6805e9661c3f008f8a42a6cc8c9bb0d838a48e8634830b95f3"
+      ]
+    },
     "crates/identity/src/lib.rs": {
       "before": "de0dbb71f92a2eafdfdfd52231a63468fb2618a52deb6f8f5e1b58f502dce8a0",
       "sha256": "92bca1c90380fd897394ef8e37951ed1e42c587f7310089ab0118cb64e7bf4ef",
       "accepted_preimages": []
     },
-    "docs/BUSINESS_ACTIVE_SALE_STAGE_02_RU.md": {
-      "before": null,
-      "sha256": "0186ab4bd83fb65ecb5191b559e145cd51c24bbf55f67d87febc49b1bea9cb1a",
-      "accepted_preimages": []
-    },
-    "docs/BUSINESS_CONNECT_FINAL_RU.md": {
-      "before": null,
-      "sha256": "d24405d6a23cef4644852962ff09a28b346d8dd9518bb8edc59335e222441492",
-      "accepted_preimages": []
-    },
-    "docs/BUSINESS_FINANCE_04_RU.md": {
-      "before": null,
-      "sha256": "d1ba10511659db20888a8fffee1e9cfac1b7b2a230206b83ac78e87a4c54e3ae",
-      "accepted_preimages": []
-    },
-    "docs/BUSINESS_SCENARIOS_STAGE_01_RU.md": {
-      "before": null,
-      "sha256": "31e99b04485e931d471b8f30ae5a8b57abdd9e22b5c983191249ea10de98bc6b",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_01_RU.md": {
-      "before": null,
-      "sha256": "c6f814aab21fc663291c50cd5d7f27ba8715534c436fb7a9902fb45ebcdfd2f5",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_02_RU.md": {
-      "before": null,
-      "sha256": "8f7da7ad482c63a1ce8ca172bf0c73df10bd8b114f821784c34a4f7e1bd5ba69",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_03_LIVE_ROUTER.patch": {
-      "before": null,
-      "sha256": "e4a92c497514eb2dc5df1a6b47202d3c081eb07f65384db0e044901a61b4cd49",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_03_RETENTION_RU.md": {
-      "before": null,
-      "sha256": "fe66b0d7d992924f0916f39f98988e45ad46ac510500e8e89dd0ded844e69762",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_03_RU.md": {
-      "before": null,
-      "sha256": "6b5f00152c2309d50a0ceca01378446034c70b33b8b3c184a762ee2a8fa6f660",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_04_DELIVERY_RU.md": {
-      "before": null,
-      "sha256": "22a694b07ab3e761cfed68990d5efe3b43340f4edc70f94523263a1e942d02b2",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_04_LIVE_ROUTER.patch": {
-      "before": null,
-      "sha256": "048738ba316d5144d7ecfd0bdf4c1f5ba98749abcc619e3da8a4fdce547a8572",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_04_RU.md": {
-      "before": null,
-      "sha256": "dbe24f08187352553df5c8436b2e801d8bd22efa21ad88efa8b22137ca03fff1",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_04_WEB_ROUTER.patch": {
-      "before": null,
-      "sha256": "c24cdd4deede70d09af06a733db5221e0a2c08326947d34420e0281dc1f4e751",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_05_CASH_RU.md": {
-      "before": null,
-      "sha256": "355c8558279241c58200946602e8ef84dc4525064824ebc6d98b85e48cb717ba",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_05_CLOSE_RU.md": {
-      "before": null,
-      "sha256": "340957a3653f0147f598657cd606776ea2ec3c3c090ee43ef96104fe84dec103",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_06_SUPPLIERS_RU.md": {
-      "before": null,
-      "sha256": "0ab05e91fd6e1dcbf95f45d0018d585abffc587dd34f08ebe22b919cfbc4cc37",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_07_SUPPLY_RU.md": {
-      "before": null,
-      "sha256": "0f4faee4daafe65d62231923b525b9b21c54e0f122c8d32c05dba57c4ce9aab9",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_08_PAY_RU.md": {
-      "before": null,
-      "sha256": "1d6322b665b691cda3ea5db85fd40af7917695d19f71379a168c3c9c259ffe31",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_08_SANDBOX_ROUTER.patch": {
-      "before": null,
-      "sha256": "7db0021bd62bcd325cb7fbe525c6964c0aa42ffbd935c6b74a3df6f947ad4e3f",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_09_KEPLER_RU.md": {
-      "before": null,
-      "sha256": "6a90b975dc5fa9ada582091e160f6174f39734117885c6218cc626f8b30ca4cb",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_09_PAYABLES_RU.md": {
-      "before": null,
-      "sha256": "7823305ed3fd5634a8a9a3fd5d9d6e23385fc5fb0c56bed60a9eafa1bdd31829",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_09_SANDBOX_ROUTER.patch": {
-      "before": null,
-      "sha256": "dad99d91fc70c165361c8bc08730db84ebac0f071655d2c5a09df1738d439d43",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_10_FULFILLMENT_RU.md": {
-      "before": null,
-      "sha256": "d378175e392b83ed660a2b00bfc636cb8845328f767c8f131e0afea62c21dc4b",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_10_SANDBOX_ROUTER.patch": {
-      "before": null,
-      "sha256": "540d4038724e067c94ab92de71615b5b267ad35594b5cec1c1a3d24f97c0c0a6",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_11_DELIVERY_RU.md": {
-      "before": null,
-      "sha256": "6edf8019cc898d5f4b356f71100da3c2cada8b4fe58c1f09278107ca73f4d030",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_11_ROUTER.patch": {
-      "before": null,
-      "sha256": "1baf6ecce488d0550cf02218e79587515804a37ef7f950ff99abfce904fa59a5",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_12_PILOT_RU.md": {
-      "before": null,
-      "sha256": "aa61c330a7cad08c2b4d05abfbdab5a218937ad5416fa75dd2d87f9eb1093244",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_12_RECOVERY_RU.md": {
-      "before": null,
-      "sha256": "baea94af1d29442c3abd62a4eae2aa7f23ca4ae6e2b8d43e97533ea69bc9ccde",
-      "accepted_preimages": []
-    },
-    "docs/MASTER_12_RU.md": {
-      "before": null,
-      "sha256": "be1d1766f88e0d075181c710ba71e71c97585919e84039035ed5ecaa04c400bf",
-      "accepted_preimages": []
-    },
-    "docs/deploy-iumrah-backend-active-sale.yml": {
-      "before": null,
-      "sha256": "7dcbe986c8d746391ed948a67a91b72227984dfc5b00d005ee5ae3b6ef8b4b44",
-      "accepted_preimages": [
-        "0270deb6863ba0d46f6f4a54fad05a1c73ebeaa26c55cc1ce91c6fd20a3bd254"
-      ]
-    },
-    "docs/release-master12/deploy-iumrah-backend.yml": {
-      "before": null,
-      "sha256": "1a5245bccf1cc1847b1815c18f3f3d581f6df856f4f83bdfdb7d74729abf9984",
-      "accepted_preimages": []
-    },
     "migrations/business-additive-release.json": {
       "before": null,
-      "sha256": "45e29f7f9b5ac92744412081b28385f0b497e13b1c61f698caf46eb8f68ee869",
+      "sha256": "024457aee54addf6adf914070d1b0887243006fb9b643a5f0c0239dabf30cd27",
       "accepted_preimages": [
         "17042f7e5966b6159d5d23da28e1d3e94fa80a009e96ecf0ad803c3acd3df545",
         "1d4ae04f8bdeaa9fb990eb50bfc62dfa01b0a7f785cd4b965f04697fee88b55b",
         "414e1f00fc0b880111c2599ce5f3d5349a39a14f4cfbc9b93fd8a8e649e53df6",
+        "45e29f7f9b5ac92744412081b28385f0b497e13b1c61f698caf46eb8f68ee869",
         "4b7f2366359112146233c28b6fa1d78dd1773dd0577ed637c05be01b201eb9a8",
         "53ff5dda57239fd479731a772abfd97eeae4d0e9b91b45b2af795de744f27bcf",
         "5661e21564a6bd2f557f8e3810ed765f30578044bcb4f4427ee8feeeaa493020",
@@ -269,6 +121,11 @@
     "migrations/business24_pilot.sql": {
       "before": null,
       "sha256": "653069c617029c1a1e741447aa289335af13b050f5aeb8401209ebebcfa1e0c7",
+      "accepted_preimages": []
+    },
+    "migrations/business25_active_sandbox.sql": {
+      "before": null,
+      "sha256": "96a548adc248293db58ae620a83ea505ce9130c93f662b3548c73a64a6cc3297",
       "accepted_preimages": []
     },
     "scripts/finance_qa/Cargo.toml.in": {
@@ -452,13 +309,10 @@
     },
     "scripts/master12_recovery.py": {
       "before": null,
-      "sha256": "3627cfce618be83a9941be4b3b7001a627a4892486d941fa6111adfd875ff91e",
-      "accepted_preimages": []
-    },
-    "scripts/master12_release_check.py": {
-      "before": null,
-      "sha256": "3178fb320d0c87f13c127d497eb6ef864eadf4d4a59b8c0a40d8372278ad36f0",
-      "accepted_preimages": []
+      "sha256": "d123303de79098185aa1a3923fc06bc67fee8e449bedc656a0e9305cabf1b525",
+      "accepted_preimages": [
+        "3627cfce618be83a9941be4b3b7001a627a4892486d941fa6111adfd875ff91e"
+      ]
     },
     "scripts/master12_support.sql": {
       "before": null,
@@ -502,11 +356,6 @@
         "8238d4feaf1f37c749f46458dd08cb02d642384ec6aa845d1f0940d321218b49",
         "ccbb0703b7398533f6480e4b2daefc4f558e00305442584338a28d8b4dd00f8a"
       ]
-    },
-    "scripts/test_finance_release.mjs": {
-      "before": null,
-      "sha256": "95691ed49fad29fcb02f18910b3bd50c66856209b2be36334cef748b540afe99",
-      "accepted_preimages": []
     },
     "scripts/test_master02_ops.py": {
       "before": null,
@@ -642,11 +491,6 @@
       "sha256": "1741b646da77485e50f8bf261bdc650b4ded104d02b2d816455b90b3b02066ab",
       "accepted_preimages": []
     },
-    "scripts/test_master12_router.mjs": {
-      "before": null,
-      "sha256": "0c843033bbf2f0bc895622180df730bf8c1ee6a90063f8b6ba7a50a133709ad5",
-      "accepted_preimages": []
-    },
     "scripts/test_master12_support.py": {
       "before": null,
       "sha256": "b6706020b0187f6b35ac15932d70ebc82e7fbc1e86b3434fa9621648c13f2983",
@@ -713,12 +557,13 @@
     },
     "src/active_sale_http.rs": {
       "before": null,
-      "sha256": "6766863e52aa82b47c84fb798c337eaefeaef6ca4e74fff77b172b96923e95e5",
+      "sha256": "9b95ee31e6e3acb540e10dd6863a31ea66b32b4b1a20609a8f7dcb6c98ae895e",
       "accepted_preimages": [
         "0149e00c9419d87e5e0d64f2714b23b26239e4c84035423f7a4eb0bfe4ec71e8",
         "041076fc4ccae9eb82e80c694703af684cc3cef841ee20ed93275de7b36c7442",
         "5851a3c9307ad41108c1af49b98f96f7d71b952297ace5bd6f53dea87015ccec",
         "667e18b89d766f6ab2dd573d06114867d00a115ca989576e2170648425d53ad5",
+        "6766863e52aa82b47c84fb798c337eaefeaef6ca4e74fff77b172b96923e95e5",
         "f2ef9b8bbc2faecc8447bc5a5945edd3d36755dbbe937a57f9d120f207ca88dc"
       ]
     },
@@ -738,6 +583,56 @@
     "src/active_sale_pdf.rs": {
       "before": null,
       "sha256": "92002500bc7ac1999f01763e2d75f2e65bfb0828a15e204c3f17b32ffcd67749",
+      "accepted_preimages": []
+    },
+    "src/active_sandbox.rs": {
+      "before": null,
+      "sha256": "71dbd41864cac3b64260697f81f483a248dd76ea5409e12e3202b9dc5cf8e888",
+      "accepted_preimages": []
+    },
+    "src/active_sandbox/clients.sql": {
+      "before": null,
+      "sha256": "d7ea13274834b56104e46fc364017646254fecc7a99003ee0307e672a82c5aef",
+      "accepted_preimages": []
+    },
+    "src/active_sandbox/commit.sql": {
+      "before": null,
+      "sha256": "f51ec5e48399643bb6ab111b15e53461331eb8c28410287ab4e1338fa269bb4e",
+      "accepted_preimages": []
+    },
+    "src/active_sandbox/create.sql": {
+      "before": null,
+      "sha256": "304067ce3dda22f91dbbb66c0364cb5e0909e073da263ff248d7624c18c7569a",
+      "accepted_preimages": []
+    },
+    "src/active_sandbox/finance.sql": {
+      "before": null,
+      "sha256": "f3132cb654e7d4b68dbc8988039e5729ba22d3349fbbfb638cdc14f07f3c494a",
+      "accepted_preimages": []
+    },
+    "src/active_sandbox/http.rs": {
+      "before": null,
+      "sha256": "e8329d449df887c17c31d42d8095c746dc9d5975de1062d0c7fb31746f11e3ef",
+      "accepted_preimages": []
+    },
+    "src/active_sandbox/list.sql": {
+      "before": null,
+      "sha256": "b9b8ee47520bb6fd00605016f4b9fb572dd4b79b23fe1f61b19db9ff089c9be2",
+      "accepted_preimages": []
+    },
+    "src/active_sandbox/read.sql": {
+      "before": null,
+      "sha256": "46efcd1730adab470c9ce2e9f94c4b9001fed1053a6caabee1a6601e34f23785",
+      "accepted_preimages": []
+    },
+    "src/active_sandbox/status.sql": {
+      "before": null,
+      "sha256": "39c6ff84a26417b43324c52c21bb293e2d67679739576eb8e7a68bca3cd32163",
+      "accepted_preimages": []
+    },
+    "src/active_sandbox/tests.rs": {
+      "before": null,
+      "sha256": "bc14d8adbf2cf8632ab8165d62135cd34d0218fdc5f0cf1c8f7f873105ce69ce",
       "accepted_preimages": []
     },
     "src/agency_partners.rs": {
@@ -1061,8 +956,9 @@
     },
     "src/finance_http.rs": {
       "before": null,
-      "sha256": "40883b1aa46c29c1d9842ad06854d4116ef74c434d422885c83cf0ba961f0067",
+      "sha256": "a620be31930f9c6ddf38d48ab0ddb8306c3755a9898bed6bf8edb58dbf964b61",
       "accepted_preimages": [
+        "40883b1aa46c29c1d9842ad06854d4116ef74c434d422885c83cf0ba961f0067",
         "74eb27132e196043e7cdc246e822ed1aad2492cdb8427e4638b03038635006ce",
         "9ab222d782f8871e27419b093c9ecaa7c61d013e1ed3547e6ceea06a54a17a9f",
         "a86bc47100eb96d8f5812b316ffccaa6b5c305380f05eef2ed82b292d45d4f66"
@@ -1194,10 +1090,11 @@
     },
     "src/lib.rs": {
       "before": "7ff80fb7dc7b62ae61cbf02a2819e2d6d9d36eccf6d56e9df7e4a17e31c0ddb2",
-      "sha256": "5d5a1e0de50c853d6d12701a471b1b3ded0d9bbfd6ff34f1e1f8861119a406ad",
+      "sha256": "702ca34ab1cba9dc432086b511e9cb7e10c1270f66738d6538e317ea3a6d8a6f",
       "accepted_preimages": [
         "192369548dd6b5126363f6dfe5537faa6c0d1b6cbf26d79dc62379480ae3eabd",
         "51e9a8949dae49d4ae124bd761b1c5cc752eb0b4dd4d259d58890f0822b6a529",
+        "5d5a1e0de50c853d6d12701a471b1b3ded0d9bbfd6ff34f1e1f8861119a406ad",
         "6acd7bb3f901dd10d1752d6901ad1972fd12975eaacee34e27707961bbad39cc",
         "95cbda1b78bb31a3a839c53542dc133e41bdffcb65f7b8ac705872a9142cbc5b",
         "9b0409547d529ffd4cbd5be182d4e36fe1d537bd26bbcc625068217a9b42d3ba",
@@ -1452,8 +1349,10 @@
     },
     "src/sale_workspace.rs": {
       "before": null,
-      "sha256": "2c87e2aaf2da26d9c9b63aa63495b34934ab8b25da4760c6131dd8962f13015c",
-      "accepted_preimages": []
+      "sha256": "8363ae80bdab24e3a04a850dd901f7a14c0a75ebf478492d6baab2461fb2359e",
+      "accepted_preimages": [
+        "2c87e2aaf2da26d9c9b63aa63495b34934ab8b25da4760c6131dd8962f13015c"
+      ]
     },
     "src/sale_workspace/clients.sql": {
       "before": null,
@@ -1462,8 +1361,10 @@
     },
     "src/sale_workspace/clock.sql": {
       "before": null,
-      "sha256": "831e76deef7698744b373d29450ed49c887a67bb54f2f19fd47baae816ecbecf",
-      "accepted_preimages": []
+      "sha256": "0817b20e184a83c0333b32cce4b04d9b8fb5f76724b20ada7b13b477576f8d27",
+      "accepted_preimages": [
+        "831e76deef7698744b373d29450ed49c887a67bb54f2f19fd47baae816ecbecf"
+      ]
     },
     "src/storefront_assets.rs": {
       "before": "daae46d3e5b2491b94419961172a542c81401b481de25f42f04ceca07e8664cb",
@@ -1566,9 +1467,19 @@
         "93c87cb218530b9925079db4179c5930e235c9263be66463003bcd3f4be68501"
       ]
     },
+    "tests/active_sale_sandbox_http.py": {
+      "before": null,
+      "sha256": "fa7fd7d8dd023320c9b4ea1b8c0f7429eab28e9464c0863fa3165cc086a38d86",
+      "accepted_preimages": []
+    },
     "tests/master04_delivery.rs": {
       "before": null,
       "sha256": "892d350c3e3124abef7d7dda684ee4cd73b64c702b2a3d1787b9b9b12de0189c",
+      "accepted_preimages": []
+    },
+    "tests/test_active_sandbox.py": {
+      "before": null,
+      "sha256": "e97ae90122b5d69f5169a2e42a5aa8f4a73b5d259fae417b848b2a197398a247",
       "accepted_preimages": []
     },
     "tests/test_business_personal_sessions.py": {

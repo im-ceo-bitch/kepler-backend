@@ -1,5 +1,5 @@
 // Auth uses existing native personal sessions, not fixture/operator credentials.
-use crate::{active_sale_crypto as crypto,business_http::{query,fail}};
+use crate::{active_sandbox as sandbox,active_sale_crypto as crypto,business_http::{query,fail}};
 use serde_json::{json,Value};
 use worker::{D1Database,Env,Request,Response,Result};
 const ACCESS:&str="SELECT uid FROM kb_native_access WHERE hash=?1 AND device=?2 AND org=?3 AND role IN ('owner','admin','operator')";
@@ -40,7 +40,13 @@ fn price(v:&str)->Option<i64>{
  (1..=25_000_000).contains(&n).then_some(n)
 }
 pub(crate) fn output(v:Value)->Result<Response>{let mut r=Response::from_json(&v)?;r.headers_mut().set("cache-control","private, no-store")?;r.headers_mut().set("x-content-type-options","nosniff")?;Ok(r)}
-fn summary(v:&Value)->Value{json!({"deliveryAttention":v.get("delivery_attention").map(|x|x==1),"cashPaidMinor":v["cash_paid"],"cashDueMinor":v["cash_due"],"reductionMinor":v["reductionMinor"],"cashRequestedMinor":v["cash_requested"],"id":v["id"],"groupID":v["group_id"],"title":v["title"],"category":v["category"],"party":v["party"],"unitMinor":v["unit_minor"],"totalMinor":v["unit_minor"].as_i64().unwrap_or(0)*v["party"].as_i64().unwrap_or(0),"revision":v["revision"],"state":v["state"],"startDay":v["start_day"],"changed":v["changed"],"hasContact":!v["contact"].is_null() || v["has_contact"]==1})}
+pub(crate) fn summary(v:&Value)->Value{let mut sale=json!({"deliveryAttention":v.get("delivery_attention").map(|x|x==1),"cashPaidMinor":v["cash_paid"],"cashDueMinor":v["cash_due"],"reductionMinor":v["reductionMinor"],"cashRequestedMinor":v["cash_requested"],"id":v["id"],"groupID":v["group_id"],"title":v["title"],"category":v["category"],"party":v["party"],"unitMinor":v["unit_minor"],"totalMinor":v["unit_minor"].as_i64().unwrap_or(0)*v["party"].as_i64().unwrap_or(0),"revision":v["revision"],"state":v["state"],"startDay":v["start_day"],"changed":v["changed"],"hasContact":!v["contact"].is_null() || v["has_contact"]==1});
+ if v["mode"].is_string() && v["phase"].is_string() {
+    sale["sandboxMode"]=v["mode"].clone();
+    sale["sandboxPhase"]=v["phase"].clone();
+ }
+ sale
+}
 pub(crate) async fn owned(db:&D1Database,a:&[&str])->Result<Option<Value>>{query(db,&format!("SELECT s.*,f.paid AS cash_paid,f.total-f.paid AS cash_due,coalesce(f.reductionMinor,0) AS reductionMinor,(SELECT e.amount FROM kb_fin_event e WHERE e.org=s.org AND e.id=f.request_id) AS cash_requested FROM kb_active_sale s LEFT JOIN kb_collection_balance f ON f.org=s.org AND f.id=s.id WHERE s.org=?3 AND s.id=?4 AND {OWN}"),a)?.first::<Value>(None).await}
 pub(crate) fn aad(s:&Value,field:&str)->String{format!("active-sale:v1:{}:{}:{}:{field}",t(s,"org"),t(s,"actor"),t(s,"id"))}
 pub(crate) fn valid_phone(s:&str)->bool{
@@ -86,6 +92,14 @@ pub async fn dispatch(db:&D1Database,env:&Env,h:&str,d:&str,org:&str,parts:&[&st
  if method=="GET" {
     let access=[h,d,org];
     match parts {
+     [id] | [id,"status"] if uuid(id) && id.to_ascii_lowercase().starts_with(sandbox::PREFIX) => {
+       let Some(clock)=crate::sale_workspace::clock(db,&access).await? else{return fail(403,"ACCESS_DENIED")};
+       if clock["hasSandbox"]==1 {
+           let sale=id.to_ascii_lowercase();
+           if let Some(answer)=sandbox::get(db,&[h,d,org,&sale],parts.len()==2).await?{return Ok(answer);}
+       }
+       // Old production records can legitimately share the reserved prefix.
+     }
      ["clock"]=>{
        let Some(row)=crate::sale_workspace::clock(db,&access).await? else{return fail(403,"ACCESS_DENIED")};
        return output(json!({"ok":true,"revision":row["revision"]}));
@@ -109,22 +123,38 @@ pub async fn dispatch(db:&D1Database,env:&Env,h:&str,d:&str,org:&str,parts:&[&st
  if method=="GET" && parts==["inventory"] {return crate::sale_inventory::list(db,&[h,d,org]).await;}
  if parts.is_empty()&&method=="GET"{
  let Some(clock)=crate::sale_workspace::clock(db,&[h,d,org]).await? else{return fail(403,"ACCESS_DENIED")};
- let rows=query(db,&format!("SELECT s.id,s.group_id,s.title,
+ let isolated=if clock["hasSandbox"]==1 { include_str!("active_sandbox/list.sql") } else { "" };
+ let live=format!("SELECT s.id,s.group_id,s.title,
   CASE WHEN s.state='reserved' THEN EXISTS(
     SELECT 1 FROM kb_connect_invite i
     WHERE i.org=s.org AND i.sale=s.id AND i.actor=s.actor AND i.revoked IS NULL AND i.claimed IS NULL AND i.expires>unixepoch()
     AND EXISTS(SELECT 1 FROM kb_delivery_issue d WHERE d.org=s.org AND d.sale=s.id AND d.invite=i.id)
-  ) ELSE 0 END delivery_attention,s.category,s.party,s.unit_minor,s.revision,s.state,s.start_day,s.changed,s.contact IS NOT NULL AS has_contact,f.paid AS cash_paid,f.total-f.paid AS cash_due,coalesce(f.reductionMinor,0) AS reductionMinor,(SELECT e.amount FROM kb_fin_event e WHERE e.org=s.org AND e.id=f.request_id) AS cash_requested FROM kb_active_sale s LEFT JOIN kb_collection_balance f ON f.org=s.org AND f.id=s.id WHERE s.org=?3 AND {OWN} ORDER BY CASE WHEN s.state='draft' THEN 0 ELSE 1 END,s.changed DESC,s.id LIMIT 201"),&[h,d,org])?.all().await?.results::<Value>()?;
+  ) ELSE 0 END delivery_attention,s.category,s.party,s.unit_minor,s.revision,s.state,s.start_day,s.changed,s.contact IS NOT NULL AS has_contact,f.paid AS cash_paid,f.total-f.paid AS cash_due,coalesce(f.reductionMinor,0) AS reductionMinor,(SELECT e.amount FROM kb_fin_event e WHERE e.org=s.org AND e.id=f.request_id) AS cash_requested,NULL AS mode,NULL AS phase FROM kb_active_sale s LEFT JOIN kb_collection_balance f ON f.org=s.org AND f.id=s.id WHERE s.org=?3 AND {OWN}");
+ let rows=query(db,&format!("SELECT * FROM ({live} {isolated}) ORDER BY CASE WHEN state='draft' THEN 0 ELSE 1 END,changed DESC,id LIMIT 201"),&[h,d,org])?.all().await?.results::<Value>()?;
  return output(json!({"ok":true,"revision":clock["revision"],"items":rows.iter().take(200).map(summary).collect::<Vec<_>>(),"more":rows.len()>200}));}
- let limit=if method=="PUT"&&matches!(parts,[_, "travelers",_]){2_000_000}else{350000};
+ let sandbox_request=matches!(parts,["sandbox"]|[_,"sandbox"]);
+ let limit=if sandbox_request{1024}else if method=="PUT"&&matches!(parts,[_, "travelers",_]){2_000_000}else{350000};
  let body=if method=="GET"{Value::Null}else{if req.headers().get("content-length")?.and_then(|v|v.parse::<usize>().ok()).is_some_and(|v|v>limit){return fail(413,"TOO_LARGE");}
  let bytes=req.bytes().await?;if bytes.len()>limit{return fail(413,"TOO_LARGE");}let Ok(value)=serde_json::from_slice::<Value>(&bytes)else{return fail(400,"INVALID_JSON")};value};
+ if sandbox_request {
+    if !crate::sale_workspace::clock(db,&[h,d,org]).await?.is_some_and(|c|c["hasSandbox"]==1){
+        return fail(503,"SANDBOX_UNAVAILABLE");
+    }
+    return match parts {
+        ["sandbox"] if method=="POST"=>sandbox::create(db,&[h,d,org],&body).await,
+        [id,"sandbox"] if method=="PUT"&&uuid(id)&&id.to_ascii_lowercase().starts_with(sandbox::PREFIX)=>{
+            sandbox::mutate(db,&[h,d,org,&id.to_ascii_lowercase()],&body).await
+        }
+        _=>fail(404,"NOT_FOUND")
+    };
+ }
  if parts.is_empty()&&method=="POST"{
  let id=t(&body,"id").to_ascii_lowercase();let gid=t(&body,"groupID").to_ascii_uppercase();
  let Some(party)=body["party"].as_i64().filter(|n|(1..=20).contains(n))else{return fail(422,"INVALID_PARTY")};
  let Some(rev)=body["groupRevision"].as_i64().filter(|n|*n>0)else{return fail(422,"INVALID_GROUP")};
  if !uuid(&id)||!uuid(&gid){return fail(422,"INVALID_ID");}let a=[h,d,org,id.as_str()];
  if let Some(existing)=owned(db,&a).await?{if existing["group_id"]==gid&&existing["group_revision"]==rev&&existing["party"]==party{return detail(db,env,&a,&existing).await;}return fail(409,"SALE_CHANGED");}
+ if id.starts_with(sandbox::PREFIX){return fail(409,"SALE_CHANGED");}
  let Some(row)=query(db,"SELECT payload,revision FROM kb_planning WHERE org=?1 AND kind='departure' AND id=?2",&[org,&gid])?.first::<Value>(None).await?else{return fail(404,"GROUP_NOT_FOUND")};
  let Ok(mut p)=serde_json::from_str::<Value>(t(&row,"payload"))else{return fail(503,"GROUP_UNAVAILABLE")};
  let Some(start)=day(&p["startDate"])else{return fail(422,"INVALID_GROUP")};let Some(end)=day(&p["endDate"])else{return fail(422,"INVALID_GROUP")};let Some(deadline)=day(&p["salesDeadline"])else{return fail(422,"INVALID_GROUP")};
