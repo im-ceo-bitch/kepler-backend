@@ -156,7 +156,9 @@ class Delivery(unittest.TestCase):
         self.db.executemany(
             "INSERT INTO booking_payment_receipts(id,booking_id,payment_method,object_key,content_type,created_at) "
             "VALUES(?,'trip','visa',?,'image/jpeg',?)",
-            [("receipt","a",NOW),("old","b","2020-01-01")])
+            [("receipt","private/receipts/trip/ios-1.png",NOW),
+             ("web","private/receipts/trip/123.png",NOW),
+             ("old","private/receipts/trip/ios-2.png","2020-01-01")])
         def due(at):
             return [(r["receipt_id"],r["device_token"]) for r in self.sql("RECEIPT_DUE",topic,"2019",at)]
         def claim(device, lease, at=NOW):

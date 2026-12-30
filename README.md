@@ -1,3 +1,20 @@
+# Kepler Backend · iOS 2.1
+
+Клиентский API написан на Rust и собирается в WebAssembly без исходников iOS. Внешний адрес остаётся прежним. Общий Worker сохраняет обработчики сайта и iumrah Business.
+
+## Рабочая версия
+
+- `deploy/kepler-client-release.mjs` передаёт разрешённые мобильные запросы в Rust. Заголовок `X-Iumrah-Client: ios-rust-2.1` выбирает обработчик. Проверка доступа по-прежнему обязательна.
+- Для проверки клиента откройте [состояние API](https://iumrah-backend.helloiumrah.workers.dev/__kepler/customer/health). Ожидаются `ok=true`, `schema=true`, `scope=rust-client`, `release=ios-rust-2.1` и 131 маршрут. У [регистрации Business](https://iumrah-backend.helloiumrah.workers.dev/__kepler/business-onboarding/health) проверьте `ok=true` и `schemaReady=true`.
+- Планировщик `ios-only-v1` обрабатывает чеки с префиксом `ios-` и очередь удаления медиа. Общие задания остаются у основного Worker.
+- В GitHub Actions задача **Sync iOS Rust 2.1** проверяет рабочий API и синхронизирует исходники с `main`. Публикация выполняется отдельно через `deploy-iumrah-backend.yml`. Установочный архив 2.0 загружать повторно не нужно.
+- Клиентский архив `iumrah-beta-update-client-2.1.zip` предназначен для корня `kepler-ios`. Его обрабатывает `apply-beta-update.yml`.
+
+<details>
+<summary>Архив от 30 декабря 2026 года. Инструкция и состояние на этапе проверки 2.0</summary>
+
+Сведения ниже относятся к старой сборке. Файлы установки и публикации с тех пор заменены.
+
 # Kepler Backend · клиент iumrah 2.0
 
 Клиентский API собирается из Rust в WebAssembly. Для сборки не нужен репозиторий iOS, папка cleanup или исходный TypeScript. Три режима одного бинарного файла запускаются по отдельности. Основной обслуживает клиентов, второй обслуживает сотрудников Package Engine, третий импортирует отели. Веб-сайт и центральный сервер iumrah Business остаются на своём адресе.
@@ -21,3 +38,5 @@
 - [Снимок Cloudflare до изменений](docs/CLOUDFLARE_RU.md)
 
 Текущий workflow `deploy-iumrah-backend.yml` публикует общую сборку Business с прежним сервером. Он не активирует новый клиентский режим. Итоговые настройки публикации потребуют отдельной проверки на тестовых ресурсах. Сохраните архив прежнего сервера для сверки и восстановления.
+
+</details>

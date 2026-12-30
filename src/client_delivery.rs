@@ -258,6 +258,13 @@ const FINISH: &str = r#"UPDATE booking_creation_delivery_v1 SET contact_done=CAS
  next_attempt_at=?5,lease_token=NULL,lease_until=NULL,last_error=CASE WHEN ?3='1' AND ?4='1' THEN NULL ELSE 'CREATION_DISPATCH_RETRY' END,
  device_token=CASE WHEN ?4='1' THEN NULL ELSE device_token END WHERE booking_id=?1 AND lease_token=?2"#;
 
+pub async fn ios_receipts(env: &Env) -> Result<()> {
+    if !enabled(env) {
+        return Ok(());
+    }
+    Outbox::new(env)?.receipts().await
+}
+
 pub async fn tick(env: &Env) -> Result<()> {
     if !enabled(env) {
         return Ok(());

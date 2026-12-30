@@ -620,7 +620,10 @@ async fn upload(
     } else {
         "passports"
     };
-    let key = format!("private/{prefix}/{id}/{item}.{ext}");
+    // Keep the receipt ID unchanged. Only these object keys are enqueued
+    // by the iOS cron, so receipts already sent by the web app stay separate.
+    let marker = if action == Action::Receipt { "ios-" } else { "" };
+    let key = format!("private/{prefix}/{id}/{marker}{item}.{ext}");
     let bucket = storage.hotel_media()?;
     let metadata = worker::HttpMetadata {
         content_type: Some(mime.clone()),

@@ -8,6 +8,7 @@ const RECEIPT_DUE: &str = r#"SELECT r.id AS receipt_id,r.booking_id,d.device_tok
  JOIN business_push_devices d ON d.enabled=1 AND d.created_at<=r.created_at
  LEFT JOIN ios_receipt_staff_delivery j ON j.receipt_id=r.id AND j.device_token=d.device_token
  WHERE r.review_status='submitted' AND t.status='payment_pending'
+ AND r.object_key GLOB 'private/receipts/*/ios-*'
  AND r.created_at>=?2 AND r.created_at>=(SELECT handled_at FROM ios_delivery_events WHERE event_id='_started')
  AND NOT EXISTS(SELECT 1 FROM booking_tombstones b WHERE b.booking_id=r.booking_id)
  AND d.platform='ios' AND COALESCE(NULLIF(d.app_bundle_id,''),?1)=?1

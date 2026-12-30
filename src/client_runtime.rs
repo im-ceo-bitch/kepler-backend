@@ -165,11 +165,23 @@ pub async fn guard(req: &Request, env: &Env) -> Result<Option<Response>> {
     Ok(None)
 }
 pub async fn schedule(event: &ScheduledEvent, env: &Env) {
-    if !live(env)
-        || value(env, "KEPLER_CLIENT_SCHEDULER") != "rust-v1"
-        || event.cron() != "*/5 * * * *"
-    {
+    if !live(env) || event.cron() != "*/5 * * * *" {
         return;
+    }
+    match value(env, "KEPLER_CLIENT_SCHEDULER").as_str() {
+        // On the shared host the original cron owns the common queues. Poll
+        // only the two sources of work produced exclusively by this client.
+        "ios-only-v1" => {
+            let (receipts, media) = futures_util::join!(
+                crate::client_delivery::ios_receipts(env),
+                crate::hotel_account_delete::drain(env)
+            );
+            if receipts.is_err() { worker::console_error!("iOS receipt delivery failed"); }
+            if media.is_err() { worker::console_error!("iOS media cleanup failed"); }
+            return;
+        }
+        "rust-v1" => {}
+        _ => return,
     }
     let (notices, telegram, flights, report, media) = futures_util::join!(
         crate::client_delivery::tick(env),
