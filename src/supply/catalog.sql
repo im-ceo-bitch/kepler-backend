@@ -5,7 +5,7 @@ SELECT CASE WHEN a.org=l.supplier OR json_extract(l.data,'$.contractIDs') IS NUL
     SELECT json_group_array(x.value) FROM json_each(l.data,'$.contractIDs') x
     WHERE EXISTS(SELECT 1 FROM kb_supplier_log i WHERE i.agreement=x.value AND i.revision=1 AND i.agency=?3)
   ))) END AS data
-FROM kb_supplier_actor a
+FROM kb_staff_supplier a
 JOIN kb_supplier_company b ON b.id=a.org
 JOIN kb_supply_stock l JOIN kb_supplier_company v ON v.id=l.supplier
 WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND (

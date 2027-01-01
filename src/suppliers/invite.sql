@@ -4,7 +4,7 @@ WITH input AS (SELECT json_extract(?4,'$.id') id,json_extract(?4,'$.action') act
  json_extract(?4,'$.targetSlug') target,json_extract(?4,'$.side') side),
  pair AS (
  SELECT x.*,a.org,a.uid,iif(side='agency',a.org,c.id) buyer,iif(side='agency',c.id,a.org) seller
- FROM input x JOIN kb_supplier_actor a ON a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.role='owner'
+ FROM input x JOIN kb_staff_supplier a ON a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.role='owner'
  JOIN kb_supplier_company c ON c.slug=x.target AND c.enabled=1 AND c.id<>a.org AND c.owner<>a.uid
  WHERE x.action='invite' AND x.side IN ('agency','supplier')
  )

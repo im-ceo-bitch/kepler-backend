@@ -15,9 +15,9 @@ class TeamTests(unittest.TestCase):
         self.db = self.fx.db
         self.q = self.fx.runq
         self.staff = self.fx.b
-        for migration in ('business11_active_sale.sql', 'business12_connect.sql',
-                          'business13_finance.sql', 'business14_departure_operations.sql'):
-            self.db.executescript(fixture.source_migration(migration))
+        plan = json.loads(fixture.source_migration('business-additive-release.json'))
+        for migration in plan['migrations']:
+            self.db.executescript(fixture.source_migration(migration['file']))
         self.db.row_factory = sqlite3.Row
         self.fx.create()
 
@@ -41,6 +41,136 @@ class TeamTests(unittest.TestCase):
         self.assertEqual((preview['role'], preview['assignedRole']), ('viewer', role))
         self.assertFalse(self.q('TEAM_INVITATION_PREVIEW', token))
         return token
+
+    def issue_set(self, mask, user=None, name='combo', target=None):
+        base = 'admin' if mask & 1 else 'operator' if mask & 6 else 'viewer'
+        args = ('agency', name, fixture.hashed(name))
+        with self.db:
+            if target:
+                self.q('INVITE', (*args[:2], target, args[2], base), user)
+            else:
+                self.q('INVITE_CODE', (*args, base), user)
+            self.q('TEAM_NEW_SET', (*args, str(mask), '1'), user)
+        return args[2:]
+
+    def test_all_assignments_preview_accept_change_and_revoke(self):
+        for mask in range(1, 32):
+            with self.subTest(mask=mask):
+                name = f'combo{mask}'
+                token = self.issue_set(mask, name=name,
+                                       target='user1@example.invalid' if mask % 2 else None)
+                self.assertEqual(self.q('TEAM_MEMBERS', ('agency',))[0]['dutyMask'], mask)
+                self.assertEqual(self.q('TEAM_INVITATION_PREVIEW', token, self.staff)[0]['dutyMask'], mask)
+                self.assertFalse(self.q('TEAM_CHANGE_SET', ('agency', name, '1', '2', '1')))
+                self.assertFalse(self.q('TEAM_DIRECTORY', user=self.staff))
+                self.assertFalse(self.q('ACCEPT', token))
+                self.assertTrue(self.q('ACCEPT', token, self.staff))
+                self.assertFalse(self.q('ACCEPT', token, self.staff))
+                self.assertEqual(self.q('TEAM_ACCEPTED', token, self.staff)[0]['dutyMask'], mask)
+                self.assertFalse(self.q('TEAM_ACCEPTED', token))
+                self.assertEqual(self.q('TEAM_DIRECTORY', user=self.staff)[0]['dutyMask'], mask)
+                flags = self.db.execute('SELECT admin,sales,booking,cashier,guide,explicit_duties '
+                                        'FROM kb_team_permissions WHERE uid=?', ('staff',)).fetchone()
+                self.assertEqual(flags[:], tuple((mask >> i) & 1 for i in range(5)) + (1,))
+                changed = ('agency', name, '2', str(32-mask), '1')
+                self.assertFalse(self.q('TEAM_CHANGE_SET', changed, self.staff))
+                receipt = self.q('TEAM_CHANGE_SET', changed)[0]
+                self.assertEqual((receipt['version'], receipt['dutyMask']), (3, 32-mask))
+                self.assertFalse(self.q('TEAM_CHANGE_SET', changed))
+                self.assertEqual(self.q('TEAM_DIRECTORY', user=self.staff)[0]['dutyMask'], 32-mask)
+                self.assertTrue(self.q('REVOKE', ('agency', name, '3')))
+                self.assertFalse(self.q('TEAM_DIRECTORY', user=self.staff))
+                self.assertFalse(self.q('TEAM_ACCEPTED', token, self.staff))
+
+    def test_legacy_rows_and_finance_revocation(self):
+        self.fx.invite('admin')
+        self.q('ACCEPT', (fixture.hashed('token'),), self.staff)
+        flags = self.db.execute("SELECT admin,sales,booking,explicit_duties FROM kb_team_permissions "
+                                "WHERE uid='staff'").fetchone()
+        self.assertEqual(flags[:], (1, 1, 1, 0))
+        self.q('TEAM_CHANGE_SET', ('agency', 'invite', '2', '24', '1'))
+        self.assertEqual(self.status(), ('viewer', 1, 1, 3, 'invite:3'))
+        self.db.execute("""INSERT INTO kb_fin_event(org,id,actor,kind,amount,target,note,fingerprint)
+                           VALUES('agency','stop','owner','revoke',0,'staff','','test')""")
+        self.assertEqual(self.q('TEAM_DIRECTORY', user=self.staff)[0]['dutyMask'], 16)
+        self.assertEqual(self.q('TEAM_MEMBERS', ('agency',))[0]['dutyMask'], 16)
+        self.assertEqual(self.status(), ('viewer', 0, 1, 3, 'invite:3'))
+
+    def test_company_admin_cannot_create_peers_promote_or_revoke_self_or_peers(self):
+        token = self.issue_set(1)
+        self.q('ACCEPT', token, self.staff)
+        self.assertTrue(self.q('TEAM_MEMBERS', ('agency',), self.staff))
+        self.assertFalse(self.q('INVITE_CODE', ('agency','admin-offer','bad','admin'), self.staff))
+        self.assertFalse(self.q('INVITE', ('agency','admin-offer','user0@example.invalid','bad','viewer'),
+                                self.staff))
+        self.assertFalse(self.q('DRAFT', ('agency',), self.staff))
+        for name, role in [('coworker','operator'), ('peer','admin')]:
+            self.db.execute('INSERT INTO kb_people(uid) VALUES(?)', (name,))
+            self.db.execute("""INSERT INTO kb_invitation(id,org,recipient,digest,role,expiry,member,version)
+                             VALUES(?1,'agency','code:'||?1,?1,?2,unixepoch()+3600,?1,2)""", (name, role))
+        for name in ('combo','peer'):
+            self.assertFalse(self.q('TEAM_CHANGE_SET', ('agency',name,'2','6','1'), self.staff))
+            self.assertFalse(self.q('REVOKE', ('agency',name,'2'), self.staff))
+        self.assertFalse(self.q('TEAM_CHANGE_SET', ('agency','coworker','2','31','1'), self.staff))
+        self.assertTrue(self.q('TEAM_CHANGE_SET', ('agency','coworker','2','12','1'), self.staff))
+        self.assertTrue(self.q('REVOKE', ('agency','coworker','3'), self.staff))
+        self.issue_set(24, user=self.staff, name='delegated')
+        self.q('TEAM_CHANGE_SET', ('agency','combo','2','2','1'))
+        self.assertIsNotNone(self.db.execute("SELECT revoked FROM kb_invitation WHERE id='delegated'")
+                             .fetchone()[0])
+        self.assertFalse(self.q('TEAM_MEMBERS', ('agency',), self.staff))
+
+    def test_failed_assignment_rolls_back_invite_and_reissue_does_not_restore_old_grants(self):
+        self.db.commit()
+        with self.assertRaises(sqlite3.IntegrityError), self.db:
+            self.q('INVITE_CODE', ('agency','bad','bad','operator'))
+            self.q('TEAM_NEW_SET', ('agency','bad','bad','1','1'))
+        self.assertFalse(self.q('TEAM_MEMBERS', ('agency',)))
+        old = self.issue_set(31, name='expired', target='user1@example.invalid')
+        self.db.execute("UPDATE kb_invitation SET expiry=unixepoch()-1 WHERE id='expired'")
+        token = self.issue_set(4, name='fresh', target='user1@example.invalid')
+        self.assertFalse(self.q('ACCEPT', old, self.staff))
+        self.q('ACCEPT', token, self.staff)
+        self.assertEqual(self.q('TEAM_DIRECTORY', user=self.staff)[0]['dutyMask'], 4)
+        self.assertEqual(self.status(), ('operator', 0, 0, 2, 'fresh:2'))
+        self.assertFalse(self.db.execute("SELECT 1 FROM kb_fin_event").fetchall())
+
+    def test_token_privacy_email_binding_and_closed_company(self):
+        # A legacy address with a code-like local part is still an address.
+        restricted = self.issue_set(2, name='named', target='code:person@example.invalid')
+        self.assertFalse(self.q('TEAM_INVITATION_PREVIEW', restricted, self.staff))
+        self.assertFalse(self.q('ACCEPT', restricted, self.staff))
+        token = self.issue_set(7, name='private', target='user1@example.invalid')
+        for row in (self.q('TEAM_MEMBERS', ('agency',))[0],
+                    self.q('TEAM_INVITATION_PREVIEW', token, self.staff)[0]):
+            self.assertTrue(set(row.keys()).isdisjoint({'digest', 'token', 'invitationToken', 'issuer'}))
+        self.db.execute("UPDATE kb_org SET legal='suspended'")
+        self.assertFalse(self.q('TEAM_INVITATION_PREVIEW', token, self.staff))
+        self.assertFalse(self.q('ACCEPT', token, self.staff))
+        self.assertFalse(self.q('TEAM_MEMBERS', ('agency',)))
+        self.assertFalse(self.q('REVOKE', ('agency', 'private', '1')))
+        self.assertFalse(self.q('INVITE_CODE', ('agency','unauthorized','unavailable','viewer')))
+        self.db.execute("UPDATE kb_org SET legal='unverified'")
+        self.assertTrue(self.q('ACCEPT', token, self.staff))
+        self.db.execute("UPDATE kb_org SET legal='suspended'")
+        self.assertFalse(self.q('TEAM_ACCEPTED', token, self.staff))
+        self.assertFalse(self.q('TEAM_DIRECTORY', user=self.staff))
+        self.assertFalse(self.q('TEAM_CHANGE_SET', ('agency','private','2','2','1')))
+
+    def test_pending_custodian_cannot_assign_and_wrong_device_cannot_claim(self):
+        self.db.execute("""INSERT INTO kb_draft VALUES('agency','{"ownerPending":true}',1)""")
+        self.assertFalse(self.q('INVITE_CODE', ('agency','ordinary','digest','viewer')))
+        self.assertFalse(self.q('INVITE', ('agency','direct','user1@example.invalid','digest','operator')))
+        args = ('agency','handoff',fixture.hashed('handoff'))
+        self.q('OWNER_OFFER', args)
+        self.q('TEAM_BIND_OWNER', (*args, 'user1@example.invalid'))
+        self.assertFalse(self.q('TEAM_MEMBERS', ('agency',)))
+        self.assertFalse(self.q('ACCEPT', args[2:], self.staff))
+        self.assertFalse(self.q('TEAM_INVITATION_PREVIEW', args[2:], (self.staff[0], self.fx.a[1])))
+        self.db.execute("UPDATE kb_org SET legal='suspended'")
+        self.assertFalse(self.q('TEAM_OWNER_INBOX', ('agency',)))
+        self.assertFalse(self.q('OWNER_REVOKE', ('agency','handoff','1')))
+        self.assertFalse(self.q('TEAM_INVITATION_PREVIEW', args[2:], self.staff))
 
     def test_cashier_uses_witness_and_is_not_operator(self):
         token = self.invite('cashier', targeted=True)

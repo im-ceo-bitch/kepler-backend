@@ -26,6 +26,8 @@ class ActiveSaleSQL(base.NativeBusiness):
         ddl=(ROOT/"migrations/business12_connect.sql").read_text()
         self.db.executescript(ddl); self.db.executescript(ddl)
         self.db.executescript((ROOT/"migrations/business13_finance.sql").read_text())
+        self.db.executescript((ROOT/"migrations/business14_departure_operations.sql").read_text())
+        self.db.executescript((ROOT/"migrations/business26_team_permissions.sql").read_text())
         install_balance(self.db)
         self.db.execute("INSERT INTO kb_planning(org,kind,id,revision,payload,changed) VALUES('agency','departure','GROUP',1,'{}',unixepoch())")
         self.db.execute("INSERT INTO iumrah_account_sessions(token_hash,pilgrim_id,created_at,expires_at,last_used_at) VALUES('third',123456,?,?,?)",(PAST,FUTURE,PAST))

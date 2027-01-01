@@ -60,6 +60,10 @@
     {
       "file": "business25_active_sandbox.sql",
       "sha256": "96a548adc248293db58ae620a83ea505ce9130c93f662b3548c73a64a6cc3297"
+    },
+    {
+      "file": "business26_team_permissions.sql",
+      "sha256": "156cba07944d5bcf67a2a0cb023f6f10e17b8aaedd7d0559547c8a51d534dce4"
     }
   ]
 }

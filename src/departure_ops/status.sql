@@ -1,10 +1,10 @@
 -- Only modify the requested status, never the assignee, amounts or scope.
 WITH target AS (
   SELECT a.uid,task.key AS idx
-  FROM kb_departure_actor a JOIN kb_departure_ops b ON b.org=a.org AND b.departure=?4
+  FROM kb_staff_departure a JOIN kb_departure_ops b ON b.org=a.org AND b.departure=?4
   JOIN kb_planning p ON p.org=b.org AND p.id=b.departure AND p.kind='departure'
   JOIN json_each(b.payload,'$.tasks') task
-  JOIN kb_departure_member m ON m.org=b.org AND m.uid=json_extract(task.value,'$.assigneeID')
+  JOIN kb_staff_member m ON m.org=b.org AND m.uid=json_extract(task.value,'$.assigneeID')
     AND m.token=json_extract(task.value,'$.memberToken')
   WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.token=?9
     AND p.revision=b.plan_revision AND json_extract(p.payload,'$.archived')=0

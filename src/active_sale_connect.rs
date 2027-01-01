@@ -3,22 +3,22 @@ use crate::{active_sale_crypto as crypto,active_sale_delivery as delivery,active
 use kepler_identity::{random_token,sha256_hex};
 use serde_json::{json,Value};
 use worker::{D1Database,Env,Response,Result};
-const OWN:&str="EXISTS(SELECT 1 FROM kb_native_access a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))";
+const OWN:&str="EXISTS(SELECT 1 FROM kb_staff_sales a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))";
 const ISSUE:&str="INSERT INTO kb_connect_invite(org,sale,id,actor,token_hash,token_cipher,expires)
  SELECT s.org,s.id,?5,s.actor,?6,?7,unixepoch()+172800 FROM kb_active_sale s
  WHERE s.org=?3 AND s.id=?4 AND s.state='reserved' AND s.contact IS NOT NULL
  AND NOT EXISTS(SELECT 1 FROM kb_connect_invite i WHERE i.org=s.org AND i.sale=s.id AND (i.claimed IS NOT NULL OR i.revoked IS NULL))
  AND (SELECT count(*) FROM kb_connect_invite i WHERE i.org=s.org AND i.sale=s.id AND i.created>unixepoch()-86400)<3
- AND EXISTS(SELECT 1 FROM kb_native_access a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))
+ AND EXISTS(SELECT 1 FROM kb_staff_sales a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))
  ON CONFLICT DO NOTHING";
 const ENQUEUE:&str="INSERT INTO kb_connect_delivery(org,sale,invite,channel,attempt)
  SELECT i.org,i.sale,i.id,?6,?7 FROM kb_connect_invite i JOIN kb_active_sale s ON s.org=i.org AND s.id=i.sale
  WHERE s.org=?3 AND s.id=?4 AND i.id=?5 AND i.revoked IS NULL AND i.claimed IS NULL AND i.expires>unixepoch() AND s.state='reserved'
- AND EXISTS(SELECT 1 FROM kb_native_access a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator')) ON CONFLICT DO NOTHING";
+ AND EXISTS(SELECT 1 FROM kb_staff_sales a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator')) ON CONFLICT DO NOTHING";
 const CLAIM:&str="UPDATE kb_connect_delivery AS x SET state='sending',changed=unixepoch()
  WHERE x.org=?3 AND x.sale=?4 AND x.invite=?5 AND x.channel=?6 AND x.state IN ('pending','blocked')
  AND EXISTS(SELECT 1 FROM kb_active_sale s JOIN kb_connect_invite i ON i.org=s.org AND i.sale=s.id WHERE s.org=x.org AND s.id=x.sale AND i.id=x.invite AND i.expires>unixepoch() AND i.revoked IS NULL AND i.claimed IS NULL AND s.state='reserved'
- AND EXISTS(SELECT 1 FROM kb_native_access a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))) RETURNING attempt";
+ AND EXISTS(SELECT 1 FROM kb_staff_sales a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))) RETURNING attempt";
 pub(crate) const COMPLETE:&str="UPDATE kb_connect_delivery SET state=?5,provider_id=NULLIF(?6,''),changed=unixepoch() WHERE org=?1 AND sale=?2 AND invite=?3 AND attempt=?4 AND state='sending'";
 async fn current(db:&D1Database,a:&[&str])->Result<Option<Value>>{
  query(db,&format!("SELECT i.* FROM kb_connect_invite i JOIN kb_active_sale s ON s.org=i.org AND s.id=i.sale WHERE s.org=?3 AND s.id=?4 AND {OWN} ORDER BY CASE WHEN i.claimed IS NOT NULL THEN 0 WHEN i.revoked IS NULL THEN 1 ELSE 2 END,i.created DESC,i.id DESC LIMIT 1"),a)?.first::<Value>(None).await
@@ -27,7 +27,7 @@ async fn current(db:&D1Database,a:&[&str])->Result<Option<Value>>{
 // invitation and the same portal gate as can_finish in one final database read.
 const CHECK_SNAPSHOT:&str="SELECT b.revision,b.state,b.ready,b.reconciled,
  i.id,i.claimed,i.revoked,i.expires,unixepoch() AS now
- FROM kb_sale_portal_state b JOIN kb_native_access a ON a.org=b.org AND a.uid=b.actor
+ FROM kb_sale_portal_state b JOIN kb_staff_sales a ON a.org=b.org AND a.uid=b.actor
  LEFT JOIN kb_connect_invite i ON i.org=b.org AND i.sale=b.sale AND i.actor=b.actor
  WHERE a.hash=?1 AND a.device=?2 AND b.org=?3 AND b.sale=?4
  AND a.role IN ('owner','admin','operator')

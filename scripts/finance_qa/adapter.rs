@@ -97,6 +97,13 @@ pub mod business_http {
         Ok(Response(json!({"ok":false,"error":code}), status))
     }
 }
+pub mod sale_workspace {
+    use super::*;
+    pub(crate) async fn clock(db: &D1Database, args: &[&str]) -> Result<Option<Value>> {
+        business_http::query(db, include_str!("sale_workspace/clock.sql"), args)?
+            .first::<Value>(None).await
+    }
+}
 pub mod active_sale_http {
     use super::*;
     pub(crate) fn output(v: Value) -> Result<Response> {

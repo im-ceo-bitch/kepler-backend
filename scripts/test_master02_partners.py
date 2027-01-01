@@ -41,6 +41,9 @@ class PartnerTest(unittest.TestCase):
         end = sql.index(');', sql.index('CREATE VIEW IF NOT EXISTS kb_partner_editor')) + 2
         self.db.executescript(sql[:end])
         self.db.executescript(sql[:end])
+        # The minimal legacy fixture has no team tables. Reuse the legacy
+        # partner scope; full responsibility checks run in test_staff_scope.
+        self.db.execute('CREATE VIEW kb_staff_partner AS SELECT * FROM kb_partner_editor')
         self.assertEqual(self.read('partner', SCOPE, COMPANY, PARTNER)['revision'], 1)
         self.assertEqual(self.read('import', SCOPE, RATE, PARTNER, DOC, SEALED)['revision'], 1)
 

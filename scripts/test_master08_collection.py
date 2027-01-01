@@ -223,6 +223,29 @@ class Collection(unittest.TestCase):
         self.put('settled',onlineMinor=49900,bankReference=self.credit,ok=False)
         self.assertEqual(self.read()['paid'],100)
 
+    def test_checkout_rechecks_live_duties_on_commit_and_replay(self):
+        def assign(mask):
+            self.db.execute("""INSERT INTO kb_team_assignment(org,invitation_id,version,mask,explicit_duties,issuer)
+                SELECT org,id,version+1,?,1,'owner' FROM kb_invitation
+                WHERE org='agency' AND member='staff' AND revoked IS NULL""", (mask,))
+
+        assign(2)
+        request = self.build('preparing', actor=self.staff)
+        assign(4)
+        self.assertFalse(self.read(self.staff))
+        self.assertFalse(self.db.execute(SQL['commit'], request).fetchone())
+        assign(2)
+        accepted = self.put('preparing', actor=self.staff)
+        replay = (*self.staff, accepted[5])
+        self.assertTrue(self.db.execute(SQL['prior'], replay).fetchone())
+        refresh = self.build('open', actor=self.staff)
+        for mask in (9, 12, 8):
+            assign(mask)
+            self.assertFalse(self.read(self.staff))
+            self.assertFalse(self.db.execute(SQL['prior'], replay).fetchone())
+            self.assertFalse(self.db.execute(SQL['commit'], refresh).fetchone())
+        self.assertEqual(json.loads(self.read()['data'])['status'], 'preparing')
+
     def test_cashier_needs_full_live_request_and_active_grant(self):
         self.db.execute("UPDATE kb_invitation SET role='viewer',version=version+1 WHERE member='staff'")
         self.f.event('policy',0,target='cashier')

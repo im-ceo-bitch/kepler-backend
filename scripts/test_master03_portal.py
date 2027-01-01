@@ -19,7 +19,7 @@ class Portal(unittest.TestCase):
         f.invite()
         f.runq('ACCEPT',(native.hashed('token'),),f.b)
         for migration in ('business11_active_sale.sql','business12_connect.sql','business13_finance.sql',
-                          'business14_departure_operations.sql','business15_active_sale.sql','business15_active_sale.sql'):
+                          'business14_departure_operations.sql','business26_team_permissions.sql','business15_active_sale.sql','business15_active_sale.sql'):
             db.executescript((ROOT/'migrations'/migration).read_text())
         from test_active_sale import install_balance
         install_balance(db)

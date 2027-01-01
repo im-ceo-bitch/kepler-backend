@@ -3,7 +3,7 @@ WITH input AS (SELECT ?4 AS data)
 INSERT INTO kb_partner(org,id,name,kind,contact,revision,archived,author,created,editor,changed)
 SELECT a.org,?5,json_extract(data,'$.name'),json_extract(data,'$.kind'),json_extract(data,'$.contact'),
  json_extract(data,'$.revision')+1,json_extract(data,'$.archived'),a.uid,unixepoch(),a.uid,unixepoch()
-FROM kb_partner_editor a CROSS JOIN input
+FROM kb_staff_partner a CROSS JOIN input
 WHERE a.hash=?1 AND a.device=?2 AND a.org=?3
 AND ((json_extract(data,'$.revision')=0 AND json_extract(data,'$.archived')=0
       AND (SELECT count(*) FROM kb_partner WHERE org=a.org)<300)

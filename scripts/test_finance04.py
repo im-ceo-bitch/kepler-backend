@@ -140,6 +140,85 @@ class Finance04(unittest.TestCase):
         self.post('collect', 1000, sale='B')
         self.assertEqual(self.read('entries', sale='B')[1]['kind'], 'cancel')
 
+    def assign_staff(self, mask):
+        version = self.db.execute("SELECT version FROM kb_invitation WHERE id='invite'").fetchone()[0]
+        receipt = self.fixture.runq('TEAM_CHANGE_SET', ('agency', 'invite', str(version), str(mask), '1'))
+        self.assertEqual(receipt[0]['dutyMask'], mask)
+
+    def checkout(self, sale):
+        sql = (ROOT / 'src/collection/read.sql').read_text()
+        return self.db.execute(sql, (*self.staff, 'agency', sale)).fetchone()
+
+    def test_finance_follows_explicit_duties_even_when_storage_role_is_unchanged(self):
+        self.post('policy', target='hybrid')
+        for mask in range(1, 32):
+            with self.subTest(mask=mask):
+                self.assign_staff(mask)
+                sales, cashier = bool(mask & 2), bool(mask & 8)
+                access = self.read('access', self.staff)
+                self.assertEqual(bool(access), sales or cashier)
+                self.assertEqual(bool(self.checkout('B')), sales)
+                self.assertIsNone(self.checkout('A'))
+                self.assertEqual([x['id'] for x in self.read('sales', self.staff)], ['B'] if sales else [])
+                if access:
+                    self.assertFalse(access[0]['owner'])
+                    self.assertEqual(access[0]['cashier'], cashier)
+                    self.assertEqual(access[0]['canRequest'], sales)
+                    self.assertTrue(access[0]['canCollect'])
+                    own_row = next(m for m in self.read('members', self.staff) if m['id'] == 'staff')
+                    self.assertEqual(own_row['role'], access[0]['role'])
+                    if not sales:
+                        self.assertEqual(own_row['role'], 'viewer')
+                self.assertFalse(self.read('totals', self.staff))
+                self.assertFalse(self.read('groups', self.staff))
+                self.assertFalse(self.read('recent', self.staff))
+
+    def test_demoted_seller_cannot_cancel_old_request_or_see_it_outside_cashier_policy(self):
+        self.assign_staff(2)
+        req = self.post('request', 500, self.staff, sale='B')
+        self.assign_staff(12)
+        self.assertFalse(self.read('pending', self.staff))
+        self.post('cancel', actor=self.staff, ref=req, ok=False)
+        self.post('policy', target='cashier')
+        self.assertEqual(self.read('pending', self.staff)[0]['id'], req)
+        self.post('cancel', actor=self.staff, ref=req, ok=False)
+        self.post('cancel', ref=req)
+
+    def test_cashier_with_other_duties_cannot_use_an_old_sale_or_hide_custody(self):
+        self.post('policy', target='managers')
+        self.assign_staff(2)
+        self.post('collect', 300, self.staff, sale='B')
+        self.assign_staff(4)
+        self.assertFalse(self.read('entries', self.staff))
+        self.post('request', 200, self.staff, sale='B', ok=False)
+        self.post('collect', 200, self.staff, sale='B', ok=False)
+        req = self.post('request', 1500, sale='A')
+        for mask in (9, 12, 24):
+            self.assign_staff(mask)
+            self.assertFalse(self.read('access', self.staff)[0]['canCollect'])
+            self.assertIsNone(self.checkout('A'))
+            self.post('collect', 1500, self.staff, sale='A', ref=req, ok=False)
+            self.post('collect', 500, self.staff, sale='B', ok=False)
+            self.post('request', 500, self.staff, sale='B', ok=False)
+            self.post('expense', 100, self.staff, source='staff', note='cost', ok=False)
+            self.post('deposit', 100, self.staff, ok=False)
+        self.post('policy', target='hybrid')
+        self.assign_staff(9)
+        # A partial request may be collected in cash. Online checkout must cover the full due.
+        self.assertFalse(self.checkout('A')['canCreate'])
+        self.post('cancel', ref=req)
+        req = self.post('request', 20000, sale='A')
+        self.assertTrue(self.checkout('A')['canCreate'])
+        self.assertFalse(self.checkout('A')['owner'])
+        self.assertIsNone(self.checkout('B'))
+        self.post('collect', 20000, self.staff, sale='A', ref=req)
+        self.assertIsNone(self.checkout('A'))
+        self.post('revoke', target='staff')
+        self.assertFalse(self.read('access', self.staff))
+        self.assertIsNone(self.checkout('B'))
+        self.post('recoverCash', 20300, source='staff', note='Collected by owner')
+        self.assertEqual(self.balance()['staff'], (0, 0))
+
     def test_cashier_role_confined_to_requests_and_revoked_on_role_change(self):
         self.post('policy', target='cashier')
         self.db.execute("UPDATE kb_invitation SET role='viewer',version=version+1 WHERE member='staff'")

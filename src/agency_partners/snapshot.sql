@@ -11,4 +11,4 @@ SELECT
   'tariffMinor',c.tariff_minor,'currency',c.currency,'unit',c.unit,'quota',c.quota,'revision',c.revision,
   'archived',c.archived,'author',c.author,'created',c.created,'editor',c.editor,'changed',c.changed
  )) FROM kb_partner_contract c WHERE c.org=a.org) AS contracts
-FROM kb_partner_editor a WHERE a.hash=?1 AND a.device=?2 AND a.org=?3
+FROM kb_staff_partner a WHERE a.hash=?1 AND a.device=?2 AND a.org=?3

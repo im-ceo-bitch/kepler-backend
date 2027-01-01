@@ -15,7 +15,7 @@ SELECT a.org,a.id,a.uid,c.id,c.rev,?6,?7,c.tenant,c.intent,
  c.intent IS NOT NULL AND p.intent IS NULL,c.state,c.amount,c.online,c.refunded,
  c.online-coalesce(p.online,0)-c.refunded+coalesce(p.refunded,0),
  CASE WHEN c.online>p.online OR c.refunded>p.refunded THEN c.ref END,?5
-FROM c CROSS JOIN kb_collection_access a LEFT JOIN kb_collection_current p ON p.org=a.org AND p.sale=a.id
+FROM c CROSS JOIN kb_collection_permitted a LEFT JOIN kb_collection_current p ON p.org=a.org AND p.sale=a.id
 WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.id=?4 AND a.revision=CAST(?8 AS INTEGER)
  AND EXISTS(SELECT 1 FROM kb_collection_sandbox k WHERE k.org=a.org AND k.tenant=c.tenant AND k.enabled=1)
  AND c.rev=coalesce(p.revision,0)+1 AND length(c.id)=36 AND length(c.tenant)=36

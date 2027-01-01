@@ -20,7 +20,7 @@ INSERT INTO kb_supply_log(id,revision,org,actor,command,action,fingerprint,agenc
  departure,group_id,listing,contract,quantity,status,expires,data)
 SELECT c.id,c.rev,a.org,a.uid,c.cmd,c.op,?6,c.buyer,c.seller,c.dep,c.grp,c.stock,
        iif(c.bounded=1 AND c.negotiated=0,c.root,NULL),c.qty,c.state,c.deadline,?4
-FROM c CROSS JOIN kb_supplier_actor a
+FROM c CROSS JOIN kb_staff_supplier a
 JOIN kb_supplier_company b ON b.id=c.buyer
 LEFT JOIN kb_supply_order o ON o.id=c.id
 LEFT JOIN kb_supply_stock l ON l.id=c.stock

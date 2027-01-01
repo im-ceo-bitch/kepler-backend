@@ -10,4 +10,4 @@ WITH sums AS (
 )
 SELECT sums.*,coalesce((SELECT sum(remaining) FROM kb_fin_pending WHERE org=?3 AND kind='invoice'),0)
   +coalesce((SELECT sum(outstanding) FROM kb_pay_departure WHERE org=?3),0) payableMinor
- FROM sums WHERE EXISTS(SELECT 1 FROM kb_fin_access WHERE hash=?1 AND device=?2 AND org=?3 AND role='owner')
+ FROM sums WHERE EXISTS(SELECT 1 FROM kb_fin_permitted WHERE hash=?1 AND device=?2 AND org=?3 AND role='owner')

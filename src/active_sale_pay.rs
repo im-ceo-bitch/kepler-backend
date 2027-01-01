@@ -5,8 +5,8 @@ use serde_json::{json,Value};
 use std::{collections::BTreeSet,time::Duration};
 use crate::active_sale_payment_projection::{t,uuid,minor,date,matches_contract,projection};
 use worker::{AbortController,Delay,D1Database,Env,Fetch,Headers,Method,Request,RequestInit,RequestRedirect,Response,Result};
-const OWN:&str="EXISTS(SELECT 1 FROM kb_native_access a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))";
-const PIN:&str="INSERT INTO kb_active_pay(org,sale,tenant,deposit,contract) SELECT s.org,s.id,?5,CAST(?6 AS INTEGER),?7 FROM kb_active_sale s WHERE s.org=?3 AND s.id=?4 AND s.state='reserved' AND EXISTS(SELECT 1 FROM kb_native_access a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator')) ON CONFLICT(org,sale) DO NOTHING";
+const OWN:&str="EXISTS(SELECT 1 FROM kb_staff_sales a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))";
+const PIN:&str="INSERT INTO kb_active_pay(org,sale,tenant,deposit,contract) SELECT s.org,s.id,?5,CAST(?6 AS INTEGER),?7 FROM kb_active_sale s WHERE s.org=?3 AND s.id=?4 AND s.state='reserved' AND EXISTS(SELECT 1 FROM kb_staff_sales a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator')) ON CONFLICT(org,sale) DO NOTHING";
 fn cfg(env:&Env,org:&str)->Option<Value>{
  let s=env.secret("KEPLER_ACTIVE_SALE_PAY_CONFIG").ok()?.to_string();let v:Value=serde_json::from_str(&s).ok()?;
  if v["mode"]!="sandbox-v1"||v["org"]!=org||!uuid(t(&v,"tenant"))||!matches!(t(&v,"host"),"payments-staging.iumrah.app"|"payments-sandbox.iumrah.app"|"payments-staging.iumrah.uz"|"payments-sandbox.iumrah.uz"){return None;}

@@ -13,7 +13,7 @@ pub(super) fn journal(base: &str, order: &str) -> String {
     format!(
         "SELECT j.*,b.currency,b.native_minor nativeMinor,b.rate_micros rateMicros,
        iif(a.role='owner' OR j.actor=a.uid,b.bank_ref,NULL) bankReference,b.split_id splitID,r.differences discrepancies
-       FROM ({base}) j JOIN kb_fin_access a ON a.org=?3 AND a.hash=?1 AND a.device=?2
+       FROM ({base}) j JOIN kb_fin_permitted a ON a.org=?3 AND a.hash=?1 AND a.device=?2
        LEFT JOIN kb_cash_book b ON b.org=a.org AND b.id=iif(j.kind='accept',j.reference,j.id)
        LEFT JOIN kb_cash_audit r ON r.org=a.org AND r.id=j.id AND (r.actor=a.uid OR a.role='owner')
        ORDER BY {order}"
@@ -238,7 +238,7 @@ const COUNT:&str="INSERT INTO kb_cash_audit(org,id,actor,account,at_seq,expected
  AND NOT EXISTS(SELECT 1 FROM kb_cash_audit WHERE org=?1 AND id=?2)";
 const BANK:&str="INSERT INTO kb_cash_audit(org,id,actor,account,at_seq,expected,actual,note,fingerprint,counts,differences)
  SELECT org,?5,uid,'bank',coalesce((SELECT max(seq) FROM kb_fin_event WHERE org=?3),0),
- CAST(?6 AS INTEGER),CAST(?7 AS INTEGER),?8,?9,?10,?11 FROM kb_fin_access
+ CAST(?6 AS INTEGER),CAST(?7 AS INTEGER),?8,?9,?10,?11 FROM kb_fin_permitted
  WHERE hash=?1 AND device=?2 AND org=?3 AND role='owner' AND revision=CAST(?4 AS INTEGER)
  AND NOT EXISTS(SELECT 1 FROM kb_cash_audit WHERE org=?3 AND id=?5)
  AND NOT EXISTS(SELECT 1 FROM kb_fin_event WHERE org=?3 AND id=?5)";
@@ -248,7 +248,7 @@ const GUARD: &str = "SELECT
  EXISTS(SELECT 1 FROM kb_cash_audit WHERE org=?3 AND id IN (?7,?8)) auditID,
  EXISTS(SELECT 1 FROM kb_fin_event WHERE org=?3 AND id IN (?7,?8)) eventID,
  coalesce(b.currency,'USD') transferCurrency,coalesce(b.native_minor,p.amount,0) transferUnits
- FROM kb_fin_access a LEFT JOIN kb_fin_pending p ON p.org=a.org AND p.id=?9 AND p.target=a.uid AND p.kind='handover'
+ FROM kb_fin_permitted a LEFT JOIN kb_fin_pending p ON p.org=a.org AND p.id=?9 AND p.target=a.uid AND p.kind='handover'
  LEFT JOIN kb_cash_book b ON b.org=p.org AND b.id=p.id
  WHERE a.hash=?1 AND a.device=?2 AND a.org=?3";
 
@@ -284,7 +284,7 @@ pub(super) async fn post(db: &D1Database, keys: &[&str; 3], v: Value) -> Result<
     };
     let receipt = format!(
         "{RECEIPT} UNION ALL SELECT r.id,r.ordinal seq,r.fingerprint
-     FROM kb_fin_access a JOIN kb_cash_audit r ON r.org=a.org AND r.actor=a.uid
+     FROM kb_fin_permitted a JOIN kb_cash_audit r ON r.org=a.org AND r.actor=a.uid
      WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND r.id=?4 AND r.account='bank'"
     );
     let args = [h, d, org, id];

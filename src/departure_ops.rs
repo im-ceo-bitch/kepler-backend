@@ -49,9 +49,19 @@ fn valid_status(v: &str) -> bool {
 fn allowed(member: &Value, task: &Value) -> bool {
     member["id"] == task["assigneeID"]
         && member["token"] == task["memberToken"]
-        && (matches!(s(member, "role"), "owner" | "admin" | "operator")
+        && if let Some(duties) = member.get("duties") {
+            duties.as_array().is_some_and(|items| items.iter().any(|duty| {
+                match s(task, "component") {
+                    "guide" => duty == "guide",
+                    "cash" => duty == "cashier",
+                    _ => duty == "sales" || duty == "booking",
+                }
+            }))
+        } else {
+            matches!(s(member, "role"), "owner" | "admin" | "operator")
             || (member["guide"] == true && task["component"] == "guide")
-            || (member["cashier"] == true && task["component"] == "cash"))
+            || (member["cashier"] == true && task["component"] == "cash")
+        }
 }
 
 // A server snapshot can be retained on the same service/date, never supplied

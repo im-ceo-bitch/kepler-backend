@@ -23,7 +23,7 @@ SELECT a.org,a.uid,a.role='owner' AS owner,p.id,b.revision AS bookRevision,
  json_array(a.org,a.uid,a.token,p.id,p.revision,b.revision,s.revision,c.revision,
     f.revision,k.revision,k.ready,(unixepoch()+10800)/86400,(SELECT sum(x.revision) FROM kb_active_sale x
      WHERE x.org=a.org AND x.group_id=p.id AND x.state='reserved')) AS witness
-FROM kb_departure_actor a JOIN kb_planning p ON p.org=a.org AND p.id=?4 AND p.kind='departure'
+FROM kb_staff_departure a JOIN kb_planning p ON p.org=a.org AND p.id=?4 AND p.kind='departure'
 LEFT JOIN kb_departure_ops b ON b.org=p.org AND b.departure=p.id
 LEFT JOIN kb_departure_stage s ON s.org=p.org AND s.departure=p.id
 LEFT JOIN (SELECT * FROM kb_fulfillment_gate WHERE org=?3 AND departure=?4) k

@@ -2,7 +2,7 @@
 WITH actor AS (
  SELECT *,role='owner' boss,role IN ('admin','operator') seller,
    cashier=1 AND mode IN ('cashier','hybrid') teller
- FROM kb_fin_access WHERE hash=?1 AND device=?2 AND org=?3 AND revision=CAST(?4 AS INTEGER)
+ FROM kb_fin_permitted WHERE hash=?1 AND device=?2 AND org=?3 AND revision=CAST(?4 AS INTEGER)
 ), cmd AS (
  SELECT ?5 id,?6 kind,CAST(?7 AS INTEGER) amount,NULLIF(?8,'') sale,NULLIF(?9,'') gid,
   NULLIF(?10,'') ref,NULLIF(?11,'') target,NULLIF(?12,'') source,?13 note,?14 fingerprint
@@ -16,7 +16,7 @@ WITH actor AS (
  FROM actor a CROSS JOIN cmd c
  LEFT JOIN kb_collection_balance s ON s.org=a.org AND s.id=c.sale
  LEFT JOIN kb_fin_pending p ON p.org=a.org AND p.id=c.ref
- LEFT JOIN kb_fin_member_access m ON m.org=?3 AND m.uid=c.target
+ LEFT JOIN kb_fin_permitted_members m ON m.org=?3 AND m.uid=c.target
 )
 INSERT INTO kb_fin_event(org,id,actor,kind,amount,sale,group_id,source,target,ref,expected,note,witness,fingerprint)
  SELECT org,id,uid,kind,CASE WHEN kind='accept' THEN original ELSE amount END,
@@ -38,12 +38,12 @@ INSERT INTO kb_fin_event(org,id,actor,kind,amount,sale,group_id,source,target,re
   WHEN 'bankReceipt' THEN boss AND request_id IS NULL AND amount<=total-paid
   WHEN 'refund' THEN boss AND request_id IS NULL AND amount<=paid AND source IN (uid,'bank') AND amount<=balance-held
   WHEN 'recoverCash' THEN boss AND source NOT IN (uid,'bank') AND amount<=balance-held AND length(trim(note))>0
-   AND NOT EXISTS (SELECT 1 FROM kb_fin_member_access m WHERE m.org=?3 AND m.uid=facts.source
+   AND NOT EXISTS (SELECT 1 FROM kb_fin_permitted_members m WHERE m.org=?3 AND m.uid=facts.source
     AND (m.role IN ('owner','admin','operator') OR m.cashier=1))
   WHEN 'handover' THEN target<>uid AND (target_role='owner' OR target_cashier=1) AND amount<=balance-held
   WHEN 'accept' THEN parent='handover' AND uid=recipient AND (boss OR cashier=1)
   WHEN 'cancel' THEN (parent='handover' AND (boss OR sender=uid OR recipient=uid))
-   OR (parent='request' AND (boss OR sender=uid)) OR (parent='invoice' AND boss AND original=remaining)
+   OR (parent='request' AND (boss OR (seller AND sender=uid))) OR (parent='invoice' AND boss AND original=remaining)
   WHEN 'deposit' THEN boss AND amount<=balance-held
   WHEN 'expense' THEN boss AND source IN (uid,'bank') AND amount<=balance-held
   WHEN 'invoice' THEN boss

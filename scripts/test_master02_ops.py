@@ -29,7 +29,7 @@ class DepartureOperations(unittest.TestCase):
         for name in ['business11_active_sale.sql', 'business12_connect.sql', 'business13_finance.sql',
                      'business14_departure_operations.sql', 'business14_departure_operations.sql',
                      'business15_active_sale.sql','business16_customer_journey.sql','business17_manual_departure.sql',
-                     'business18_supplier.sql']:
+                     'business18_supplier.sql','business26_team_permissions.sql']:
             self.db.executescript((ROOT/'migrations'/name).read_text())
         self.db.row_factory = sqlite3.Row
         for dep, day in [(A, 21000), (B, 21030)]:

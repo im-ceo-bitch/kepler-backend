@@ -22,13 +22,9 @@ pub fn uuid()->Option<String>{
 async fn crypt(env:&Env,aad:&str,nonce:&[u8],input:&[u8],encrypt:bool)->Option<Vec<u8>>{
  let cfg=env.secret("KEPLER_ACTIVE_SALE_DOC_KEY").ok()?.to_string();
  let key=bytes(&cfg)?;if key.len()!=32{return None;}
- gcm(&key,aad,nonce,input,encrypt).await
-}
-pub(crate) async fn gcm(key:&[u8],aad:&str,nonce:&[u8],input:&[u8],encrypt:bool)->Option<Vec<u8>>{
- if key.len()!=32||nonce.len()!=12{return None;}
  let c=prop(&js_sys::global().into(),"crypto")?;let subtle=prop(&c,"subtle")?;
  let usage=Array::new();let op=if encrypt{"encrypt"}else{"decrypt"};usage.push(&s(op));
- let key=call(&subtle,"importKey",&[s("raw"),Uint8Array::from(key).into(),s("AES-GCM"),JsValue::FALSE,usage.into()]).await?;
+ let key=call(&subtle,"importKey",&[s("raw"),Uint8Array::from(key.as_slice()).into(),s("AES-GCM"),JsValue::FALSE,usage.into()]).await?;
  let params:JsValue=js_sys::Object::new().into();
  Reflect::set(&params,&s("name"),&s("AES-GCM")).ok()?;
  Reflect::set(&params,&s("iv"),&Uint8Array::from(nonce).into()).ok()?;

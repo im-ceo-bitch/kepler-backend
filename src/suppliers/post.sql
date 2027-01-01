@@ -5,7 +5,7 @@ WITH c AS (SELECT json_extract(?5,'$.action') op,json_extract(?5,'$.id') cid,
  json_extract(?5,'$.state') next,json_extract(?5,'$.payload') data)
 INSERT INTO kb_supplier_log(agreement,revision,id,agency,supplier,org,actor,action,state,version,active,payload,fingerprint)
  SELECT h.agreement,h.revision+1,c.cid,h.agency,h.supplier,a.org,a.uid,c.op,c.next,c.v,c.av,c.data,?6
- FROM kb_supplier_actor a JOIN kb_supplier_head h ON a.org IN (h.agency,h.supplier) CROSS JOIN c
+ FROM kb_staff_supplier a JOIN kb_supplier_head h ON a.org IN (h.agency,h.supplier) CROSS JOIN c
  WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND h.agreement=?4 AND h.revision=c.rev AND c.rev<250
  AND (h.intact OR c.op IN ('end','decline','withdraw'))
  AND (a.role='owner' OR c.op IN ('offer','message','request'))

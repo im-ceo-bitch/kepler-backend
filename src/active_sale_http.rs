@@ -2,19 +2,19 @@
 use crate::{active_sandbox as sandbox,active_sale_crypto as crypto,business_http::{query,fail}};
 use serde_json::{json,Value};
 use worker::{D1Database,Env,Request,Response,Result};
-const ACCESS:&str="SELECT uid FROM kb_native_access WHERE hash=?1 AND device=?2 AND org=?3 AND role IN ('owner','admin','operator')";
+const ACCESS:&str="SELECT uid FROM kb_staff_sales WHERE hash=?1 AND device=?2 AND org=?3 AND role IN ('owner','admin','operator')";
 // Status polling must not fetch encrypted contacts or traveler data. An
 // authorized actor with no matching personal sale gets one row with a null id,
 // while a missing membership/role gets no row at all.
 const STATUS:&str="SELECT s.id,s.group_id,s.title,s.category,s.party,s.unit_minor,s.revision,s.state,s.start_day,s.changed,s.contact IS NOT NULL AS has_contact,f.paid AS cash_paid,f.total-f.paid AS cash_due,coalesce(f.reductionMinor,0) AS reductionMinor,(SELECT e.amount FROM kb_fin_event e WHERE e.org=s.org AND e.id=f.request_id) AS cash_requested
- FROM kb_native_access a
+ FROM kb_staff_sales a
  LEFT JOIN kb_active_sale s ON s.org=a.org AND s.actor=a.uid AND s.id=?4
  LEFT JOIN kb_collection_balance f ON f.org=s.org AND f.id=s.id
  WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.role IN ('owner','admin','operator')";
-const OWN:&str="EXISTS(SELECT 1 FROM kb_native_access a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))";
+const OWN:&str="EXISTS(SELECT 1 FROM kb_staff_sales a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))";
 const CREATE:&str="INSERT INTO kb_active_sale(org,id,actor,group_id,group_revision,product_id,title,category,start_day,deadline_day,party,unit_minor,capacity)
  SELECT a.org,?4,a.uid,p.id,p.revision,?7,?8,?9,CAST(?10 AS INTEGER),CAST(?11 AS INTEGER),CAST(?12 AS INTEGER),CAST(?13 AS INTEGER),CAST(?14 AS INTEGER)
- FROM kb_native_access a JOIN kb_planning p ON p.org=a.org AND p.kind='departure' AND p.id=?5 AND p.revision=CAST(?6 AS INTEGER)
+ FROM kb_staff_sales a JOIN kb_planning p ON p.org=a.org AND p.kind='departure' AND p.id=?5 AND p.revision=CAST(?6 AS INTEGER)
  WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.role IN ('owner','admin','operator') AND (SELECT count(*) FROM kb_active_sale WHERE org=a.org AND actor=a.uid AND state='draft')<100
  ON CONFLICT(org,id) DO NOTHING";
 const RESERVE:&str="UPDATE kb_active_sale AS s SET state='reserved',revision=revision+1,changed=unixepoch()
@@ -23,11 +23,11 @@ const RESERVE:&str="UPDATE kb_active_sale AS s SET state='reserved',revision=rev
  AND EXISTS(SELECT 1 FROM kb_planning p WHERE p.org=s.org AND p.kind='departure' AND p.id=s.group_id AND p.revision=s.group_revision)
  AND (SELECT count(*) FROM kb_active_traveler t WHERE t.org=s.org AND t.sale=s.id)=s.party
  AND s.party+coalesce((SELECT sum(x.party) FROM kb_active_sale x WHERE x.org=s.org AND x.group_id=s.group_id AND x.state='reserved'),0)<=s.capacity
- AND EXISTS(SELECT 1 FROM kb_native_access a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator')) RETURNING id";
+ AND EXISTS(SELECT 1 FROM kb_staff_sales a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator')) RETURNING id";
 const TRAVELER:&str="INSERT INTO kb_active_traveler(org,sale,slot,data,document,revision)
  SELECT s.org,s.id,CAST(?6 AS INTEGER),?7,NULLIF(?8,''),s.revision+1 FROM kb_active_sale s
  WHERE s.org=?3 AND s.id=?4 AND s.revision=CAST(?5 AS INTEGER) AND s.state='draft' AND CAST(?6 AS INTEGER) BETWEEN 1 AND s.party
- AND EXISTS(SELECT 1 FROM kb_native_access a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))
+ AND EXISTS(SELECT 1 FROM kb_staff_sales a WHERE a.hash=?1 AND a.device=?2 AND a.org=s.org AND a.uid=s.actor AND a.role IN ('owner','admin','operator'))
  ON CONFLICT(org,sale,slot) DO UPDATE SET data=excluded.data,document=coalesce(excluded.document,kb_active_traveler.document),revision=excluded.revision RETURNING slot";
 pub(crate) fn t<'a>(v:&'a Value,k:&str)->&'a str{v[k].as_str().unwrap_or("")}
 fn uuid(s:&str)->bool{s.len()==36&&s!="00000000-0000-0000-0000-000000000000"&&s.bytes().enumerate().all(|(i,b)|if [8,13,18,23].contains(&i){b==b'-'}else{b.is_ascii_hexdigit()})}

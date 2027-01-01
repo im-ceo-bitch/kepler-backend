@@ -22,6 +22,7 @@ class Journey(unittest.TestCase):
         for _ in range(2):
             db.executescript(migration.read_text())
         db.executescript((ROOT/'migrations/business17_manual_departure.sql').read_text())
+        db.executescript((ROOT/'migrations/business26_team_permissions.sql').read_text())
         for number in range(18, 23):
             db.executescript(next((ROOT/'migrations').glob(f'business{number}_*.sql')).read_text())
         self.admin = (*f.owner, 'agency', 'D', 'staff')

@@ -20,7 +20,7 @@ SELECT a.uid AS actor,a.manager,a.token,p.id,p.revision AS planRevision,
        coalesce(CASE WHEN a.manager=1 THEN (SELECT sum(done) FROM kb_departure_index x
           WHERE x.org=p.org AND x.departure=p.id) ELSE i.done END,0) AS doneTasks,
        CASE WHEN ?4<>'' THEN b.payload END AS book
-FROM kb_departure_actor a JOIN kb_planning p ON p.org=a.org AND p.kind='departure'
+FROM kb_staff_departure a JOIN kb_planning p ON p.org=a.org AND p.kind='departure'
 LEFT JOIN kb_departure_ops b ON b.org=p.org AND b.departure=p.id
 LEFT JOIN kb_departure_stage stage ON stage.org=p.org AND stage.departure=p.id
 LEFT JOIN kb_departure_index i ON i.org=p.org AND i.departure=p.id AND i.uid=a.uid AND i.token=a.token

@@ -10,7 +10,7 @@ const MEMBERS: &str = include_str!("members.sql");
 const CONTRACTS: &str = include_str!("contracts.sql");
 const SAVE: &str = include_str!("save.sql");
 const STATUS: &str = include_str!("status.sql");
-const ACCESS:&str="SELECT uid AS actor,token,manager FROM kb_departure_actor WHERE hash=?1 AND device=?2 AND org=?3";
+const ACCESS:&str="SELECT uid AS actor,token,manager FROM kb_staff_departure WHERE hash=?1 AND device=?2 AND org=?3";
 
 fn summary(row: &Value) -> Option<Value> {
     let start = number(&row["startDay"], 0, 100_000)?;
@@ -113,7 +113,9 @@ impl Scope<'_> {
             };
             m["cashier"] = json!(m["cashier"] == 1);
             m["guide"] = json!(m["guide"] == 1);
+            m["manager"] = json!(m["manager"] == 1);
         }
+        crate::company_onboarding_http::expose_duties(&mut members);
         let contracts = query(
             self.db,
             CONTRACTS,

@@ -8,5 +8,5 @@ SELECT s.group_id id,coalesce((SELECT phase FROM kb_departure_stage z
  sum(s.total-s.paid) dueMinor,coalesce(max(c.costs),0)+coalesce(max(p.cost+p.fees-p.refunds),0) expenseMinor
  FROM kb_collection_balance s LEFT JOIN costs c ON s.group_id=c.group_id
  LEFT JOIN kb_pay_departure p ON p.org=s.org AND p.departure=s.group_id
- WHERE s.org=?3 AND EXISTS(SELECT 1 FROM kb_fin_access WHERE hash=?1 AND device=?2 AND org=?3 AND role='owner')
+ WHERE s.org=?3 AND EXISTS(SELECT 1 FROM kb_fin_permitted WHERE hash=?1 AND device=?2 AND org=?3 AND role='owner')
  GROUP BY s.group_id ORDER BY startDay DESC,id

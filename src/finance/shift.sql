@@ -1,5 +1,5 @@
 -- Event sequence is authoritative, including multiple counts in the same second.
-WITH actor AS MATERIALIZED (SELECT uid FROM kb_fin_access WHERE hash=?1 AND device=?2 AND org=?3),
+WITH actor AS MATERIALIZED (SELECT uid FROM kb_fin_permitted WHERE hash=?1 AND device=?2 AND org=?3),
  boundary AS (
   SELECT seq,created,expected FROM kb_fin_event
   WHERE org=?3 AND actor=(SELECT uid FROM actor) AND kind='count'

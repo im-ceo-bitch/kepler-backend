@@ -127,7 +127,7 @@ async fn snapshot(
     };
     flags(&mut v, &["owner", "cashier", "canCollect", "canRequest"]);
     v["ok"] = json!(true);
-    if isolated {
+    if isolated && v["canRequest"] == true {
         v["sandbox"] = rows[12].results::<Value>()?.into_iter().next().unwrap_or(Value::Null);
     }
     let mut members = rows[1].results::<Value>()?;
@@ -248,7 +248,7 @@ pub async fn dispatch(
     let method = req.method().to_string();
     if method == "GET" {
         if parts == ["revision"] {
-            let sql = format!("SELECT a.revision,coalesce(c.revision,0) AS sandboxRevision FROM ({ACCESS}) a
+            let sql = format!("SELECT a.revision,CASE WHEN a.canRequest=1 THEN coalesce(c.revision,0) END AS sandboxRevision FROM ({ACCESS}) a
                LEFT JOIN kb_sale_clock c ON c.org=a.org AND c.actor=a.uid");
             let Some(access) = query(db, &sql, &keys)?.first::<Value>(None).await? else {
                 return fail(403, "ACCESS_DENIED");

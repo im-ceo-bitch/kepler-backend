@@ -232,6 +232,9 @@ pub async fn readiness(req:&Request,env:&Env)->Result<Response>{
         "SELECT key,window_s,hits FROM kb_native_auth_rate LIMIT 0",
         "SELECT org,kind,id,revision,payload FROM kb_planning LIMIT 0",
         "SELECT org,uid,role,cashier,mode,revision FROM kb_fin_access LIMIT 0",
+        "SELECT org,uid,admin,sales,booking,cashier,guide,explicit_duties FROM kb_team_permissions LIMIT 0",
+        "SELECT org,uid,role,cashier,mode FROM kb_fin_permitted LIMIT 0",
+        "SELECT org,uid,manager,token FROM kb_staff_departure LIMIT 0",
         "SELECT org,id,total,paid,request_id FROM kb_fin_sale LIMIT 0",
         "SELECT org,account,seq,delta FROM kb_fin_movement LIMIT 0",
         "SELECT id,code_hash,expires_at,consumed_at FROM iumrah_client_email_challenges LIMIT 0"

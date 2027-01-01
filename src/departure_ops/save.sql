@@ -3,7 +3,7 @@
 -- task, date, service and contract. A task on another departure cannot match.
 INSERT INTO kb_departure_ops(org,departure,revision,plan_revision,payload,editor,changed)
 SELECT a.org,p.id,CAST(?5 AS INTEGER)+1,p.revision,?7,a.uid,unixepoch()
-FROM kb_departure_actor a JOIN kb_planning p ON p.org=a.org AND p.kind='departure' AND p.id=?4
+FROM kb_staff_departure a JOIN kb_planning p ON p.org=a.org AND p.kind='departure' AND p.id=?4
 LEFT JOIN kb_departure_ops b ON b.org=p.org AND b.departure=p.id
 WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.manager=1 AND a.token=?8
   AND (a.role='owner' OR (
@@ -16,11 +16,12 @@ WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.manager=1 AND a.token=?8
   AND NOT EXISTS (
     SELECT 1 FROM json_each(?7,'$.tasks') t
     WHERE NOT EXISTS (
-      SELECT 1 FROM kb_departure_member m WHERE m.org=p.org AND m.uid=json_extract(t.value,'$.assigneeID')
+      SELECT 1 FROM kb_staff_member m WHERE m.org=p.org AND m.uid=json_extract(t.value,'$.assigneeID')
         AND m.token=json_extract(t.value,'$.memberToken') AND
-          (m.role IN ('owner','admin','operator')
-           OR (m.cashier=1 AND json_extract(t.value,'$.component')='cash')
-           OR (m.guide=1 AND json_extract(t.value,'$.component')='guide')))
+          (CASE WHEN m.explicit_duties=0 AND m.role IN ('owner','admin','operator') THEN 1
+                WHEN json_extract(t.value,'$.component')='cash' THEN m.cashier
+                WHEN json_extract(t.value,'$.component')='guide' THEN m.guide
+                ELSE m.sales OR m.booking END))
     OR (json_extract(t.value,'$.contractID') IS NOT NULL
        AND NOT EXISTS (
          SELECT 1 FROM kb_departure_rate c

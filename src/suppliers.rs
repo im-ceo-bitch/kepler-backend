@@ -14,8 +14,8 @@ use kepler_identity::{sha256_bytes_hex, sha256_hex};
 use serde_json::{json, Value};
 use worker::{D1Database, Env, Request, Response, Result};
 
-const ACCESS: &str = "SELECT * FROM kb_supplier_actor WHERE hash=?1 AND device=?2 AND org=?3";
-const PAGE:&str="SELECT h.* FROM kb_supplier_actor a JOIN kb_supplier_head h ON a.org IN(h.agency,h.supplier)
+const ACCESS: &str = "SELECT * FROM kb_staff_supplier WHERE hash=?1 AND device=?2 AND org=?3";
+const PAGE:&str="SELECT h.* FROM kb_staff_supplier a JOIN kb_supplier_head h ON a.org IN(h.agency,h.supplier)
  WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 ORDER BY h.seq DESC LIMIT 101 OFFSET CAST(?4 AS INTEGER)";
 const SCOPE: &str = include_str!("suppliers/scope.sql");
 const EVENTS: &str = include_str!("suppliers/events.sql");

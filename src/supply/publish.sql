@@ -6,7 +6,7 @@ WITH product AS (
 )
 INSERT INTO kb_supply_catalog(id,revision,supplier,actor,fingerprint,data)
  SELECT p.id,p.revision,a.org,a.uid,?5,?4
- FROM kb_supplier_actor a CROSS JOIN product p
+ FROM kb_staff_supplier a CROSS JOIN product p
  LEFT JOIN kb_supply_stock s ON s.id=p.id
  WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.role='owner' AND a.verified=1
   AND json_extract(?4,'$.supplier')=a.org AND json_extract(?4,'$.supplierName')=a.name

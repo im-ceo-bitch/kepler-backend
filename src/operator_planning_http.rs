@@ -99,7 +99,11 @@ pub async fn dispatch_native(db:&D1Database,h:&str,device:&str,org:&str,parts:&[
 // Same existing validated planning protocol and store. Only the fixed authority
 // views differ: native sessions are device-bound but don't require step-up.
 fn scoped_sql(sql:&str,native:bool)->String {
-    if native{sql.replace("kb_access","kb_native_access").replace("kb_actor","kb_native_actor")}else{sql.to_owned()}
+    if !native { return sql.to_owned(); }
+    let scope=if sql==UPSERT || sql==CURRENT {
+        "(SELECT * FROM kb_staff_planning WHERE booking=1)"
+    } else { "kb_staff_planning" };
+    sql.replace("kb_access",scope).replace("kb_actor","kb_native_actor")
 }
 fn scoped_query(db:&D1Database,sql:&str,args:&[&str],native:bool)->Result<worker::D1PreparedStatement>{
     query(db,&scoped_sql(sql,native),args)

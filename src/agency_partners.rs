@@ -16,7 +16,7 @@ const PARTNER: &str = include_str!("agency_partners/partner.sql");
 const IMPORT: &str = include_str!("agency_partners/import.sql");
 const TERMS: &str = include_str!("agency_partners/terms.sql");
 const PDF: &str = include_str!("agency_partners/pdf.sql");
-const ACCESS: &str = "SELECT uid FROM kb_partner_editor WHERE hash=?1 AND device=?2 AND org=?3";
+const ACCESS: &str = "SELECT uid FROM kb_staff_partner WHERE hash=?1 AND device=?2 AND org=?3";
 const MAX_BODY: usize = (MAX_PDF + 2) / 3 * 4 + 4096;
 
 #[derive(Deserialize)]

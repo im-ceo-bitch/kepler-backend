@@ -6,6 +6,11 @@ use kepler_identity::{contact::normalize_email,random_token,sha256_hex};
 use serde_json::{json,Value};
 use worker::{D1Database,Env,Error,Request,Response,Result};
 
+#[path = "team_assignments.rs"]
+mod team_assignments;
+pub(crate) use team_assignments::expose_duties;
+use team_assignments::{Assignment, duty_names};
+
 pub const IDENTITY:&str="SELECT p.uid,a.until_s FROM kb_native_identity a LEFT JOIN kb_people p ON p.pid=a.pid WHERE a.hash=?1 AND a.device=?2";
 pub const PERSON:&str="INSERT INTO kb_people(uid,pid) SELECT ?3,pid FROM kb_native_identity WHERE hash=?1 AND device=?2 ON CONFLICT(pid) DO NOTHING";
 pub const ACTOR:&str="SELECT uid,until_s FROM kb_native_actor WHERE hash=?1 AND device=?2";
@@ -19,19 +24,21 @@ pub const EDIT:&str="UPDATE OR IGNORE kb_org SET name=?4,slug=?5,version=version
 pub const TEAM:&str="SELECT id,recipient,role,member,expiry,version FROM kb_invitation WHERE org=?3 AND revoked IS NULL AND org IN(SELECT org FROM kb_native_access WHERE hash=?1 AND device=?2 AND role='owner') ORDER BY id LIMIT 501";
 pub const DRAFT:&str="SELECT version,payload FROM kb_draft WHERE org=?3 AND org IN(SELECT org FROM kb_native_access WHERE hash=?1 AND device=?2 AND role='owner')";
 pub const SAVE:&str="INSERT INTO kb_draft(org,payload,version) SELECT org,?4,1 FROM kb_native_access WHERE hash=?1 AND device=?2 AND org=?3 AND role='owner' AND (CAST(?5 AS INTEGER)=0 OR EXISTS(SELECT 1 FROM kb_draft WHERE org=?3 AND version=?5)) ON CONFLICT(org) DO UPDATE SET payload=CASE WHEN json_type(kb_draft.payload,'$.workspace')='object' THEN json_set(excluded.payload,'$.workspace',json_extract(kb_draft.payload,'$.workspace')) ELSE excluded.payload END,version=version+1 WHERE version=?5 RETURNING version";
-pub const INVITE:&str="INSERT OR IGNORE INTO kb_invitation(id,org,recipient,digest,role,expiry) SELECT ?4,org,?5,?6,?7,unixepoch()+86400 FROM kb_native_access WHERE hash=?1 AND device=?2 AND org=?3 AND role='owner' AND email<>?5 AND NOT EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=?3 AND json_extract(b.payload,'$.ownerPending')=1) AND NOT EXISTS(SELECT 1 FROM kb_invitation i JOIN kb_people p ON p.uid=i.member JOIN iumrah_client_account_emails m ON p.pid=m.pilgrim_id WHERE i.org=?3 AND i.revoked IS NULL AND m.email_normalized=?5) AND (SELECT count(*) FROM kb_invitation WHERE org=?3 AND revoked IS NULL AND (expiry>unixepoch() OR member IS NOT NULL))<500 ON CONFLICT(org,recipient) WHERE member IS NULL AND revoked IS NULL DO UPDATE SET id=excluded.id,digest=excluded.digest,role=excluded.role,expiry=excluded.expiry,version=1 WHERE kb_invitation.expiry<=unixepoch() RETURNING id,role,expiry,version";
-pub const ACCEPT:&str="UPDATE OR IGNORE kb_invitation SET member=a.uid,version=version+1 FROM kb_native_actor a WHERE a.hash=?1 AND a.device=?2 AND (recipient=a.email OR recipient LIKE 'code:%') AND digest=?3 AND member IS NULL AND revoked IS NULL AND expiry>unixepoch() AND NOT EXISTS(SELECT 1 FROM kb_org WHERE owner=a.uid) AND NOT EXISTS(SELECT 1 FROM kb_invitation j WHERE j.member=a.uid AND j.revoked IS NULL) AND org IN(SELECT id FROM kb_org WHERE legal!='suspended') RETURNING id,org,role,version";
-pub const ACCEPTED:&str="SELECT i.id,i.org,i.role,i.version FROM kb_invitation i JOIN kb_native_actor a ON a.uid=i.member JOIN kb_org o ON o.id=i.org WHERE a.hash=?1 AND a.device=?2 AND (a.email=i.recipient OR i.recipient LIKE 'code:%') AND i.digest=?3 AND i.revoked IS NULL AND o.legal!='suspended'";
+pub const INVITE:&str="INSERT OR IGNORE INTO kb_invitation(id,org,recipient,digest,role,expiry) SELECT ?4,org,?5,?6,?7,unixepoch()+86400 FROM kb_native_access WHERE hash=?1 AND device=?2 AND org=?3 AND (role='owner' OR (role='admin' AND ?7<>'admin')) AND email<>?5 AND NOT EXISTS(SELECT 1 FROM kb_org o JOIN kb_people p ON p.uid=o.owner JOIN iumrah_client_account_emails m ON m.pilgrim_id=p.pid WHERE o.id=?3 AND m.email_normalized=?5) AND NOT EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=?3 AND json_extract(b.payload,'$.ownerPending')=1) AND NOT EXISTS(SELECT 1 FROM kb_invitation i JOIN kb_people p ON p.uid=i.member JOIN iumrah_client_account_emails m ON p.pid=m.pilgrim_id WHERE i.org=?3 AND i.revoked IS NULL AND m.email_normalized=?5) AND (SELECT count(*) FROM kb_invitation WHERE org=?3 AND revoked IS NULL AND (expiry>unixepoch() OR member IS NOT NULL))<500 ON CONFLICT(org,recipient) WHERE member IS NULL AND revoked IS NULL DO UPDATE SET id=excluded.id,digest=excluded.digest,role=excluded.role,expiry=excluded.expiry,version=1 WHERE kb_invitation.expiry<=unixepoch() RETURNING id,role,expiry,version";
+pub const ACCEPT:&str="UPDATE OR IGNORE kb_invitation SET member=a.uid,version=version+1 FROM kb_native_actor a WHERE a.hash=?1 AND a.device=?2 AND (recipient=a.email OR recipient='code:'||kb_invitation.id) AND digest=?3 AND member IS NULL AND revoked IS NULL AND expiry>unixepoch() AND NOT EXISTS(SELECT 1 FROM kb_org WHERE owner=a.uid) AND NOT EXISTS(SELECT 1 FROM kb_invitation j WHERE j.member=a.uid AND j.revoked IS NULL) AND org IN(SELECT id FROM kb_org WHERE legal!='suspended') RETURNING id,org,role,version";
+#[cfg(test)]
+pub const ACCEPTED:&str="SELECT i.id,i.org,i.role,i.version FROM kb_invitation i JOIN kb_native_actor a ON a.uid=i.member JOIN kb_org o ON o.id=i.org WHERE a.hash=?1 AND a.device=?2 AND (a.email=i.recipient OR i.recipient='code:'||i.id) AND i.digest=?3 AND i.revoked IS NULL AND o.legal!='suspended'";
+#[cfg(test)]
 pub const CHANGE:&str="UPDATE kb_invitation SET role=?6,version=version+1 WHERE org=?3 AND id=?4 AND version=?5 AND member IS NOT NULL AND revoked IS NULL AND org IN(SELECT org FROM kb_native_access WHERE hash=?1 AND device=?2 AND role='owner') RETURNING id,role,version";
-pub const REVOKE:&str="UPDATE kb_invitation SET revoked=unixepoch(),version=version+1 WHERE org=?3 AND id=?4 AND version=?5 AND revoked IS NULL AND org IN(SELECT org FROM kb_native_access WHERE hash=?1 AND device=?2 AND role='owner') RETURNING id,version";
+pub const REVOKE:&str="UPDATE kb_invitation SET revoked=unixepoch(),version=version+1 WHERE org=?3 AND id=?4 AND version=?5 AND revoked IS NULL AND recipient<>'owner:'||org AND EXISTS(SELECT 1 FROM kb_native_access a WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.uid IS NOT kb_invitation.member AND (a.role='owner' OR (a.role='admin' AND kb_invitation.role<>'admin'))) AND NOT EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=?3 AND json_extract(b.payload,'$.ownerPending')=1) RETURNING id,version";
 
 // Workspace profile is additive JSON in the existing versioned draft. No DDL
 // or change to the release migration allowlist is necessary.
 pub const INIT_WORKSPACE:&str="INSERT INTO kb_draft(org,payload,version) SELECT o.id,?6,1 FROM kb_org o JOIN kb_native_actor a ON a.uid=o.owner WHERE a.hash=?1 AND a.device=?2 AND o.request_key=?3 AND o.initial_hash=?4 AND o.slug=?5 AND o.legal!='suspended' ON CONFLICT(org) DO NOTHING";
 pub const WORKSPACE_RECEIPT:&str="SELECT o.id,o.name,o.slug,o.version FROM kb_org o JOIN kb_native_actor a ON a.uid=o.owner JOIN kb_draft b ON b.org=o.id WHERE a.hash=?1 AND a.device=?2 AND o.request_key=?3 AND o.initial_hash=?4 AND o.legal!='suspended' AND json_type(b.payload,'$.workspace')='object'";
-pub const WORKSPACE:&str="SELECT coalesce(b.version,0) AS version,CASE WHEN json_type(b.payload,'$.workspace')='object' THEN json_object('accent',json_extract(b.payload,'$.workspace.accent'),'logo',json_extract(b.payload,'$.workspace.logo'),'city',json_extract(b.payload,'$.workspace.city'),'country',coalesce(json_extract(b.payload,'$.country'),''),'currency',coalesce(json_extract(b.payload,'$.currency'),''),'email',CASE WHEN a.role='owner' THEN coalesce(json_extract(b.payload,'$.email'),'') ELSE '' END,'phone',CASE WHEN a.role='owner' THEN coalesce(json_extract(b.payload,'$.phone'),'') ELSE '' END) ELSE NULL END AS payload FROM kb_native_access a LEFT JOIN kb_draft b ON b.org=a.org WHERE a.hash=?1 AND a.device=?2 AND a.org=?3";
-pub const SAVE_WORKSPACE:&str="INSERT INTO kb_draft(org,payload,version) SELECT o.id,json_set(?4,'$.name',o.name,'$.slug',o.slug),1 FROM kb_native_access a JOIN kb_org o ON o.id=a.org WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.role='owner' AND o.slug=?6 AND (CAST(?5 AS INTEGER)=0 OR EXISTS(SELECT 1 FROM kb_draft WHERE org=?3 AND version=?5)) ON CONFLICT(org) DO UPDATE SET payload=json_set(kb_draft.payload,'$.workspace',json_extract(excluded.payload,'$.workspace'),'$.country',json_extract(excluded.payload,'$.country'),'$.currency',json_extract(excluded.payload,'$.currency'),'$.email',json_extract(excluded.payload,'$.email'),'$.phone',json_extract(excluded.payload,'$.phone')),version=kb_draft.version+1 WHERE kb_draft.version=?5 RETURNING version";
-pub const INVITE_CODE:&str="INSERT INTO kb_invitation(id,org,recipient,digest,role,expiry) SELECT ?4,org,'code:'||?4,?5,?6,unixepoch()+86400 FROM kb_native_access WHERE hash=?1 AND device=?2 AND org=?3 AND role='owner' AND NOT EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=?3 AND json_extract(b.payload,'$.ownerPending')=1) AND (SELECT count(*) FROM kb_invitation WHERE org=?3 AND revoked IS NULL AND (expiry>unixepoch() OR member IS NOT NULL))<500 ON CONFLICT DO NOTHING RETURNING id,role,expiry,version";
+pub const WORKSPACE:&str="SELECT coalesce(b.version,0) AS version,CASE WHEN json_type(b.payload,'$.workspace')='object' THEN json_object('accent',json_extract(b.payload,'$.workspace.accent'),'logo',json_extract(b.payload,'$.workspace.logo'),'city',json_extract(b.payload,'$.workspace.city'),'country',coalesce(json_extract(b.payload,'$.country'),''),'currency',coalesce(json_extract(b.payload,'$.currency'),''),'email',CASE WHEN a.role IN ('owner','admin') THEN coalesce(json_extract(b.payload,'$.email'),'') ELSE '' END,'phone',CASE WHEN a.role IN ('owner','admin') THEN coalesce(json_extract(b.payload,'$.phone'),'') ELSE '' END) ELSE NULL END AS payload FROM kb_native_access a LEFT JOIN kb_draft b ON b.org=a.org WHERE a.hash=?1 AND a.device=?2 AND a.org=?3";
+pub const SAVE_WORKSPACE:&str="INSERT INTO kb_draft(org,payload,version) SELECT o.id,json_set(?4,'$.name',o.name,'$.slug',o.slug),1 FROM kb_native_access a JOIN kb_org o ON o.id=a.org WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.role IN ('owner','admin') AND o.slug=?6 AND (CAST(?5 AS INTEGER)=0 OR EXISTS(SELECT 1 FROM kb_draft WHERE org=?3 AND version=?5)) ON CONFLICT(org) DO UPDATE SET payload=json_set(kb_draft.payload,'$.workspace',json_extract(excluded.payload,'$.workspace'),'$.country',json_extract(excluded.payload,'$.country'),'$.currency',json_extract(excluded.payload,'$.currency'),'$.email',json_extract(excluded.payload,'$.email'),'$.phone',json_extract(excluded.payload,'$.phone')),version=kb_draft.version+1 WHERE kb_draft.version=?5 RETURNING version";
+pub const INVITE_CODE:&str="INSERT INTO kb_invitation(id,org,recipient,digest,role,expiry) SELECT ?4,org,'code:'||?4,?5,?6,unixepoch()+86400 FROM kb_native_access WHERE hash=?1 AND device=?2 AND org=?3 AND (role='owner' OR (role='admin' AND ?6<>'admin')) AND NOT EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=?3 AND json_extract(b.payload,'$.ownerPending')=1) AND (SELECT count(*) FROM kb_invitation WHERE org=?3 AND revoked IS NULL AND (expiry>unixepoch() OR member IS NOT NULL))<500 ON CONFLICT DO NOTHING RETURNING id,role,expiry,version";
 pub const DOMAIN_AVAILABLE:&str="SELECT NOT EXISTS(SELECT 1 FROM kb_org WHERE slug=?1 COLLATE NOCASE) AS available";
 
 // Manager-assisted setup uses an additive JSON marker in the existing draft.
@@ -44,7 +51,7 @@ pub const OWNER_OFFER:&str="INSERT INTO kb_invitation(id,org,recipient,digest,ro
 #[cfg(test)]
 pub const OWNER_TEAM:&str="SELECT i.id,i.recipient,'owner' AS role,i.member,i.expiry,i.version FROM kb_invitation i JOIN kb_org o ON o.id=i.org JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.uid=o.owner WHERE a.hash=?1 AND a.device=?2 AND o.id=?3 AND i.recipient='owner:'||o.id AND i.revoked IS NULL AND json_extract(b.payload,'$.ownerPending')=1";
 #[cfg(test)]
-pub const INVITATION_PREVIEW:&str="SELECT o.id AS org,o.name,CASE WHEN i.recipient='owner:'||o.id THEN 'owner' ELSE i.role END AS role,i.expiry FROM kb_invitation i JOIN kb_org o ON o.id=i.org LEFT JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.hash=?1 AND a.device=?2 WHERE i.digest=?3 AND i.member IS NULL AND i.revoked IS NULL AND i.expiry>unixepoch() AND o.legal!='suspended' AND o.owner<>a.uid AND (i.recipient=a.email OR i.recipient LIKE 'code:%' OR (i.recipient='owner:'||o.id AND json_extract(b.payload,'$.ownerPending')=1)) AND NOT EXISTS(SELECT 1 FROM kb_org WHERE owner=a.uid) AND NOT EXISTS(SELECT 1 FROM kb_invitation j WHERE j.member=a.uid AND j.revoked IS NULL)";
+pub const INVITATION_PREVIEW:&str="SELECT o.id AS org,o.name,CASE WHEN i.recipient='owner:'||o.id THEN 'owner' ELSE i.role END AS role,i.expiry FROM kb_invitation i JOIN kb_org o ON o.id=i.org LEFT JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.hash=?1 AND a.device=?2 WHERE i.digest=?3 AND i.member IS NULL AND i.revoked IS NULL AND i.expiry>unixepoch() AND o.legal!='suspended' AND o.owner<>a.uid AND (i.recipient=a.email OR i.recipient='code:'||i.id OR (i.recipient='owner:'||o.id AND json_extract(b.payload,'$.ownerPending')=1)) AND NOT EXISTS(SELECT 1 FROM kb_org WHERE owner=a.uid) AND NOT EXISTS(SELECT 1 FROM kb_invitation j WHERE j.member=a.uid AND j.revoked IS NULL)";
 #[cfg(test)]
 pub const OWNER_KEEP_MANAGER:&str="INSERT INTO kb_invitation(id,org,recipient,digest,role,expiry,member) SELECT ?4,o.id,'manager:'||o.id,?5,'operator',unixepoch()+86400,o.owner FROM kb_invitation i JOIN kb_org o ON o.id=i.org JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.hash=?1 AND a.device=?2 WHERE i.digest=?3 AND i.recipient='owner:'||o.id AND i.member IS NULL AND i.revoked IS NULL AND i.expiry>unixepoch() AND o.legal!='suspended' AND o.owner<>a.uid AND json_extract(b.payload,'$.ownerPending')=1 AND NOT EXISTS(SELECT 1 FROM kb_org WHERE owner=a.uid) AND NOT EXISTS(SELECT 1 FROM kb_invitation j WHERE j.member=a.uid AND j.revoked IS NULL)";
 pub const OWNER_TRANSFER:&str="UPDATE kb_org AS o SET owner=(SELECT a.uid FROM kb_native_actor a WHERE a.hash=?1 AND a.device=?2),version=version+1,legal='unverified' WHERE o.legal!='suspended' AND EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=o.id AND json_extract(b.payload,'$.ownerPending')=1) AND EXISTS(SELECT 1 FROM kb_invitation i WHERE i.org=o.id AND i.digest=?3 AND i.recipient='owner:'||o.id AND i.member IS NULL AND i.revoked IS NULL) AND EXISTS(SELECT 1 FROM kb_invitation m WHERE m.id=?4 AND m.org=o.id AND m.member=o.owner AND m.role='operator' AND m.revoked IS NULL) AND EXISTS(SELECT 1 FROM kb_native_actor a WHERE a.hash=?1 AND a.device=?2 AND a.uid<>o.owner)";
@@ -55,19 +62,28 @@ pub const OWNER_ACCEPTED:&str="SELECT i.id,i.org,'owner' AS role,i.version FROM 
 // extra provisional membership. owner is NOT NULL in the canonical schema.
 pub const OWNER_CLEAR_REVIEW:&str="UPDATE kb_company_verification SET status='unverified',updated_at=unixepoch() WHERE org IN(SELECT i.org FROM kb_invitation i JOIN kb_org o ON o.id=i.org JOIN kb_native_actor a ON a.uid=o.owner WHERE a.hash=?1 AND a.device=?2 AND i.digest=?3 AND i.recipient='owner:'||o.id AND i.member=a.uid AND i.revoked IS NOT NULL)";
 pub const OWNER_ASSERT:&str="INSERT INTO kb_org(id,owner,request_key,initial_hash,name,slug) SELECT 'invalid-owner-handoff',NULL,'invalid','invalid','invalid','invalid' WHERE NOT EXISTS(SELECT 1 FROM kb_invitation i JOIN kb_org o ON o.id=i.org JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.uid=o.owner WHERE a.hash=?1 AND a.device=?2 AND i.digest=?3 AND i.recipient='owner:'||o.id AND i.member=a.uid AND i.revoked IS NOT NULL AND coalesce(json_extract(b.payload,'$.ownerPending'),0)=0 AND o.legal!='suspended')";
-pub const OWNER_REVOKE:&str="UPDATE kb_invitation SET revoked=unixepoch(),version=version+1 WHERE org=?3 AND id=?4 AND recipient='owner:'||org AND version=?5 AND member IS NULL AND revoked IS NULL AND EXISTS(SELECT 1 FROM kb_org o JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.uid=o.owner WHERE o.id=?3 AND a.hash=?1 AND a.device=?2 AND json_extract(b.payload,'$.ownerPending')=1) RETURNING id,version";
+pub const OWNER_REVOKE:&str="UPDATE kb_invitation SET revoked=unixepoch(),version=version+1 WHERE org=?3 AND id=?4 AND recipient='owner:'||org AND version=?5 AND member IS NULL AND revoked IS NULL AND EXISTS(SELECT 1 FROM kb_org o JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.uid=o.owner WHERE o.id=?3 AND o.legal!='suspended' AND a.hash=?1 AND a.device=?2 AND json_extract(b.payload,'$.ownerPending')=1) RETURNING id,version";
 
 // New queries keep the legacy role field decodable by deployed clients.
 // Assigned duties are additive. Only the current invitation revision is authoritative.
-pub const TEAM_DIRECTORY:&str="SELECT o.id,o.name,o.slug,o.version,CASE WHEN EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=o.id AND json_type(b.payload,'$.workspace')='object') THEN 1 ELSE 0 END AS workspaceReady,s.verification AS legal,t.cashier AS cashierAssigned,t.guide AS guideAssigned,t.witness AS membershipWitness,CASE WHEN a.role='owner' AND json_extract(b.payload,'$.ownerPending')=1 THEN 'admin' ELSE a.role END AS role,CASE WHEN a.role='owner' AND json_extract(b.payload,'$.ownerPending')=1 THEN 1 ELSE 0 END AS ownerPending FROM kb_native_access a JOIN kb_team_access t ON t.uid=a.uid AND t.org=a.org JOIN kb_org o ON o.id=a.org JOIN kb_native_org_status s ON s.id=o.id LEFT JOIN kb_draft b ON b.org=o.id WHERE a.hash=?1 AND a.device=?2 ORDER BY o.id LIMIT 501";
-pub const TEAM_MEMBERS:&str="SELECT id,recipient,role,member,expiry,version,assignedRole,cashierAssigned,memberEmail FROM kb_team_invitation WHERE org=?3 AND (member IS NOT NULL OR expiry>unixepoch()) AND org IN(SELECT org FROM kb_native_access WHERE hash=?1 AND device=?2 AND role='owner') ORDER BY member IS NULL DESC,expiry DESC,id LIMIT 501";
-pub const TEAM_OWNER_INBOX:&str="SELECT i.id,i.recipient,t.email AS boundEmail,'owner' AS role,i.member,i.expiry,i.version FROM kb_invitation i LEFT JOIN kb_team_owner_binding t ON t.org=i.org AND t.invitation_id=i.id JOIN kb_org o ON o.id=i.org JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.uid=o.owner WHERE a.hash=?1 AND a.device=?2 AND o.id=?3 AND i.recipient='owner:'||o.id AND i.revoked IS NULL AND json_extract(b.payload,'$.ownerPending')=1";
-pub const TEAM_INVITATION_PREVIEW:&str="SELECT o.id AS org,o.name,CASE WHEN i.recipient='owner:'||o.id THEN 'owner' ELSE i.role END AS role,i.expiry,CASE WHEN i.recipient='owner:'||o.id THEN 'owner' ELSE i.assignedRole END AS assignedRole FROM kb_team_invitation i JOIN kb_org o ON o.id=i.org LEFT JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.hash=?1 AND a.device=?2 WHERE i.digest=?3 AND i.member IS NULL AND i.revoked IS NULL AND i.expiry>unixepoch() AND o.legal!='suspended' AND o.owner<>a.uid AND (i.recipient=a.email OR i.recipient LIKE 'code:%' OR (i.recipient='owner:'||o.id AND json_extract(b.payload,'$.ownerPending')=1)) AND NOT EXISTS(SELECT 1 FROM kb_org WHERE owner=a.uid) AND NOT EXISTS(SELECT 1 FROM kb_invitation j WHERE j.member=a.uid AND j.revoked IS NULL) AND NOT EXISTS(SELECT 1 FROM kb_team_owner_binding t WHERE t.org=i.org AND t.invitation_id=i.id AND t.email<>a.email)";
+pub const TEAM_DIRECTORY:&str="SELECT o.id,o.name,o.slug,o.version,CASE WHEN EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=o.id AND json_type(b.payload,'$.workspace')='object') THEN 1 ELSE 0 END AS workspaceReady,s.verification AS legal,t.cashier AS cashierAssigned,t.guide AS guideAssigned,t.witness AS membershipWitness,CASE WHEN t.explicit_duties=1 THEN t.admin+2*t.sales+4*t.booking+8*t.cashier+16*t.guide END AS dutyMask,CASE WHEN a.role='owner' AND json_extract(b.payload,'$.ownerPending')=1 THEN 'admin' ELSE a.role END AS role,CASE WHEN a.role='owner' AND json_extract(b.payload,'$.ownerPending')=1 THEN 1 ELSE 0 END AS ownerPending FROM kb_native_access a JOIN kb_team_permissions t ON t.uid=a.uid AND t.org=a.org JOIN kb_org o ON o.id=a.org JOIN kb_native_org_status s ON s.id=o.id LEFT JOIN kb_draft b ON b.org=o.id WHERE a.hash=?1 AND a.device=?2 ORDER BY o.id LIMIT 501";
+pub const TEAM_MEMBERS:&str="SELECT id,recipient,role,member,expiry,version,CASE WHEN role='viewer' AND (dutyMask & 8)<>0 THEN 'cashier' ELSE assignedRole END AS assignedRole,cashierAssigned,memberEmail,dutyMask FROM kb_team_offers WHERE org=?3 AND (member IS NOT NULL OR expiry>unixepoch()) AND org IN(SELECT org FROM kb_native_access WHERE hash=?1 AND device=?2 AND role IN ('owner','admin')) AND NOT EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=?3 AND json_extract(b.payload,'$.ownerPending')=1) ORDER BY member IS NULL DESC,expiry DESC,id LIMIT 501";
+pub const TEAM_OWNER_INBOX:&str="SELECT i.id,i.recipient,t.email AS boundEmail,'owner' AS role,i.member,i.expiry,i.version FROM kb_invitation i LEFT JOIN kb_team_owner_binding t ON t.org=i.org AND t.invitation_id=i.id JOIN kb_org o ON o.id=i.org JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.uid=o.owner WHERE a.hash=?1 AND a.device=?2 AND o.id=?3 AND o.legal!='suspended' AND i.recipient='owner:'||o.id AND i.revoked IS NULL AND json_extract(b.payload,'$.ownerPending')=1";
+pub const TEAM_INVITATION_PREVIEW:&str="SELECT o.id AS org,o.name,CASE WHEN i.recipient='owner:'||o.id THEN 'owner' ELSE i.role END AS role,i.expiry,CASE WHEN i.recipient='owner:'||o.id THEN 'owner' WHEN i.role='viewer' AND (i.dutyMask & 8)<>0 THEN 'cashier' ELSE i.assignedRole END AS assignedRole,i.dutyMask FROM kb_team_offers i JOIN kb_org o ON o.id=i.org LEFT JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.hash=?1 AND a.device=?2 WHERE i.digest=?3 AND i.member IS NULL AND i.revoked IS NULL AND i.expiry>unixepoch() AND o.legal!='suspended' AND o.owner<>a.uid AND (i.recipient=a.email OR i.recipient='code:'||i.id OR (i.recipient='owner:'||o.id AND json_extract(b.payload,'$.ownerPending')=1)) AND NOT EXISTS(SELECT 1 FROM kb_org WHERE owner=a.uid) AND NOT EXISTS(SELECT 1 FROM kb_invitation j WHERE j.member=a.uid AND j.revoked IS NULL) AND NOT EXISTS(SELECT 1 FROM kb_team_owner_binding t WHERE t.org=i.org AND t.invitation_id=i.id AND t.email<>a.email)";
 pub const TEAM_OWNER_KEEP_MANAGER:&str="INSERT INTO kb_invitation(id,org,recipient,digest,role,expiry,member) SELECT ?4,o.id,'manager:'||o.id,?5,'operator',unixepoch()+86400,o.owner FROM kb_invitation i JOIN kb_org o ON o.id=i.org JOIN kb_draft b ON b.org=o.id JOIN kb_native_actor a ON a.hash=?1 AND a.device=?2 WHERE i.digest=?3 AND i.recipient='owner:'||o.id AND i.member IS NULL AND i.revoked IS NULL AND i.expiry>unixepoch() AND o.legal!='suspended' AND o.owner<>a.uid AND json_extract(b.payload,'$.ownerPending')=1 AND NOT EXISTS(SELECT 1 FROM kb_org WHERE owner=a.uid) AND NOT EXISTS(SELECT 1 FROM kb_invitation j WHERE j.member=a.uid AND j.revoked IS NULL) AND NOT EXISTS(SELECT 1 FROM kb_team_owner_binding t WHERE t.org=i.org AND t.invitation_id=i.id AND t.email<>a.email)";
-pub const TEAM_BIND_OWNER:&str="INSERT INTO kb_team_owner_binding(org,invitation_id,email) SELECT org,id,?6 FROM kb_invitation WHERE org=?3 AND id=?4 AND digest=?5 AND recipient='owner:'||org AND member IS NULL AND revoked IS NULL AND EXISTS(SELECT 1 FROM kb_native_actor a JOIN kb_org o ON o.owner=a.uid WHERE a.hash=?1 AND a.device=?2 AND o.id=?3 AND a.email<>?6) RETURNING invitation_id";
+pub const TEAM_BIND_OWNER:&str="INSERT INTO kb_team_owner_binding(org,invitation_id,email) SELECT org,id,?6 FROM kb_invitation WHERE org=?3 AND id=?4 AND digest=?5 AND recipient='owner:'||org AND member IS NULL AND revoked IS NULL AND EXISTS(SELECT 1 FROM kb_native_actor a JOIN kb_org o ON o.owner=a.uid WHERE a.hash=?1 AND a.device=?2 AND o.id=?3 AND o.legal!='suspended' AND a.email<>?6) RETURNING invitation_id";
+#[cfg(test)]
 pub const TEAM_NEW_DUTY:&str="INSERT INTO kb_team_duty(org,invitation_id,version,duty,issuer) SELECT i.org,i.id,i.version+1,?6,a.uid FROM kb_invitation i JOIN kb_native_access a ON a.org=i.org AND a.role='owner' WHERE a.hash=?1 AND a.device=?2 AND i.org=?3 AND i.id=?4 AND i.digest=?5 AND i.role='viewer' AND i.member IS NULL AND i.revoked IS NULL RETURNING invitation_id AS id,duty AS role,version-1 AS version";
+#[cfg(test)]
 pub const TEAM_CHANGE_DUTY:&str="INSERT INTO kb_team_duty(org,invitation_id,version,duty,issuer) SELECT i.org,i.id,i.version+1,?6,a.uid FROM kb_invitation i JOIN kb_native_access a ON a.org=i.org AND a.role='owner' WHERE a.hash=?1 AND a.device=?2 AND i.org=?3 AND i.id=?4 AND i.version=CAST(?5 AS INTEGER) AND i.member IS NOT NULL AND i.member<>a.uid AND i.revoked IS NULL AND NOT EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=i.org AND json_extract(b.payload,'$.ownerPending')=1) RETURNING invitation_id AS id,duty AS role,version";
 pub const TEAM_ASSERT:&str="INSERT INTO kb_org(id,owner,request_key,initial_hash,name,slug) SELECT 'invalid-duty',NULL,'invalid','invalid','invalid','invalid' WHERE NOT EXISTS(SELECT 1 FROM kb_invitation i JOIN kb_native_access a ON i.org=a.org AND a.role='owner' WHERE a.hash=?1 AND a.device=?2 AND i.org=?3 AND i.id=?4 AND i.digest=?5 AND i.member IS NULL AND i.revoked IS NULL AND CASE WHEN ?6='owner' THEN EXISTS(SELECT 1 FROM kb_team_owner_binding x WHERE x.org=i.org AND x.invitation_id=i.id) ELSE EXISTS(SELECT 1 FROM kb_team_duty t WHERE t.org=i.org AND t.invitation_id=i.id AND t.duty=?6 AND t.version=i.version+1) END)";
+
+// Scalar issuer lookup is intentionally NOT NULL. A missing or mismatched
+// newly inserted invitation aborts the entire D1 batch, including its token.
+pub const TEAM_NEW_SET:&str="INSERT INTO kb_team_assignment(org,invitation_id,version,mask,explicit_duties,issuer) VALUES(?3,?4,2,CAST(?6 AS INTEGER),CAST(?7 AS INTEGER),(SELECT a.uid FROM kb_invitation i JOIN kb_native_access a ON a.org=i.org WHERE a.hash=?1 AND a.device=?2 AND i.org=?3 AND i.id=?4 AND i.digest=?5 AND i.member IS NULL AND i.revoked IS NULL AND i.version=1 AND (a.role='owner' OR (a.role='admin' AND i.role<>'admin'))))";
+pub const TEAM_CHANGE_SET:&str="INSERT INTO kb_team_assignment(org,invitation_id,version,mask,explicit_duties,issuer) SELECT i.org,i.id,i.version+1,CAST(?6 AS INTEGER),CAST(?7 AS INTEGER),a.uid FROM kb_invitation i JOIN kb_native_access a ON a.org=i.org WHERE a.hash=?1 AND a.device=?2 AND i.org=?3 AND i.id=?4 AND i.version=CAST(?5 AS INTEGER) AND i.member IS NOT NULL AND i.member<>a.uid AND i.revoked IS NULL AND i.recipient<>'owner:'||i.org AND (a.role='owner' OR (a.role='admin' AND i.role<>'admin' AND (CAST(?6 AS INTEGER) & 1)=0)) AND NOT EXISTS(SELECT 1 FROM kb_draft b WHERE b.org=i.org AND json_extract(b.payload,'$.ownerPending')=1) RETURNING invitation_id AS id,CASE WHEN (mask & 1)<>0 THEN 'admin' WHEN (mask & 6)<>0 THEN 'operator' WHEN explicit_duties=0 AND mask=8 THEN 'cashier' WHEN explicit_duties=0 AND mask=16 THEN 'guide' ELSE 'viewer' END AS role,version,mask AS dutyMask";
+pub const TEAM_ACCEPTED:&str="SELECT i.id,i.org,i.role,i.version,i.dutyMask FROM kb_team_offers i JOIN kb_native_actor a ON a.uid=i.member JOIN kb_org o ON o.id=i.org WHERE a.hash=?1 AND a.device=?2 AND (a.email=i.recipient OR i.recipient='code:'||i.id) AND i.digest=?3 AND i.revoked IS NULL AND o.legal!='suspended'";
+
 fn domain_label(s:&str)->bool{
     organization_http::profile("domain",s) && !matches!(s,"id"|"root"|"cdn"|"assets"|"static"|"status"|"app"|"www2"|"login"|"payments"|"pay"|"dashboard"|"console"|"docs"|"account"|"accounts"|"help"|"internal"|"dev"|"test"|"staging"|"smtp"|"ftp"|"ns1"|"ns2")
 }
@@ -130,50 +146,68 @@ fn field<'a>(body:&'a Value,key:&str)->&'a str{body[key].as_str().unwrap_or("")}
 fn exact(body:&Value,keys:&[&str])->bool {body.as_object().is_some_and(|v|v.keys().all(|k|keys.contains(&k.as_str())))}
 fn identifier(v:&str)->bool{!v.is_empty()&&v.len()<=100&&v.bytes().all(|c|c.is_ascii_alphanumeric()||c==b'-'||c==b'_')}
 fn secret(v:&str)->bool{(32..=180).contains(&v.len())&&v.bytes().all(|c|c.is_ascii_alphanumeric()||c==b'-'||c==b'_')}
-fn role(v:&str)->bool{matches!(v,"admin"|"operator"|"viewer")}
 fn version(body:&Value,min:u64)->Option<String>{body["version"].as_u64().filter(|v|(min..1_000_000_000).contains(v)).map(|v|v.to_string())}
-async fn receipt(db:&D1Database,sql:&str,args:&[&str],token:Option<String>)->Result<Response>{
-    let rows=query(db,sql,args)?.all().await?.results::<Value>()?;
+async fn receipt(db:&D1Database,sql:&str,args:&[&str])->Result<Response>{
+    let mut rows=query(db,sql,args)?.all().await?.results::<Value>()?;
+    expose_duties(&mut rows);
     if rows.len()!=1{return fail(409,"CONFLICT_OR_DENIED");}
-    let mut response=json!({"ok":true,"items":rows});
-    if let Some(t)=token{response["invitationToken"]=json!(t);}
-    Response::from_json(&response)
+    Response::from_json(&json!({"ok":true,"items":rows}))
 }
-async fn invite_for_role(db:&D1Database,h:&str,d:&str,org:&str,r:&str,body:&Value)->Result<Response>{
-    if !exact(body,&["email","role"]){return fail(400,"INVALID_INVITATION");}
+async fn invite_for_role(db:&D1Database,h:&str,d:&str,org:&str,member:&str,body:&Value)->Result<Response>{
+    let r = field(body, "role");
+    if !exact(body,&["email","role","duties"]){return fail(400,"INVALID_INVITATION");}
     let email=if body.get("email").is_some(){
-        let Some(value)=normalize_email(field(body,"email"))else{return fail(400,"INVALID_EMAIL")};
+        let raw = field(body, "email");
+        // Reject oversize contact values before the shared account normalizer
+        // can truncate them. A different address must never obtain access.
+        if raw.len() > 254 || raw.chars().any(char::is_control) { return fail(400,"INVALID_EMAIL"); }
+        let Some(value)=normalize_email(raw)else{return fail(400,"INVALID_EMAIL")};
+        if value.len()>254 || value.contains([',','<','>',':']) {return fail(400,"INVALID_EMAIL");}
         Some(value)
     }else{None};
     let id=random()?;
     let token=random()?;
     let digest=sha256_hex(&token);
-    let special=matches!(r,"guide"|"cashier");
-    let base=if special{"viewer"}else{r};
-    let create=if r=="owner" {
-        if email.is_none(){return receipt(db,OWNER_OFFER,&[h,d,org,&id,&digest],Some(token)).await;}
-        query(db,OWNER_OFFER,&[h,d,org,&id,&digest])?
-    }else if let Some(target)=&email{
-        if !special{return receipt(db,INVITE,&[h,d,org,&id,target,&digest,r],Some(token)).await;}
-        query(db,INVITE,&[h,d,org,&id,target,&digest,base])?
-    }else{
-        if !special{return receipt(db,INVITE_CODE,&[h,d,org,&id,&digest,r],Some(token)).await;}
-        query(db,INVITE_CODE,&[h,d,org,&id,&digest,base])?
-    };
-    // The random id + digest identify only the row inserted in this batch.
-    let bind=if r=="owner" {
-        query(db,TEAM_BIND_OWNER,&[h,d,org,&id,&digest,email.as_deref().unwrap_or_default()])?
-    }else{query(db,TEAM_NEW_DUTY,&[h,d,org,&id,&digest,r])?};
-    let result=db.batch(vec![create,bind,query(db,TEAM_ASSERT,&[h,d,org,&id,&digest,r])?]).await;
-    let Ok(result)=result else{return fail(409,"CONFLICT_OR_DENIED");};
-    let mut items=result[0].results::<Value>()?;
+    let mut items;
+    if member == "pending" {
+        if r != "owner" || body.get("duties").is_some() { return fail(403,"OWNER_PENDING"); }
+        // New ownership offers are always bound to the intended verified
+        // account. Existing unbound legacy offers keep their original expiry.
+        let Some(target) = email.as_deref() else { return fail(400,"INVALID_EMAIL"); };
+        let result=db.batch(vec![
+            query(db,OWNER_OFFER,&[h,d,org,&id,&digest])?,
+            query(db,TEAM_BIND_OWNER,&[h,d,org,&id,&digest,target])?,
+            query(db,TEAM_ASSERT,&[h,d,org,&id,&digest,r])?
+        ]).await;
+        let Ok(result)=result else{return fail(409,"CONFLICT_OR_DENIED");};
+        items=result[0].results::<Value>()?;
+    } else {
+        let Some(set)=Assignment::parse(body) else { return fail(400,"INVALID_ROLE"); };
+        if member=="admin" && set.base()=="admin" { return fail(403,"OWNER_REQUIRED"); }
+        let create=if let Some(target)=&email {
+            query(db,INVITE,&[h,d,org,&id,target,&digest,set.base()])?
+        } else {
+            query(db,INVITE_CODE,&[h,d,org,&id,&digest,set.base()])?
+        };
+        let result=db.batch(vec![
+            create,
+            query(db,TEAM_NEW_SET,&[h,d,org,&id,&digest,&set.mask.to_string(),set.explicit_flag()])?
+        ]).await;
+        let Ok(result)=result else{return fail(409,"CONFLICT_OR_DENIED");};
+        items=result[0].results::<Value>()?;
+        if let Some(item) = items.first_mut() {
+            item["role"]=json!(r);
+            item["duties"]=duty_names(set.mask);
+        }
+    }
     if items.len()!=1{return fail(409,"CONFLICT_OR_DENIED");}
-    items[0]["role"]=json!(r);
+    if let Some(target) = email { items[0]["email"]=json!(target); }
     Response::from_json(&json!({"ok":true,"items":items,"invitationToken":token}))
 }
 async fn rows(db:&D1Database,sql:&str,args:&[&str],draft:bool)->Result<Response>{
     let mut rows=query(db,sql,args)?.all().await?.results::<Value>()?;
     if rows.len()>500{return fail(409,"DIRECTORY_LIMIT");}
+    expose_duties(&mut rows);
     if draft{
         for row in &mut rows{
             if row["payload"].is_null(){continue;}
@@ -298,7 +332,7 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
                 if rows.len()!=1{return fail(409,"CONFLICT_OR_DENIED");}
                 return Response::from_json(&json!({"ok":true,"items":rows}));
             }
-            return receipt(&db,CREATE,&[h,d,&random()?,key,&sha256_hex(&format!("{name}\n{slug}")),name,slug],None).await;
+            return receipt(&db,CREATE,&[h,d,&random()?,key,&sha256_hex(&format!("{name}\n{slug}")),name,slug]).await;
         }
     }
     if parts==["invitation","preview"]&&verb=="POST"{
@@ -329,12 +363,14 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
             if rows.len()!=1{return fail(409,"INVITATION_UNAVAILABLE");}
             return Response::from_json(&json!({"ok":true,"items":rows}));
         }
-        let mut result=query(&db,ACCEPT,&[h,d,&digest])?.all().await?.results::<Value>()?;
-        if result.is_empty(){
-            // Retry after lost response succeeds only for the original verified
-            // recipient, while membership remains active.
-            result=query(&db,ACCEPTED,&[h,d,&digest])?.all().await?.results::<Value>()?;
-        }
+        // Read after triggers, in the same transaction. A lost response is
+        // replayable only by the same verified member of this organization.
+        let accepted=db.batch(vec![
+            query(&db,ACCEPT,&[h,d,&digest])?,
+            query(&db,TEAM_ACCEPTED,&[h,d,&digest])?
+        ]).await?;
+        let mut result=accepted.last().ok_or_else(||Error::RustError("missing team receipt".into()))?.results::<Value>()?;
+        expose_duties(&mut result);
         if result.len()!=1{return fail(409,"INVITATION_UNAVAILABLE");}
         return Response::from_json(&json!({"ok":true,"items":result}));
     }
@@ -346,7 +382,7 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
         if !matches!(member,"owner"|"admin"){return fail(403,"ACCESS_DENIED");}
         let Some(ver)=version(&body,1)else{return fail(400,"INVALID_VERSION")};
         if !exact(&body,&["name","slug","version"])||!organization_http::profile(name,slug){return fail(400,"INVALID_ORGANIZATION");}
-        return receipt(&db,EDIT,&[h,d,org,name,slug,&ver],None).await;
+        return receipt(&db,EDIT,&[h,d,org,name,slug,&ver]).await;
     }
     if tail==["branding"]&&verb=="GET"{return rows(&db,WORKSPACE,&[h,d,org],true).await;}
     let pending=query(&db,PENDING_MANAGER,&[h,d,org])?.first::<Value>(None).await?.is_some();
@@ -355,18 +391,20 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
             ("GET",["team"])=>return rows(&db,TEAM_OWNER_INBOX,&[h,d,org],false).await,
             ("POST",["invites"])=>{
                 if field(&body,"role")!="owner"{return fail(403,"OWNER_PENDING");}
-                return invite_for_role(&db,h,d,org,"owner",&body).await;
+                return invite_for_role(&db,h,d,org,"pending",&body).await;
             },
             ("POST",["team",id,"revoke"])=>{
                 let Some(ver)=version(&body,1)else{return fail(400,"INVALID_VERSION")};
                 if !exact(&body,&["version"]){return fail(400,"INVALID_VERSION");}
-                return receipt(&db,OWNER_REVOKE,&[h,d,org,id,&ver],None).await;
+                return receipt(&db,OWNER_REVOKE,&[h,d,org,id,&ver]).await;
             },
             ("PUT",["branding"])=>{},
             _=>return fail(403,"OWNER_PENDING")
         }
     }
-    if member!="owner"{return fail(403,"OWNER_REQUIRED");}
+    if !matches!(member,"owner"|"admin") || (member=="admin" && tail==["draft"]){
+        return fail(403,"OWNER_REQUIRED");
+    }
     match (verb,tail){
         ("PUT",["branding"])=>{
             let Some(ver)=version(&body,0)else{return fail(400,"INVALID_VERSION")};
@@ -374,34 +412,27 @@ pub async fn dispatch(mut req:Request,env:&Env)->Result<Response>{
             let Some(org_row)=query(&db,"SELECT slug FROM kb_org WHERE id=?1",&[org])?.first::<Value>(None).await?else{return fail(404,"NOT_FOUND")};
             if !domain_label(field(&org_row,"slug")){return fail(400,"INVALID_DOMAIN");}
             let Some(payload)=workspace_payload(&body["workspace"],"","")else{return fail(400,"INVALID_WORKSPACE")};
-            receipt(&db,SAVE_WORKSPACE,&[h,d,org,&payload.to_string(),&ver,field(&org_row,"slug")],None).await
+            receipt(&db,SAVE_WORKSPACE,&[h,d,org,&payload.to_string(),&ver,field(&org_row,"slug")]).await
         },
         ("GET",["team"])=>rows(&db,TEAM_MEMBERS,&[h,d,org],false).await,
         ("GET",["draft"])=>rows(&db,DRAFT,&[h,d,org],true).await,
         ("PUT",["draft"])=>{
             let Some(ver)=version(&body,0)else{return fail(400,"INVALID_VERSION")};
             if !exact(&body,&["draft","version"])||!organization_http::valid_draft(&body["draft"]){return fail(400,"INVALID_DRAFT");}
-            receipt(&db,SAVE,&[h,d,org,&body["draft"].to_string(),&ver],None).await
+            receipt(&db,SAVE,&[h,d,org,&body["draft"].to_string(),&ver]).await
         },
-        ("POST",["invites"])=>{
-            let r=field(&body,"role");
-            if !role(r)&&!matches!(r,"guide"|"cashier"){return fail(400,"INVALID_ROLE");}
-            invite_for_role(&db,h,d,org,r,&body).await
-        },
+        ("POST",["invites"])=>invite_for_role(&db,h,d,org,member,&body).await,
         ("PATCH",["team",id])=>{
             let Some(ver)=version(&body,1)else{return fail(400,"INVALID_VERSION")};
-            let r=field(&body,"role");
-            if !exact(&body,&["role","version"]){return fail(400,"INVALID_ROLE");}
-            if matches!(r,"guide"|"cashier"){
-                return receipt(&db,TEAM_CHANGE_DUTY,&[h,d,org,id,&ver,r],None).await;
-            }
-            if !role(r){return fail(400,"INVALID_ROLE");}
-            receipt(&db,CHANGE,&[h,d,org,id,&ver,r],None).await
+            if !exact(&body,&["role","version","duties"]){return fail(400,"INVALID_ROLE");}
+            let Some(set)=Assignment::parse(&body)else{return fail(400,"INVALID_ROLE")};
+            if member=="admin" && set.base()=="admin" {return fail(403,"OWNER_REQUIRED");}
+            receipt(&db,TEAM_CHANGE_SET,&[h,d,org,id,&ver,&set.mask.to_string(),set.explicit_flag()]).await
         },
         ("POST",["team",id,"revoke"])=>{
             let Some(ver)=version(&body,1)else{return fail(400,"INVALID_VERSION")};
             if !exact(&body,&["version"]){return fail(400,"INVALID_VERSION");}
-            receipt(&db,REVOKE,&[h,d,org,id,&ver],None).await
+            receipt(&db,REVOKE,&[h,d,org,id,&ver]).await
         },
         _=>fail(404,"NOT_FOUND")
     }

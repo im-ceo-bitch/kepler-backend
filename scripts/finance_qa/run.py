@@ -28,6 +28,9 @@ def prepare(src, out):
     for name in ("finance_command", "finance_http", "active_sale_payment_projection"):
         shutil.copyfile(src / (name + ".rs"), out / "src" / (name + ".rs"))
     shutil.copytree(src / "finance", out / "src/finance")
+    for source in ("active_sandbox/finance.sql", "sale_workspace/clock.sql"):
+        (out / "src" / source).parent.mkdir(exist_ok=True)
+        shutil.copyfile(src / source, out / "src" / source)
     shutil.copyfile(HERE / "adapter.rs", out / "src/main.rs")
     shutil.copyfile(HERE / "Cargo.toml.in", out / "Cargo.toml")
     shutil.copyfile(HERE / "d1.py", out / "d1.py")
@@ -48,7 +51,7 @@ def fixture(backend, out):
         assert case.reserve(sale, 4, user) == [(sale,)]
     case.db.execute("UPDATE kb_active_sale SET group_id=?", (GROUP,))
     case.db.execute("UPDATE kb_planning SET id=? WHERE kind='departure'", (GROUP,))
-    for prefix in (14,15,16,17,18,19,20,21,22,23,24):
+    for prefix in (14,15,16,17,18,19,20,21,22,23,24,25):
         case.db.executescript(next((backend/"migrations").glob(f"business{prefix}_*.sql")).read_text())
     case.db.commit()
     db = sqlite3.connect(out / "test.sqlite")
@@ -62,7 +65,9 @@ def schema(path):
     # This DTO contains only simple stored properties, nested structs, arrays,
     # and optionals. Deliberately reject unknown types instead of guessing.
     defs = {}
-    for match in re.finditer(r'(?=struct\s+(\w+)[^{]*\{([^{}]*))', path.read_text()):
+    # A computed property (e.g. SandboxSummary.valid) is not a JSON field.
+    source = re.sub(r'(?m)^[ \t]*var \w+\s*:\s*\w+\s*\{', ' {', path.read_text())
+    for match in re.finditer(r'(?=struct\s+(\w+)[^{]*\{([^{}]*))', source):
         name, block = match.groups()
         attrs = {}
         for row in block.splitlines():
@@ -299,6 +304,27 @@ def exercise(out, actors, models):
                     assert "IMMUTABLE_CASH_" in str(error)
                 else:
                     raise AssertionError("Immutable journal changed")
+    # An administrator with cashier duty still has the company admin role
+    # on the directory endpoint. Finance must describe only cash custody.
+    def assign(mask):
+        with sqlite3.connect(out / "test.sqlite") as db:
+            db.execute("""INSERT INTO kb_team_assignment(org,invitation_id,version,mask,explicit_duties,issuer)
+                SELECT org,id,version+1,?,1,'owner' FROM kb_invitation
+                WHERE org='agency' AND member='staff' AND revoked IS NULL""", (mask,))
+    for mask in (9, 12):
+        assign(mask)
+        teller = call("staff")
+        assert teller["cashier"] and not teller["canRequest"]
+        assert not teller["sales"] and not teller["groups"] and not teller["totals"]
+        assert not teller.get("sandbox") and call("staff", "revision").get("sandboxRevision") is None
+        assert next(m for m in teller["members"] if m["id"] == "staff")["role"] == "viewer"
+    assign(4)
+    call("staff", status=403)
+    call("staff", "revision", status=403)
+    assign(2)
+    seller = call("staff")
+    assert seller["canRequest"] and not seller["cashier"] and not seller["totals"]
+    assert call("staff", "revision")["sandboxRevision"] == seller["sandbox"]["revision"]
     print("Finance dispatch passed", counts, "Swift model checked" if models else "")
 
 

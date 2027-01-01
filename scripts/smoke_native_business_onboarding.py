@@ -39,7 +39,7 @@ def main():
         expires=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(minutes=10)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
         sql.write_text(sql.read_text()+'\n'+(ROOT/'migrations/business09.sql').read_text()+'\n'+(ROOT/'migrations/business10.sql').read_text()
                        +'\n'+'\n'.join((ROOT/'migrations'/name).read_text() for name in
-                         ('business11_active_sale.sql','business12_connect.sql','business13_finance.sql','business14_departure_operations.sql','business15_active_sale.sql','business16_customer_journey.sql','business17_manual_departure.sql','business18_supplier.sql','business19_supply.sql','business20_collection.sql','business21_payables.sql','business22_fulfillment.sql','business23_channels.sql','business24_pilot.sql'))+f"""
+                         ('business11_active_sale.sql','business12_connect.sql','business13_finance.sql','business14_departure_operations.sql','business15_active_sale.sql','business16_customer_journey.sql','business17_manual_departure.sql','business18_supplier.sql','business19_supply.sql','business20_collection.sql','business21_payables.sql','business22_fulfillment.sql','business23_channels.sql','business24_pilot.sql','business25_active_sandbox.sql','business26_team_permissions.sql'))+f"""
         -- Only the local seed uses this synthetic closed reservation. No document or provider setup.
         CREATE TRIGGER fixture_finance_booking AFTER INSERT ON kb_org WHEN NEW.slug='native-travel'
          BEGIN

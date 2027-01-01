@@ -7,21 +7,21 @@ use futures_util::StreamExt;
 use kepler_identity::sha256_hex;
 use worker::{D1Database, Method, Request, Response, Result};
 
-const ACCESS:&str="SELECT uid,org,role,verified,name,unixepoch() AS now FROM kb_supplier_actor WHERE hash=?1 AND device=?2 AND org=?3";
+const ACCESS:&str="SELECT uid,org,role,verified,name,unixepoch() AS now FROM kb_staff_supplier WHERE hash=?1 AND device=?2 AND org=?3";
 const CATALOG: &str = include_str!("catalog.sql");
 const USAGE: &str = include_str!("usage.sql");
 const PUBLISH: &str = include_str!("publish.sql");
 const COMMIT: &str = include_str!("commit.sql");
-const ORDERS:&str="SELECT o.data FROM kb_supplier_actor a JOIN kb_supply_order o ON a.org IN(o.agency,o.supplier)
+const ORDERS:&str="SELECT o.data FROM kb_staff_supplier a JOIN kb_supply_order o ON a.org IN(o.agency,o.supplier)
  WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 ORDER BY o.seq DESC LIMIT 101 OFFSET CAST(?4 AS INTEGER)";
 const DETAIL: &str =
-    "SELECT o.data FROM kb_supplier_actor a JOIN kb_supply_order o ON a.org IN(o.agency,o.supplier)
+    "SELECT o.data FROM kb_staff_supplier a JOIN kb_supply_order o ON a.org IN(o.agency,o.supplier)
  WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND o.id=?4";
 const PRIOR: &str =
-    "SELECT x.id,x.actor,x.fingerprint FROM kb_supply_log x JOIN kb_supplier_actor a ON a.org=x.org
+    "SELECT x.id,x.actor,x.fingerprint FROM kb_supply_log x JOIN kb_staff_supplier a ON a.org=x.org
  WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND x.command=?4";
 const EDITION:&str="SELECT latest.data,c.fingerprint,c.actor FROM kb_supply_catalog c JOIN kb_supply_stock latest ON latest.id=c.id
- JOIN kb_supplier_actor a ON a.org=c.supplier WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.role='owner'
+ JOIN kb_staff_supplier a ON a.org=c.supplier WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND a.role='owner'
  AND c.id=?4 AND c.revision=CAST(?5 AS INTEGER)";
 const TRIP:&str="SELECT planRevision,bookRevision FROM kb_supply_departure d
  WHERE org=?1 AND departure=?2 AND EXISTS(SELECT 1 FROM json_each(d.groups) g WHERE json_extract(g.value,'$.id')=?3)
@@ -71,7 +71,7 @@ impl Scope<'_> {
         let [h, d, org] = self.keys;
         let args = [h, d, org, id];
         const MINE: &str =
-            "SELECT s.data FROM kb_supply_stock s JOIN kb_supplier_actor a ON s.supplier=a.org
+            "SELECT s.data FROM kb_supply_stock s JOIN kb_staff_supplier a ON s.supplier=a.org
             WHERE a.hash=?1 AND a.device=?2 AND a.org=?3 AND s.id=?4";
         let results = self
             .db

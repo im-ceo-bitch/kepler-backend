@@ -2,7 +2,7 @@
  SELECT json_extract(j.value,'$.component') AS kind,json_extract(j.value,'$.groupID') AS team,
         json_extract(j.value,'$.status') AS status,m.uid AS assignee
  FROM kb_departure_ops b,json_each(b.payload,'$.tasks') j
- LEFT JOIN kb_departure_member m ON m.org=b.org AND m.uid=json_extract(j.value,'$.assigneeID')
+ LEFT JOIN kb_staff_member m ON m.org=b.org AND m.uid=json_extract(j.value,'$.assigneeID')
    AND m.token=json_extract(j.value,'$.memberToken')
  WHERE b.org=?3 AND b.departure=?4
 ), required(kind) AS (
