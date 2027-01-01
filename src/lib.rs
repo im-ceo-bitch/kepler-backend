@@ -71,6 +71,8 @@ mod booking_phone_http;
 #[cfg(target_arch = "wasm32")]
 mod booking_share_http;
 #[cfg(target_arch = "wasm32")]
+mod family_http;
+#[cfg(target_arch = "wasm32")]
 mod booking_session_http;
 #[cfg(target_arch = "wasm32")]
 pub mod booking_identity;
@@ -305,6 +307,9 @@ mod edge {
             let mut blocked=super::business_http::fail(503,"LOCAL_CONFIGURATION_ONLY")?;
             blocked.headers_mut().set("cache-control","no-store")?;
             return Ok(blocked);
+        }
+        if super::family_http::handles(&path) {
+            return super::family_http::dispatch(req, &env).await;
         }
         if super::sale_delivery::handles(&path) {
             return super::sale_delivery::serve(req,&env).await;

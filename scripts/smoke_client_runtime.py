@@ -4,7 +4,7 @@ import csv, json, sqlite3, uuid, tempfile, subprocess
 from urllib.request import Request
 from local_runtime import local_env,local_worker,open_local,free_port
 ROOT=Path(__file__).resolve().parents[1]
-EXTRA={"HOTELS":["hotels_tables","booking","care","media","delivery"],"BOOKINGS":["bookings_tables","telegram"],"FLIGHTS":[]}
+EXTRA={"HOTELS":["hotels_tables","booking","care","media","delivery","family"],"BOOKINGS":["bookings_tables","telegram"],"FLIGHTS":[]}
 def schema(name):
     baseline=(ROOT/f"migrations/baseline/{name}_DB.sql").read_text()
     additional="\n".join((ROOT/f"migrations/local/client_{t}.sql").read_text() for t in EXTRA[name])
@@ -14,7 +14,7 @@ def schema(name):
 def check(base):
     with (ROOT/"contracts/ios-client.tsv").open() as f:
         routes=[r for r in csv.reader(f,delimiter="\t") if r[0]!="method" and r[3]!="ios_off"]
-    assert len(routes)==125
+    assert len(routes)==126
     failures=[]
     for method,p,*_ in routes:
         path=p.replace("{id}","IUM-2099-ABCDEFG").replace("{position}","1")
@@ -58,7 +58,7 @@ def main(guest=False):
                 if guest and name!="FLIGHTS":
                     ddl=(tmp/(name.lower()+".sql")).read_text()
                     if name=="HOTELS":
-                        for t in ["media","delivery"]:
+                        for t in ["media","delivery","family"]:
                             ddl+="\n"+(ROOT/f"migrations/local/client_{t}.sql").read_text()
                 with sqlite3.connect(":memory:") as conn: conn.executescript(ddl)
                 f=tmp/(name+".sql")

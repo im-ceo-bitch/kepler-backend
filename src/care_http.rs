@@ -97,13 +97,25 @@ fn opt(x: &Value) -> JsValue {
 fn err(status: u16, error: &str) -> Result<Response> {
     Ok(Response::from_json(&json!({"ok":false,"error":error}))?.with_status(status))
 }
-fn date(ms: f64) -> Result<String> {
+pub(crate) fn request_id(created:&str) -> Result<String> {
+    let bytes = kepler_identity::random_staff_hex()
+        .ok_or_else(|| worker::Error::RustError("entropy unavailable".into()))?;
+    let alphabet = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let suffix: String = (0..7)
+        .map(|i| {
+            alphabet[u8::from_str_radix(&bytes[i * 2..i * 2 + 2], 16).unwrap() as usize
+                % alphabet.len()] as char
+        })
+        .collect();
+    Ok(format!("CARE-{}-{suffix}", &created[..4]))
+}
+pub(crate) fn date(ms: f64) -> Result<String> {
     js_sys::Date::new(&JsValue::from_f64(ms))
         .to_iso_string()
         .as_string()
         .ok_or_else(|| worker::Error::RustError("clock unavailable".into()))
 }
-async fn schema(db: &D1Database) -> Result<()> {
+pub(crate) async fn schema(db: &D1Database) -> Result<()> {
     for q in [SCHEMA, STATUS_INDEX, KEY_INDEX] {
         db.prepare(q).run().await?;
     }
@@ -192,9 +204,13 @@ pub async fn dispatch(mut req: Request, env: &Env) -> Result<Response> {
         } else {
             db.prepare(LIST_STATUS).bind(&[s(&status), limit])?
         };
-        return Response::from_json(
-            &json!({"ok":true,"requests":q.all().await?.results::<Value>()?}),
-        );
+        let mut requests = q.all().await?.results::<Value>()?;
+        // The ticket stays readable if the live family source is offline.
+        // In that case no private trip attributes are attached.
+        let _ = crate::family_http::care::attach_staff(env, &db, &mut requests).await;
+        let mut response = Response::from_json(&json!({"ok":true,"requests":requests}))?;
+        response.headers_mut().set("cache-control", "private, no-store")?;
+        return Ok(response);
     }
     let Some(body) = body(&mut req).await? else {
         return err(400, "INVALID_JSON");
@@ -246,16 +262,7 @@ pub async fn dispatch(mut req: Request, env: &Env) -> Result<Response> {
             }
         }
     }
-    let bytes = kepler_identity::random_staff_hex()
-        .ok_or_else(|| worker::Error::RustError("entropy unavailable".into()))?;
-    let alphabet = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let suffix: String = (0..7)
-        .map(|i| {
-            alphabet[u8::from_str_radix(&bytes[i * 2..i * 2 + 2], 16).unwrap() as usize
-                % alphabet.len()] as char
-        })
-        .collect();
-    let id = format!("CARE-{}-{suffix}", &created[..4]);
+    let id = request_id(&created)?;
     let name = [
         n["firstName"].as_str().unwrap_or(""),
         n["lastName"].as_str().unwrap_or(""),

@@ -7,6 +7,7 @@ const host = 'iumrah-backend.helloiumrah.workers.dev';
 const label = 'ios-rust-2.1';
 const readiness = '/__kepler/customer/health';
 const patterns = [
+  "POST /api/package/family/invitations",
   "GET /api/airports",
   "POST /api/bookings",
   "GET /api/bookings/{id}",
@@ -183,6 +184,25 @@ async function probe(env,ctx,origin) {
       search.status===200&&(await search.text()).includes('TAS')&&[401,403].includes(denied.status);
   return json({ok,scope:'rust-client',release:label,schema:true,routes:patterns.length},ok?200:503);
 }
+// The mobile endpoint must never fall through to the shared legacy router.
+// Only the public handoff and the two client AASA paths belong on the web.
+const familySites = new Set(['iumrah.app','go.iumrah.app','iumrah.uz','go.iumrah.uz','iumrah.us',host]);
+const familyPaths = ['/family/invite/*','/family/invite'];
+const clientIDs = new Set(['HVT4U96286.com.iumrah.app','2DQ678JTNG.com.iumrah.app']);
+async function associatedDomains(req,env,ctx) {
+  const original = await common.fetch(req,env,ctx);
+  if (!original.ok && original.status!==404) return original;
+  const data = original.ok ? await original.clone().json().catch(()=>null) : {applinks:{details:[]}};
+  if(!Array.isArray(data?.applinks?.details)) return original;
+  // A dedicated entry prevents unrelated applications in a shared record
+  // from being associated with a family link. Keep all existing services.
+  const details=data.applinks.details;
+  const covered = details.some(d=>Array.isArray(d.appIDs) && [...clientIDs].every(id=>d.appIDs.includes(id))
+       && familyPaths.every(path=>d.components?.some(c=>c['/']===path && !c.exclude)));
+  if(covered)return original;
+  details.unshift({appIDs:[...clientIDs],components:familyPaths.map(path=>({'/':path}))});
+  return Response.json(data,{headers:{'cache-control':'public, max-age=900','x-content-type-options':'nosniff'}});
+}
 export default {
   async fetch(req,env,ctx) {
     const u=new URL(req.url);
@@ -190,7 +210,22 @@ export default {
       if(u.hostname!==host && !/^[a-f0-9]{8}-iumrah-backend\.helloiumrah\.workers\.dev$/.test(u.hostname))return json({ok:false},404);
       try {return await probe(env,ctx,u.hostname===host?u.origin:'https://'+host)} catch {return json({ok:false},503)}
     }
-    if(!mobile(req,u))return common.fetch(req,env,ctx);
+    if (familySites.has(u.hostname) && req.method==='GET') {
+      if(u.pathname==='/.well-known/apple-app-site-association')return associatedDomains(req,env,ctx);
+      if (u.pathname==='/family/invite' || u.pathname.startsWith('/family/invite/')) {
+        if(!/^\/family\/invite(?:\/[a-f0-9]{64})?$/.test(u.pathname))return json({ok:false},404);
+        try {
+          // Only the validated path is passed on. Cookies and credentials never accompany a browser handoff.
+          const internal = new URL('https://'+host+u.pathname);
+          if (u.pathname==='/family/invite') internal.search=u.search;
+          return await native(env,ctx).fetch(new Request(internal));
+        } catch {return json({ok:false,error:'FAMILY_UNAVAILABLE'},503)}
+      }
+    }
+    if(!mobile(req,u)){
+      if(u.pathname==='/api/package/family/invitations' || req.headers.has('X-Family-Session'))return json({ok:false},404);
+      return common.fetch(req,env,ctx);
+    }
     try {
       const result=await native(env,ctx).fetch(req);
       const headers=new Headers(result.headers);

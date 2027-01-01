@@ -81,8 +81,8 @@ INSERT INTO bookings(id,access_token_hash,status,created_at,updated_at,lang,plan
                 req('POST',recovery,400,{'bookingNumber':'x','verificationToken':proof2,'channel':'email'})
                 aasa,_=req('GET','/.well-known/apple-app-site-association',200)
                 components=aasa['applinks']['details'][0]['components']
-                assert len(components)==8 and {v['/'] for v in components}=={'/connect','/api/offers','/offer/*','/flights/package/*','/booking/*','/h/*','/hotel/*'}
-                assert components[1].get('exclude') is True and components[1].get('?')=={'preview':'1'}
+                assert len(components)==10 and {v['/'] for v in components}=={'/family/invite/*','/family/invite','/connect','/api/offers','/offer/*','/flights/package/*','/booking/*','/h/*','/hotel/*'}
+                assert components[3].get('exclude') is True and components[3].get('?')=={'preview':'1'}
                 logo,headers=req('GET','/api/package/email-brand/logo.png',200,raw=True);assert logo[:8]==b'\x89PNG\r\n\x1a\n' and headers.get('Content-Type',headers.get('content-type'))=='image/png'
                 page,_=req('GET','/h/test%22token',200,raw=True);assert b'iumrahapp://hotel/test%22token' in page
                 page,_=req('GET','/booking/'+booking,200,raw=True);assert primary.encode() not in page and b'iumrah://widget/booking/' in page

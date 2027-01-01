@@ -1,5 +1,6 @@
 //! Deterministic selection and stay planning, not a booking authority.
 pub mod booking_share;
+pub mod family_projection;
 pub mod guest;
 pub mod checkout;
 use chrono::{DateTime,Days,Duration,FixedOffset,NaiveDate,Timelike};

@@ -35,6 +35,9 @@ fn allowed(verb: &str, path: &str) -> bool {
     if path.starts_with("/api/admin/") || path.contains("//") || path.contains("..") {
         return false;
     }
+    if crate::family_http::handles(path) {
+        return if path == crate::family_http::API { verb == "POST" } else { verb == "GET" };
+    }
     if crate::client_integrations_http::is_path(path)
         || crate::booking_checkout_http::is_path(path)
         || crate::client_care_http::is_path(path)
@@ -170,25 +173,28 @@ pub async fn schedule(event: &ScheduledEvent, env: &Env) {
     }
     match value(env, "KEPLER_CLIENT_SCHEDULER").as_str() {
         // On the shared host the original cron owns the common queues. Poll
-        // only the two sources of work produced exclusively by this client.
+        // only the work produced exclusively by this client.
         "ios-only-v1" => {
-            let (receipts, media) = futures_util::join!(
+            let (receipts, media, family) = futures_util::join!(
                 crate::client_delivery::ios_receipts(env),
-                crate::hotel_account_delete::drain(env)
+                crate::hotel_account_delete::drain(env),
+                crate::family_http::expire(env)
             );
             if receipts.is_err() { worker::console_error!("iOS receipt delivery failed"); }
             if media.is_err() { worker::console_error!("iOS media cleanup failed"); }
+            if family.is_err() { worker::console_error!("iOS family retention failed"); }
             return;
         }
         "rust-v1" => {}
         _ => return,
     }
-    let (notices, telegram, flights, report, media) = futures_util::join!(
+    let (notices, telegram, flights, report, media, family) = futures_util::join!(
         crate::client_delivery::tick(env),
         crate::client_integrations_http::tick(env),
         crate::flight_retention::live_tick(event, env),
         crate::hotel_report::tick(event, env),
-        crate::hotel_account_delete::drain(env)
+        crate::hotel_account_delete::drain(env),
+        crate::family_http::expire(env)
     );
     for (name, result) in [
         ("delivery", notices),
@@ -196,6 +202,7 @@ pub async fn schedule(event: &ScheduledEvent, env: &Env) {
         ("flight", flights),
         ("report", report),
         ("media", media),
+        ("family", family),
     ] {
         if result.is_err() {
             worker::console_error!("customer scheduled job failed: {}", name);

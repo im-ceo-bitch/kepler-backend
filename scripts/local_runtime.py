@@ -87,10 +87,14 @@ def local_worker(root, config, state, env, port, log_path, timeout=120, *, clien
         probe, expected = "/__kepler/customer/health", {"scope": "rust-client", "ok": True, "schema": True}
     stage = int((root / 'STAGE').read_text().strip())
     revision = os.environ.get('GITHUB_SHA', 'local')
+    # Parallel local Worker tests must not contend for the default inspector.
+    inspector = free_port()
+    while inspector == port:
+        inspector = free_port()
     with log_path.open('w') as log:
         proc = subprocess.Popen([
             'wrangler', 'dev', '--local', '--ip', '127.0.0.1', '--port', str(port),
-            '--persist-to', str(state), '--config', str(config),
+            '--inspector-port', str(inspector), '--persist-to', str(state), '--config', str(config),
         ], cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             deadline = time.monotonic() + timeout

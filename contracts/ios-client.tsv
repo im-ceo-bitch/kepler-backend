@@ -100,6 +100,7 @@ POST	/api/package/client/account/security/register	IumrahAccountService.swift:34
 DELETE	/api/package/client/account/security/sessions/{id}	IumrahAccountService.swift:421	rust	Identity	src/security_http.rs	Обработчик Rust в отдельном окружении клиента.
 GET	/api/package/client/account/wallet-pass	IumrahAccountService.swift:349	integration	iOS+Identity	src/client_wallet_http.rs	Требует проверки с учётными данными соответствующего сервиса.
 POST	/api/package/estimate	RemotePackageEngineClient.swift:9	rust	iOS+Hotel	src/client_package_http.rs	Предварительная оценка без фиксации цены.
+POST	/api/package/family/invitations	FamilyAccessService.swift:31	rust	iOS+Identity	src/family_http.rs	Семейные приглашения и доступ наблюдателя только для чтения.
 GET	/api/package/family/circle	IumrahFamilyService.swift:27	ios_off	—	—	Отключено IumrahClientReleasePolicy. Обработчик в этом Rust Worker не найден.
 POST	/api/package/family/circle	IumrahFamilyService.swift:27	ios_off	—	—	Отключено IumrahClientReleasePolicy. Обработчик в этом Rust Worker не найден.
 GET	/api/package/flights/data	AviasalesFlightDiscoveryService.swift:150,AviasalesFlightDiscoveryService.swift:167	integration	Flight	src/aviasales_http.rs	Требует проверки с учётными данными соответствующего сервиса.
