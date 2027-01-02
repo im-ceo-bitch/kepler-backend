@@ -6,6 +6,13 @@ pub(super) async fn sweep(db: &D1Database, now: i64) -> Result<()> {
     // These jobs only reclaim storage. Reads and conditional writes check their
     // own deadlines, including when clients arrive midway through a time bucket.
     db.batch(vec![
+        stmt(db,"DELETE FROM family_rooms_v7 WHERE until_ms<=?1",&[n(now)])?,
+        stmt(db,"DELETE FROM family_codes_v7 WHERE expires_ms<=?1",&[n(now-DAY)])?,
+        stmt(db,"DELETE FROM family_peers_v7 WHERE expires_ms<=?1",&[n(now)])?,
+        stmt(db,"DELETE FROM family_requests_v7 WHERE expires_ms<=?1",&[n(now)])?,
+        stmt(db,"DELETE FROM family_streams_v7 WHERE until_ms<=?1",&[n(now)])?,
+        stmt(db,"DELETE FROM family_stops_v7 WHERE expires_ms<=?1",&[n(now)])?,
+        stmt(db,"DELETE FROM family_signals_v7 WHERE expires_ms<=?1",&[n(now)])?,
         stmt(db,"DELETE FROM family_limits_v2 WHERE until_ms<=?1",&[n(now)])?,
         stmt(db,"UPDATE family_invitations_v2 SET state='expired',verification=NULL,changed_ms=?1
             WHERE (state IN ('issued','pending') AND expires_ms<=?1) OR

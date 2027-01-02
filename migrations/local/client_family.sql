@@ -312,3 +312,180 @@ WHEN NEW.kind<>'clear' BEGIN
   UPDATE family_requests_v6 SET answered=1
     WHERE invitation_id=NEW.invitation_id AND revision=NEW.revision AND kind='checkIn' AND at_ms<=NEW.at_ms;
 END;
+
+-- Block 07. A travelling companion is a separate relationship. These rows
+-- confer no observer grants, no booking ownership and no passenger access.
+CREATE TABLE IF NOT EXISTS family_rooms_v7 (
+  id TEXT PRIMARY KEY,
+  booking_id TEXT NOT NULL UNIQUE REFERENCES pilgrim_trips(booking_id) ON DELETE CASCADE,
+  owner_id INTEGER NOT NULL REFERENCES pilgrims(id) ON DELETE CASCADE,
+  until_ms INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS family_rooms_end_v7 ON family_rooms_v7(until_ms);
+CREATE TABLE IF NOT EXISTS family_members_v7 (
+  id TEXT PRIMARY KEY,
+  room_id TEXT NOT NULL REFERENCES family_rooms_v7(id) ON DELETE CASCADE,
+  principal TEXT NOT NULL REFERENCES family_observers_v2(id) ON DELETE CASCADE,
+  name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 40),
+  joined_ms INTEGER NOT NULL,
+  sound INTEGER NOT NULL DEFAULT 0 CHECK(sound IN (0,1)),
+  UNIQUE(room_id,principal)
+);
+CREATE INDEX IF NOT EXISTS family_members_by_person_v7 ON family_members_v7(principal);
+CREATE TABLE IF NOT EXISTS family_codes_v7 (
+  code_hash TEXT PRIMARY KEY,
+  room_id TEXT NOT NULL REFERENCES family_rooms_v7(id) ON DELETE CASCADE,
+  expires_ms INTEGER NOT NULL,
+  -- A consumed ticket is never made valid by a member leaving or being removed.
+  claimed_by TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS family_one_code_v7 ON family_codes_v7(room_id) WHERE claimed_by IS NULL;
+CREATE INDEX IF NOT EXISTS family_codes_end_v7 ON family_codes_v7(expires_ms);
+CREATE TABLE IF NOT EXISTS family_meetings_v7 (
+  room_id TEXT PRIMARY KEY REFERENCES family_rooms_v7(id) ON DELETE CASCADE,
+  author TEXT NOT NULL REFERENCES family_members_v7(id) ON DELETE CASCADE,
+  latitude REAL NOT NULL CHECK(latitude BETWEEN -90 AND 90),
+  longitude REAL NOT NULL CHECK(longitude BETWEEN -180 AND 180),
+  label TEXT NOT NULL CHECK(length(label) BETWEEN 1 AND 40),
+  at_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS family_signals_v7 (
+  member TEXT PRIMARY KEY REFERENCES family_members_v7(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK(kind IN ('help','ok','arrived','going')),
+  at_ms INTEGER NOT NULL,
+  expires_ms INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS family_signals_end_v7 ON family_signals_v7(expires_ms);
+-- Each stream is owned by one member. Only the selected member IDs can
+-- receive it. Rejoining with a new identity never inherits prior consent.
+CREATE TABLE IF NOT EXISTS family_streams_v7 (
+  member TEXT PRIMARY KEY REFERENCES family_members_v7(id) ON DELETE CASCADE,
+  key_hash TEXT NOT NULL UNIQUE,
+  started_ms INTEGER NOT NULL,
+  until_ms INTEGER NOT NULL CHECK(until_ms>started_ms AND until_ms<=started_ms+86400000)
+);
+CREATE INDEX IF NOT EXISTS family_streams_end_v7 ON family_streams_v7(until_ms);
+CREATE TABLE IF NOT EXISTS family_audience_v7 (
+  member TEXT NOT NULL REFERENCES family_streams_v7(member) ON DELETE CASCADE,
+  target TEXT NOT NULL REFERENCES family_members_v7(id) ON DELETE CASCADE,
+  PRIMARY KEY(member,target),
+  CHECK(member<>target)
+);
+CREATE INDEX IF NOT EXISTS family_audience_target_v7 ON family_audience_v7(target);
+CREATE TABLE IF NOT EXISTS family_points_v7 (
+  member TEXT PRIMARY KEY REFERENCES family_streams_v7(member) ON DELETE CASCADE,
+  latitude REAL NOT NULL CHECK(latitude BETWEEN -90 AND 90),
+  longitude REAL NOT NULL CHECK(longitude BETWEEN -180 AND 180),
+  accuracy_m REAL NOT NULL CHECK(accuracy_m BETWEEN 0 AND 100000),
+  measured_ms INTEGER NOT NULL,
+  battery INTEGER CHECK(battery BETWEEN 0 AND 100)
+);
+CREATE TABLE IF NOT EXISTS family_stops_v7 (
+  key_hash TEXT PRIMARY KEY, expires_ms INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS family_stops_end_v7 ON family_stops_v7(expires_ms);
+CREATE TRIGGER IF NOT EXISTS family_stop_v7 AFTER DELETE ON family_streams_v7 BEGIN
+  INSERT OR IGNORE INTO family_stops_v7(key_hash,expires_ms) VALUES(OLD.key_hash,OLD.until_ms+86400000);
+END;
+CREATE TRIGGER IF NOT EXISTS family_drop_target_v7 AFTER DELETE ON family_audience_v7
+WHEN NOT EXISTS (SELECT 1 FROM family_audience_v7 WHERE member=OLD.member) BEGIN
+  DELETE FROM family_streams_v7 WHERE member=OLD.member;
+END;
+CREATE TABLE IF NOT EXISTS family_requests_v7 (
+  sender TEXT NOT NULL REFERENCES family_members_v7(id) ON DELETE CASCADE,
+  target TEXT NOT NULL REFERENCES family_members_v7(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK(kind IN ('sound','nearby')),
+  at_ms INTEGER NOT NULL,
+  expires_ms INTEGER NOT NULL,
+  dismissed INTEGER NOT NULL DEFAULT 0 CHECK(dismissed IN (0,1)),
+  peer_hash TEXT,
+  PRIMARY KEY (sender,target,kind), CHECK(sender<>target)
+);
+CREATE INDEX IF NOT EXISTS family_requests_end_v7 ON family_requests_v7(expires_ms);
+CREATE INDEX IF NOT EXISTS family_requests_target_v7 ON family_requests_v7(target,kind,at_ms);
+CREATE TABLE IF NOT EXISTS family_peers_v7 (
+  sender TEXT PRIMARY KEY REFERENCES family_members_v7(id) ON DELETE CASCADE,
+  target TEXT NOT NULL REFERENCES family_members_v7(id) ON DELETE CASCADE,
+  payload TEXT NOT NULL CHECK(length(payload) BETWEEN 4 AND 12000),
+  expires_ms INTEGER NOT NULL, CHECK(sender<>target)
+);
+CREATE INDEX IF NOT EXISTS family_peers_end_v7 ON family_peers_v7(expires_ms);
+CREATE INDEX IF NOT EXISTS family_peers_target_v7 ON family_peers_v7(target);
+CREATE TRIGGER IF NOT EXISTS family_no_sound_v7 AFTER UPDATE OF sound ON family_members_v7
+WHEN NEW.sound=0 BEGIN
+  DELETE FROM family_requests_v7 WHERE kind='sound' AND target=NEW.id;
+END;
+CREATE TRIGGER IF NOT EXISTS family_room_change_v7 AFTER UPDATE OF status,completed_at,pilgrim_id ON pilgrim_trips
+WHEN OLD.pilgrim_id<>NEW.pilgrim_id OR NEW.status NOT IN ('booking_confirmed','ready_to_travel','in_trip') OR NEW.completed_at IS NOT NULL BEGIN
+  DELETE FROM family_rooms_v7 WHERE booking_id=OLD.booking_id;
+END;
+CREATE TRIGGER IF NOT EXISTS family_room_removed_v7 AFTER INSERT ON booking_tombstones BEGIN
+  DELETE FROM family_rooms_v7 WHERE booking_id=NEW.booking_id;
+END;
+-- A guest who signs in may already belong to some of the same rooms.
+-- Keep the existing membership in a collision. Never combine consent.
+CREATE TRIGGER IF NOT EXISTS family_device_upgrade_v7
+BEFORE UPDATE OF observer_id,upgraded_ms ON family_devices_v2
+WHEN OLD.upgraded_ms IS NULL AND NEW.upgraded_ms IS NOT NULL BEGIN
+  DELETE FROM family_streams_v7 WHERE member IN (SELECT id FROM family_members_v7 WHERE principal=OLD.observer_id);
+  DELETE FROM family_peers_v7 WHERE sender IN (SELECT id FROM family_members_v7 WHERE principal=OLD.observer_id)
+    OR target IN (SELECT id FROM family_members_v7 WHERE principal=OLD.observer_id);
+  DELETE FROM family_members_v7 WHERE principal=OLD.observer_id AND OLD.observer_id<>NEW.observer_id
+    AND room_id IN (SELECT room_id FROM family_members_v7 WHERE principal=NEW.observer_id);
+  UPDATE family_members_v7 SET principal=NEW.observer_id WHERE principal=OLD.observer_id;
+END;
+
+-- Block 08. A monotonic revision survives device logout, delayed registration
+-- and token rotation. Only the digest of a random per-install secret is stored.
+CREATE TABLE IF NOT EXISTS family_push_versions_v8 (
+  installation TEXT PRIMARY KEY,
+  revision INTEGER NOT NULL CHECK(revision>0),
+  write_nonce TEXT NOT NULL,
+  changed_ms INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS family_push_expire_v8 ON family_push_versions_v8(changed_ms);
+CREATE TABLE IF NOT EXISTS family_push_devices_v8 (
+  installation TEXT PRIMARY KEY REFERENCES family_push_versions_v8(installation) ON DELETE CASCADE,
+  principal TEXT NOT NULL REFERENCES family_observers_v2(id) ON DELETE CASCADE,
+  account_hash TEXT REFERENCES iumrah_account_sessions(token_hash) ON DELETE CASCADE,
+  guest_hash TEXT REFERENCES family_devices_v2(token_hash) ON DELETE CASCADE,
+  device_token TEXT NOT NULL UNIQUE,
+  environment TEXT NOT NULL CHECK(environment IN ('development','production')),
+  locale TEXT NOT NULL,
+  CHECK((account_hash IS NULL)<>(guest_hash IS NULL))
+);
+CREATE INDEX IF NOT EXISTS family_push_actor_v8 ON family_push_devices_v8(principal);
+CREATE INDEX IF NOT EXISTS family_push_account_v8 ON family_push_devices_v8(account_hash);
+CREATE INDEX IF NOT EXISTS family_push_guest_v8 ON family_push_devices_v8(guest_hash);
+CREATE TRIGGER IF NOT EXISTS family_guest_end_v8
+AFTER UPDATE OF observer_id,upgraded_ms ON family_devices_v2
+WHEN NEW.upgraded_ms IS NOT NULL OR NEW.observer_id<>OLD.observer_id BEGIN
+  DELETE FROM family_push_devices_v8 WHERE guest_hash=OLD.token_hash;
+END;
+CREATE TRIGGER IF NOT EXISTS family_session_end_v8
+AFTER UPDATE OF revoked_at,pilgrim_id ON iumrah_account_sessions
+WHEN NEW.revoked_at IS NOT NULL OR NEW.pilgrim_id<>OLD.pilgrim_id BEGIN
+  DELETE FROM family_push_devices_v8 WHERE account_hash=OLD.token_hash;
+END;
+
+-- Per-recipient, per-installation opaque receipts. Source changes, actor
+-- switches and session revocations can invalidate even already claimed rows.
+CREATE TABLE IF NOT EXISTS family_push_outbox_v8 (
+  event_id TEXT PRIMARY KEY,
+  installation TEXT NOT NULL REFERENCES family_push_devices_v8(installation) ON DELETE CASCADE,
+  sender TEXT NOT NULL REFERENCES family_members_v7(id) ON DELETE CASCADE,
+  target TEXT NOT NULL REFERENCES family_members_v7(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK(kind IN ('askSound','askNearby','meeting','help')),
+  at_ms INTEGER NOT NULL,
+  expires_ms INTEGER NOT NULL,
+  state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','sent','failed')),
+  next_ms INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  lease TEXT,
+  CHECK(sender<>target AND expires_ms>at_ms),
+  UNIQUE(installation,sender,target,kind,at_ms)
+);
+CREATE INDEX IF NOT EXISTS family_push_ready_v8 ON family_push_outbox_v8(state,next_ms);
+CREATE INDEX IF NOT EXISTS family_push_end_v8 ON family_push_outbox_v8(expires_ms);
+CREATE INDEX IF NOT EXISTS family_push_sender_v8 ON family_push_outbox_v8(sender);
+CREATE INDEX IF NOT EXISTS family_push_target_v8 ON family_push_outbox_v8(target);

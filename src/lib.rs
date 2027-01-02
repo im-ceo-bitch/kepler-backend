@@ -309,7 +309,7 @@ mod edge {
             return Ok(blocked);
         }
         if super::family_http::handles(&path) {
-            return super::family_http::dispatch(req, &env).await;
+            return super::family_http::dispatch(req, &env, &_ctx).await;
         }
         if super::sale_delivery::handles(&path) {
             return super::sale_delivery::serve(req,&env).await;

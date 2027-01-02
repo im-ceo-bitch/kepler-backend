@@ -1,6 +1,6 @@
-//! One capability domain for read-only family viewing. No booking token, raw
-//! invitation or session secret is returned. Only an explicitly authorized
-//! recipient may read the sender’s verified contact for calling or messaging.
+//! Separate authorization domains for family observation and trip companions.
+//! Both reuse the same installation and account lifecycle. Room membership
+//! confers no observational rights, access to booking details or contacts.
 use crate::client_booking_http::{fail, field, s};
 use kepler_identity::{
     bearer,
@@ -18,6 +18,7 @@ mod places;
 mod policy;
 mod presentation;
 mod projection;
+mod together;
 use presentation::{item, listing, lookup, trip};
 
 pub const API: &str = "/api/package/family/invitations";
@@ -71,23 +72,30 @@ struct Context {
     now: i64,
     account: i64,
     device: String,
+    account_hash: String,
     // Empty for a first-time viewer without an existing family record.
     observer: String,
 }
 // Scheduled retention complements request-time cleanup. Reads independently
 // enforce expiry, even when the scheduled job is delayed or disabled.
 pub async fn expire(env: &Env) -> Result<()> {
-    mutations::sweep(&env.d1("HOTELS_DB")?, js_sys::Date::now() as i64).await
+    let db = env.d1("HOTELS_DB")?;
+    let now = js_sys::Date::now() as i64;
+    let (retention, delivery) = futures_util::join!(
+        mutations::sweep(&db, now),
+        together::push::scheduled(env, &db, now)
+    );
+    retention.and(delivery)
 }
 
 pub fn handles(path: &str) -> bool {
     path == API || path == PAGE || path.strip_prefix("/family/invite/").is_some_and(code)
 }
-pub async fn dispatch(req: Request, env: &Env) -> Result<Response> {
+pub async fn dispatch(req: Request, env: &Env, execution: &worker::Context) -> Result<Response> {
     if !crate::client_runtime::identity(env) {
         return fail(503, "FAMILY_UNAVAILABLE");
     }
-    let mut r = match inner(req, env).await {
+    let mut r = match inner(req, env, execution).await {
         Ok(x) => x,
         Err(_) => fail(503, "FAMILY_UNAVAILABLE")?,
     };
@@ -98,7 +106,7 @@ pub async fn dispatch(req: Request, env: &Env) -> Result<Response> {
     h.set("x-robots-tag", "noindex, nofollow, noarchive")?;
     Ok(r)
 }
-async fn inner(mut req: Request, env: &Env) -> Result<Response> {
+async fn inner(mut req: Request, env: &Env, execution: &worker::Context) -> Result<Response> {
     let path = req.path();
     if path != API {
         return presentation::landing(&req);
@@ -120,21 +128,28 @@ async fn inner(mut req: Request, env: &Env) -> Result<Response> {
     if req
         .headers()
         .get("content-length")?
-        .is_some_and(|x| x.parse::<usize>().unwrap_or(usize::MAX) > 4096)
+        .is_some_and(|x| x.parse::<usize>().unwrap_or(usize::MAX) > 16384)
     {
         return fail(413, BAD);
     }
     let bytes = req.bytes().await?;
-    if bytes.len() > 4096 {
+    if bytes.len() > 16384 {
         return fail(413, BAD);
     }
     let Ok(body) = serde_json::from_slice::<Value>(&bytes) else {
         return fail(400, BAD);
     };
     let action = field(&body, "action");
+    // Only a proximity handshake may need more than the original 4 KiB.
+    if bytes.len() > 4096
+        && !(action == "together" && matches!(field(&body, "op"), "peer" | "endPeer" | "askNearby"))
+    {
+        return fail(413, BAD);
+    }
     if !matches!(
         action,
-        "list"
+        "together"
+            | "list"
             | "preview"
             | "accept"
             | "decline"
@@ -164,12 +179,14 @@ async fn inner(mut req: Request, env: &Env) -> Result<Response> {
         .to_iso_string()
         .as_string()
         .ok_or_else(error)?;
+    let mut account_hash = String::new();
     let account = if let Some(header) = req.headers().get("authorization")? {
         let Some(token) = bearer(&header) else {
             return fail(401, "ACCOUNT_REQUIRED");
         };
+        account_hash = sha256_hex(token);
         let Some(user) = crate::storage::Storage::new(env)
-            .account(&sha256_hex(token), &iso)
+            .account(&account_hash, &iso)
             .await?
         else {
             return fail(401, "ACCOUNT_REQUIRED");
@@ -192,6 +209,13 @@ async fn inner(mut req: Request, env: &Env) -> Result<Response> {
     }
     let ip = req.headers().get("cf-connecting-ip")?.unwrap_or_default();
     let bucket = match action {
+        "together" => match field(&body, "op") {
+            "list" | "peer" | "status" | "resolve" => "together-read",
+            "push" if body["enabled"].as_bool() == Some(false) => "together-stop",
+            "issue" => "issue",
+            "stop" | "endPeer" | "leave" | "remove" => "together-stop",
+            _ => "together-write",
+        },
         "list" | "history" => "read",
         // A busy multi-recipient publisher must always be able to stop.
         "issue" | "position" | "startLocation" | "stopLocation" => action,
@@ -201,7 +225,17 @@ async fn inner(mut req: Request, env: &Env) -> Result<Response> {
         "quota",
         &format!(
             "{bucket}:{account}:{}",
-            if account == 0 { ip.as_str() } else { "" }
+            if action == "together"
+                && account == 0
+                && !device.is_empty()
+                && matches!(bucket, "together-read" | "together-stop")
+            {
+                &device
+            } else if account == 0 {
+                ip.as_str()
+            } else {
+                ""
+            }
         ),
     );
     let rate=one(&db,"INSERT INTO family_limits_v2(subject,until_ms,attempts) VALUES(?1,?2+60000,1)
@@ -211,7 +245,8 @@ async fn inner(mut req: Request, env: &Env) -> Result<Response> {
     if attempts
         > match bucket {
             "issue" => 15,
-            "read" => 240,
+            "read" | "together-read" | "together-stop" => 240,
+            "together-write" => 120,
             "position" | "startLocation" | "stopLocation" if account > 0 => 300,
             _ => 60,
         }
@@ -247,12 +282,22 @@ async fn inner(mut req: Request, env: &Env) -> Result<Response> {
         now,
         account,
         device,
+        account_hash,
         observer,
     };
     if matches!(action, "issue" | "accept") && body["adult"].as_bool() != Some(true) {
         return fail(403, "AGE_REQUIRED");
     }
     match action {
+        "together" => {
+            let result = together::dispatch(&ctx, &body).await;
+            if result.as_ref().is_ok_and(|r| r.status_code() == 200)
+                && (field(&body, "op") != "list" || attempts == 1)
+            {
+                together::push::wake(env, execution, &body, &ctx.observer);
+            }
+            result
+        }
         "list" => listing(&ctx).await,
         "ask" | "acknowledge" | "startLocation" | "stopLocation" => {
             locator::dispatch(&ctx, &body).await

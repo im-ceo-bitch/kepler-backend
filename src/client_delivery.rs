@@ -395,3 +395,36 @@ pub fn normal_token(raw: &str) -> Option<String> {
         None
     }
 }
+
+mod family;
+
+/// All dispatch gates, including fixture isolation, apply to Family too.
+/// The scheduler can retry transient failures only until the event expires.
+pub(crate) async fn deliver_family(
+    env: &Env,
+    device: &Value,
+    event: &str,
+    kind: &str,
+    expires_ms: i64,
+) -> (&'static str, bool) {
+    let Some(data) = family::message(f(device, "locale"), event, kind) else {
+        return ("failed", false);
+    };
+    let token = f(device, "device_token");
+    if !provider::apple(token)
+        || !matches!(f(device, "environment"), "development" | "production")
+    {
+        return ("failed", false);
+    }
+    if !provider::configured(env, token) {
+        return ("pending", false);
+    }
+    let Ok(db) = env.d1("HOTELS_DB") else {
+        return ("pending", false);
+    };
+    let result = provider::PushSession::default()
+        .send_apple(env, &db, device, event, data, sound::PILGRIM_TOPIC, Some(expires_ms))
+        .await
+        .unwrap_or_else(provider::Delivery::pending);
+    (result.state, result.disable)
+}

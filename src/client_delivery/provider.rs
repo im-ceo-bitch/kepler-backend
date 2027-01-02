@@ -176,9 +176,55 @@ async fn google(env: &Env) -> Option<(String, String)> {
     Some((project.into(), token.into()))
 }
 
+// Short-lived, isolate-local provider credentials. A burst of recipients
+// shares one JWT, including concurrent signers. Never hold a borrow across
+// await and never retain the private key, device token or event here.
+struct AppleBearer {
+    scope: String,
+    issued: i64,
+    value: String,
+}
+thread_local! {
+    static APPLE_BEARER: std::cell::RefCell<Option<AppleBearer>> = const { std::cell::RefCell::new(None) };
+}
+async fn apple_bearer(env: &Env, iat: i64) -> Option<String> {
+    let team = setting(env, "APPLE_TEAM_ID");
+    let key_id = setting(env, "APNS_KEY_ID");
+    let key = setting(env, "APNS_PRIVATE_KEY");
+    let scope = format!("{team}:{key_id}:{}", sha256_hex(&key));
+    let cached = || {
+        APPLE_BEARER.with(|cell| {
+            cell.borrow()
+                .as_ref()
+                .filter(|entry| entry.scope == scope && (0..2700).contains(&(iat - entry.issued)))
+                .map(|entry| entry.value.clone())
+        })
+    };
+    if let Some(value) = cached() {
+        return Some(value);
+    }
+    let value = jwt(
+        &key,
+        &json!({"alg":"ES256","kid":key_id}),
+        &json!({"iss":team,"iat":iat}),
+        true,
+    )
+    .await?;
+    if let Some(existing) = cached() {
+        return Some(existing);
+    }
+    APPLE_BEARER.with(|cell| {
+        *cell.borrow_mut() = Some(AppleBearer {
+            scope,
+            issued: iat,
+            value: value.clone(),
+        });
+    });
+    Some(value)
+}
+
 #[derive(Default)]
 pub(super) struct PushSession {
-    apple_jwt: Option<String>,
     google: Option<(String, String)>,
 }
 pub(super) struct Delivery {
@@ -256,44 +302,11 @@ impl PushSession {
         }
         data["eventID"] = json!(event);
         if apple(token) {
-            let env = f(device, "environment");
-            let host = if env == "development" {
-                "api.sandbox.push.apple.com"
-            } else {
-                "api.push.apple.com"
-            };
-            let sounds = sound::d1::load(&out.hotels, std::slice::from_ref(device)).await;
-            let sound = sound::d1::sound_for(&sounds, token, topic, env);
-            let iat = now().ok()?.timestamp();
-            if self.apple_jwt.is_none() {
-                self.apple_jwt = Some(
-                    jwt(
-                        &setting(out.env, "APNS_PRIVATE_KEY"),
-                        &json!({"alg":"ES256","kid":setting(out.env,"APNS_KEY_ID")}),
-                        &json!({"iss":setting(out.env,"APPLE_TEAM_ID"),"iat":iat}),
-                        true,
-                    )
-                    .await?,
-                );
-            }
             let thread = data["bookingID"].as_str().unwrap_or("iumrah");
-            data["aps"] = json!({"alert":copy,"sound":sound,"thread-id":thread});
-            let auth = format!("bearer {}", self.apple_jwt.as_deref()?);
-            let expiration = (iat + 3600).to_string();
-            let headers = [
-                ("authorization", auth.as_str()),
-                ("apns-topic", topic),
-                ("apns-priority", "10"),
-                ("apns-push-type", "alert"),
-                ("apns-collapse-id", event),
-                ("apns-id", event),
-                ("apns-expiration", expiration.as_str()),
-            ];
-            let response = send(&format!("https://{host}/3/device/{token}"), &headers, &data).await;
-            if response.0 == 403 {
-                self.apple_jwt = None;
-            }
-            return Some(Delivery::parse(response, true));
+            data["aps"] = json!({"alert":copy,"thread-id":thread});
+            return self
+                .send_apple(out.env, &out.hotels, device, event, data, topic, None)
+                .await;
         }
         let payload = json!({"message":{"token":token,"notification":copy,"data":data,"android":{"priority":"HIGH","ttl":"3600s","notification":{"channel_id":"iumrah_trip_updates","icon":"ic_stat_iumrah_notification","sound":"default"}}}});
         for round in 0..2 {
@@ -314,5 +327,63 @@ impl PushSession {
             return Some(Delivery::parse(response, false));
         }
         None
+    }
+
+    pub(super) async fn send_apple(
+        &mut self,
+        worker: &Env,
+        db: &Db,
+        device: &Value,
+        event: &str,
+        mut data: Value,
+        topic: &str,
+        expires_ms: Option<i64>,
+    ) -> Option<Delivery> {
+        let token = f(device, "device_token");
+        let env = f(device, "environment");
+        let host = if env == "development" {
+            "api.sandbox.push.apple.com"
+        } else {
+            "api.push.apple.com"
+        };
+        let sounds = sound::d1::load(db, std::slice::from_ref(device)).await;
+        let sound = sound::d1::sound_for(&sounds, token, topic, env);
+        let iat = now().ok()?.timestamp();
+        let bearer = apple_bearer(worker, iat).await?;
+        data["aps"]["sound"] = json!(sound);
+        let auth = format!("bearer {bearer}");
+        let expiration = match expires_ms {
+            None => iat + 3600,
+            Some(ms) => match family::deadline(now().ok()?.timestamp(), ms) {
+                Some(value) => value,
+                None => {
+                    return Some(Delivery {
+                        state: "failed",
+                        error: "EXPIRED".into(),
+                        disable: false,
+                    })
+                }
+            },
+        }
+        .to_string();
+        let headers = [
+            ("authorization", auth.as_str()),
+            ("apns-topic", topic),
+            ("apns-priority", "10"),
+            ("apns-push-type", "alert"),
+            ("apns-collapse-id", event),
+            ("apns-id", event),
+            ("apns-expiration", expiration.as_str()),
+        ];
+        let response = send(&format!("https://{host}/3/device/{token}"), &headers, &data).await;
+        if response.0 == 403 {
+            APPLE_BEARER.with(|cell| {
+                let mut cached = cell.borrow_mut();
+                if cached.as_ref().is_some_and(|entry| entry.value == bearer) {
+                    *cached = None;
+                }
+            });
+        }
+        Some(Delivery::parse(response, true))
     }
 }
