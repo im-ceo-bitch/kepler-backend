@@ -9,7 +9,7 @@ initSync({module:readFileSync(new URL('../gateway/pkg/kepler_ai_gateway_bg.wasm'
 const capabilities={v:1,render:1,controls:1}
 const kinds=['review','edit','trips','care']
 const languages=['ru','en','uz','uz-cyrl','ar','tr','id','ms']
-const call=kind=>({type:'function_call',id:'fc',call_id:'call_123',name:'suggest_action',
+const call=kind=>({type:'function_call',namespace:'iumrah',id:'fc',call_id:'call_123',name:'suggest_action',
   arguments:JSON.stringify({kind}),status:'completed'})
 const provider={model:'local-model',accessToken:'never-serialized',revision:42}
 const draftId=crypto.randomUUID()
@@ -75,8 +75,8 @@ test('exactly four local suggestions, one strict tool and a bounded localized ex
       const [req]=c.requests
       assert.equal(req.store,false)
       assert.equal(req.parallel_tool_calls,false)
-      assert.deepEqual(req.tools.map(x=>x.name),['search_hotels','plan_trip','suggest_action'])
-      const schema=req.tools.at(-1)
+      assert.deepEqual(req.tools[0].tools.map(x=>x.name),['search_hotels','plan_trip','suggest_action'])
+      const schema=req.tools[0].tools.at(-1)
       assert.equal(schema.strict,true)
       assert.deepEqual(schema.parameters,{type:'object',additionalProperties:false,
         required:['kind'],properties:{kind:{type:'string',enum:kinds}}})
@@ -103,13 +103,13 @@ test('legacy and unnegotiated clients cannot be shown or tricked into actions',a
     if(!travel) delete turn.travel
     const c=fixture(turn,[call('review')])
     await assert.rejects(c.execute,e=>e instanceof PilotError && e.code==='incomplete')
-    assert.equal(c.requests[0].tools.length,travel?2:1)
+    assert.equal(c.requests[0].tools[0].tools.length,travel?2:1)
     assert.deepEqual(c.frames.map(x=>x.type),['start'])
   }
   const summary=responseBody(provider.model,[],'en',true,capabilities)
   assert.equal(summary.tools,undefined)
   const manual=responseBody(provider.model,[],'en',false,{...capabilities,query:{}})
-  assert.ok(!manual.tools.some(t=>t.name==='suggest_action'))
+  assert.ok(!manual.tools[0].tools.some(t=>t.name==='suggest_action'))
 })
 
 test('foreign fields, unknown directions, malformed calls and ambiguous arguments never become actions',async()=>{

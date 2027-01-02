@@ -1,0 +1,24 @@
+workerd 2026-12-17
+v8 16.0.141.12
+v24.24.0
+PASS quote verification, idempotent prepare and denial before explicit confirmation
+PASS concurrent commit, replay, one event, one pilgrim, one trip, scoped reads and wrong proof
+D1: D1Error {
+    cause: JsValue(Error: temporary fault: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+    Error: temporary fault: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+        at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:192:24)
+        at async cloudflare-internal:d1-api:140:19),
+}
+PASS private contract for Madinah first, Makkah only, family, solo, standard and two-room stays
+PASS recovery after interrupted D1 projection, expiry controls, revoked reads, tombstones, eight locales, no delivery or charges
+PASS verified D1 selection, same quote on retry, no insertion before explicit consent, wrong device and amount denied
+PASS explicit cancel, stale revision, removing train -450 USD, changed rate, expired checkout all preserve zero bookings
+PASS sandbox Kepler writes 1 booking + 1 creation event + 1 trip, 4890 USD, concurrent taps, replay, recovery, list, status, audit
+PASS lost write acknowledgement restored, interrupted second draft requires explicit retry after lease, locale switch preserves quote
+PASS device revoked, pilot data isolated, no outbound calls or real payment
+PASS real local Kepler Wasm GET catalog, detail, guest, trip, flight, itinerary, wrong proof and revoked guest
+PASS simulated plan_trip → real Kepler test inventory and Rust pricing → same draft and whole-party budget correction
+PASS simulated suggest_action → opt-in Rust commands on Workerd, no draft or booking write
+PASS authenticated text-only speech bridge, strict opt-in and revision pin, same draft across channels, paused model and rejected audio
+PASS one atomic UTC allowance for owner verification, text, voice and tool follow-up, preserved on disconnect and leave
+PASS local workerd + D1, simulated Access/OIDC/provider, selected model, verify/resume, pairing, Madinah Rust card, tool summary, owner receipt, pause/revoke/leave

@@ -1,0 +1,23 @@
+workerd 2026-12-17
+v8 16.0.141.12
+v24.24.0
+PASS private Kepler inventory on disposable D1, blocked at every phone-facing origin
+PASS client-supplied travel price rejected before any run was created
+PASS rich v1, legacy fallback, private amounts absent, signed rounding, device/context/price revalidation
+PASS concurrent identical taps, lost acknowledgement, new request ID, incompatible second pick, one receipt
+PASS verified retry forks historical context, tampered historical context cannot fork
+PASS revision supersession, new train total, idempotency key collision, expired option
+PASS simultaneous competing options yield a single confirmed draft selection
+PASS manual travel with model off, priced offers, ordered stream, revoked access, no outbound calls
+PASS real local Kepler Wasm GET catalog, detail, guest, trip, flight, itinerary, wrong proof and revoked guest
+PASS voice disabled by default and Realtime never inferred
+PASS companion blocks synthetic document before provider authorization, without storing a run
+PASS internal scheduled acceptance probe, no secrets and no surviving device ["provider-disconnected","owner-forbidden","unpaired-forbidden","paired","replay-forbidden","model-off","ndjson","two-cards","detail","madinah","leave","revoked","cascade"]
+PASS device-authorized direct Kepler reads only, origin/method guard and revocation
+PASS local workerd + D1 + release Wasm: owner guard, pairing, schema, hotel stream, model off, leave
+PASS real local Kepler Wasm GET catalog, detail, guest, trip, flight, itinerary, wrong proof and revoked guest
+PASS simulated plan_trip → real Kepler test inventory and Rust pricing → same draft and whole-party budget correction
+PASS simulated suggest_action → opt-in Rust commands on Workerd, no draft or booking write
+PASS authenticated text-only speech bridge, strict opt-in and revision pin, same draft across channels, paused model and rejected audio
+PASS one atomic UTC allowance for owner verification, text, voice and tool follow-up, preserved on disconnect and leave
+PASS local workerd + D1, simulated Access/OIDC/provider, selected model, verify/resume, pairing, Madinah Rust card, tool summary, owner receipt, pause/revoke/leave

@@ -1,0 +1,4 @@
+PASS isolated worker without registration. Private methods and session denied
+PASS bundled isolated worker. Local OIDC, client_secret_basic, replay, owner session, no plan, mobile pairing, logout
+PASS SQLite + Wasm + simulated grant and SSE. Approval, test, enable, paired turn, pause, disconnect and revoke
+PASS owner-only mode: mobile closed, simulated plan, privacy guard, streaming, duplicate and concurrent requests blocked, stop

@@ -1,0 +1,57 @@
+{
+  "name": "kepler-ai-superadmin",
+  "main": "superadmin.mjs",
+  "compatibility_date": "2026-11-17",
+  "compatibility_flags": [
+    "fetch_redirect_error"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "keep_vars": true,
+  "triggers": {
+    "crons": [
+      "*/15 * * * *"
+    ]
+  },
+  "vars": {
+    "OWNER_ORIGIN": "https://superadmin.iumrah.app",
+    "OWNER_AUTH": "chatgpt-v1",
+    "PILOT_OWNER_ONLY": "1",
+    "PILOT_ORIGIN": "https://ai-pilot.iumrah.app",
+    "KEPLER_HOST": "kepler-pilot.iumrah.app",
+    "PILOT_BOOKING_MODE": "off",
+    "PILOT_VOICE_MODE": "off",
+    "PILOT_DAILY_MODEL_CALLS": "160"
+  },
+  "routes": [
+    {
+      "pattern": "superadmin.iumrah.app",
+      "custom_domain": true
+    }
+  ],
+  "services": [
+    {
+      "binding": "KEPLER",
+      "service": "kepler-ai-readonly"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PILOT_STORE",
+        "class_name": "PilotStore"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "pilot-v1",
+      "new_sqlite_classes": [
+        "PilotStore"
+      ]
+    }
+  ]
+}

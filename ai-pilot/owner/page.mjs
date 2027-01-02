@@ -1,9 +1,10 @@
+import {logo} from './brand.mjs'
 import { random } from './auth.mjs'
 
 // Isolated first-party console. Provider text and pairing codes are always inserted via textContent.
-export function renderConsole(headers) {
+export function renderConsole(headers,direct=false) {
   const nonce = random()
-  const csp = "default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+
+  const csp = "default-src 'none'; img-src data:; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+
     "'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
   return new Response(`<!doctype html>
 <html lang="ru"><head>
@@ -11,18 +12,18 @@ export function renderConsole(headers) {
 <title>Пилот · iumrah AI</title>
 <style nonce="${nonce}">
 *{box-sizing:border-box}
-:root{font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#152528;background:#f4f6f5;--muted:#556465;--ink:#142b2c;--green:#006555;--line:#dfe6e3}
+:root{font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#17171a;background:#f7f7f8;--muted:#606066;--ink:#111;--green:#006858;--line:#e4e4e7}
 body,h1,h2,h3,p{margin:0}
 [hidden]{display:none!important}
 body{min-height:100vh}
-header{border-bottom:1px solid var(--line)}
+header{background:white;border-bottom:1px solid var(--line)}
 .wrap{width:min(1080px,91%);margin:auto}
 .bar,.row,.actions,.brand{display:flex;align-items:center;gap:12px}
 .row,.bar{justify-content:space-between}
 .bar{min-height:78px}
 .brand{font-weight:650;letter-spacing:-.045em;font-size:22px;gap:9px}
 .access{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:14px}
-svg{display:block;flex:none}
+svg{display:block;flex:none}.brand span{padding-top:7px}.brand img{height:auto;display:block}.grid section{min-width:0}#redirect{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monospace;display:block;user-select:all;margin:8px 0}
 .intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:62px 0 30px}
 h1{font-size:clamp(30px,4.4vw,48px);line-height:1.06;letter-spacing:-.054em;font-weight:620}
 h2{font-size:23px;letter-spacing:-.04em;font-weight:610;line-height:1.2}
@@ -35,7 +36,12 @@ p{font-size:15px;color:var(--muted);margin-top:8px}
 .badge[data-on=true]{color:var(--green)}
 .badge[data-on=true]:before{background:#00876f;box-shadow:0 0 0 4px #ddf4ea}
 button,select,a{font:inherit}
-button,select{min-height:46px;border:1px solid transparent;background:var(--ink);color:white;padding:11px 19px;border-radius:13px;cursor:pointer;font-weight:550;font-size:15px;line-height:1.3;transition:background .16s,transform .16s}
+textarea{width:100%;resize:vertical;min-height:112px;font:inherit;color:inherit;padding:13px 15px;border-radius:16px;border:1px solid #cad5d0;margin-top:8px}
+textarea:focus-visible{outline:3px solid #009a7c;outline-offset:2px}
+#askBox{margin-top:20px}#askBox .actions{margin-top:12px}
+#answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.58;margin-top:16px}
+#questionStatus[data-error=true]{color:#8d3026}
+button,select{min-height:46px;border:1px solid transparent;background:var(--ink);color:white;padding:11px 19px;border-radius:32px;cursor:pointer;font-weight:550;font-size:15px;line-height:1.3;transition:background .16s,transform .16s}
 button:hover:enabled{background:#264143}
 button:active:enabled{transform:scale(.975)}
 button:disabled{opacity:.5;cursor:default}
@@ -79,11 +85,11 @@ dialog::backdrop{background:#11211f55}
 </style></head>
 <body>
 <header><div class="wrap bar">
-<div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="11" fill="#0a5349"/><g stroke="#e9fff9" stroke-width="1.6" transform="rotate(33 17 17)"><ellipse cx="17" cy="17" rx="5.3" ry="11"/><ellipse cx="17" cy="17" rx="11" ry="5.3"/></g><circle cx="17" cy="17" r="2" fill="#bbfce0"/></svg>iumrah AI</div>
-<div class="access"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z"/><path d="M8.5 11.5l2.4 2.4 4.8-5"/></svg>Только владелец</div>
+<div class="brand"><img src="${logo}" width="94" alt="iumrah"><span>AI</span></div>
+<div class="access">${direct?'<button class="sub" id="logout">Выйти</button>':'Только владелец'}</div>
 </div></header>
 <main class="wrap">
-<div class="intro"><h1>Управление пилотом</h1>
+<div class="intro"><h1 id="heading">Управление пилотом</h1>
 <button id="refresh" class="sub" aria-label="Обновить состояние"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10A8 8 0 1 0 19 17M20 4v6h-6"/></svg><span>Обновить</span></button></div>
 <p id="message" role="status" hidden></p>
 <noscript>Включите JavaScript, чтобы управлять пилотом.</noscript>
@@ -93,13 +99,13 @@ dialog::backdrop{background:#11211f55}
 <p id="intro">Получаем состояние подключения…</p>
 <p id="budget" class="small" role="status" hidden></p>
 <div id="locked" class="note" hidden>
-<h3>Нужен доступ к тарифу</h3>
-<p>Для работы через сервер Kepler требуется одобрение OpenAI на использование тарифа ChatGPT в веб‑приложении. Обычный вход подтверждает только личность.</p>
-<details><summary>Как подключить</summary>
-<p>Уточните у OpenAI условия для пилота с доступом с iPhone. После согласования настройте клиент, адрес возврата и выданные разрешения на сервере.</p>
-<p><a href="https://developers.openai.com/siwc/website" target="_blank" rel="noopener noreferrer">Условия для веб‑приложений ↗</a></p>
+<h3>Подключение через OpenAI</h3>
+<p>Проверьте параметры одобренного клиента и разрешения тарифа в Cloudflare. Вход в консоль и доступ к модели подтверждаются отдельно.</p>
+<details><summary>Данные для настройки</summary>
+<p>Адрес возврата в настройках OpenAI</p><code id="redirect">https://superadmin.iumrah.app/owner/callback</code>
+<p>В настройках Kepler проверьте SIWC_CLIENT_ID, SIWC_CLIENT_AUTH, SIWC_PLAN_SCOPES и SIWC_APPROVED_PROFILE. При необходимости добавьте SIWC_CLIENT_SECRET как секрет Worker. После сохранения обновите состояние.</p>
 </details></div>
-<div id="signin" class="actions" hidden><button id="connect" data-oai-siwc-button lang="en">Sign in with ChatGPT</button></div>
+<div id="signin" class="actions" hidden><button id="connect" data-oai-siwc-button lang="en">Continue with ChatGPT</button></div>
 <div id="selection" class="sep" hidden>
 <label for="model">Доступные модели</label><select id="model"></select>
 <p id="testInfo" class="small"></p>
@@ -126,25 +132,38 @@ dialog::backdrop{background:#11211f55}
 </details>
 <div id="disconnectBox" class="sep" hidden><button class="link danger" id="disconnect">Отключить ChatGPT</button></div>
 </section>
-<section aria-labelledby="device-title">
+<section>
+<div id="ownerCheck" hidden>
+<h2>Вопрос модели</h2>
+<p id="checkInfo"></p>
+<div id="askBox" hidden>
+<div class="row"><label for="prompt">Ваш вопрос</label><span class="small" id="count">0 / 1200</span></div>
+<textarea id="prompt" rows="4" maxlength="1200" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-describedby="checkInfo" dir="auto"></textarea>
+<div class="actions"><button id="ask" disabled>Отправить</button><button class="sub" id="stop" hidden>Остановить</button><button class="link" id="erase" hidden>Очистить</button></div>
+<p class="small" id="questionStatus" role="status"></p>
+<div id="answer" dir="auto" hidden></div>
+</div></div>
+<div id="devices" hidden>
 <div class="row"><h2 id="device-title">Пилотный iPhone</h2>
 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><rect x="5.5" y="1.8" width="13" height="20.4" rx="3"/><path d="M10 5h4m-3.5 14h3"/></svg></div>
 <p>Введите одноразовый код в разделе «Поддержка → iumrah AI». Он действует 10 минут и открывает доступ на 4 часа.</p>
 <div id="pairBox" class="note" hidden><output id="code" aria-label="Код подключения"></output>
 <div class="row"><span id="expiry"></span><button class="link" id="copy">Скопировать</button></div>
 <p class="small">Код подходит только для одного входа. Новый код заменит текущий.</p></div>
-<div class="actions"><button id="pair" class="sub">Получить код</button></div>
+<div class="actions"><button id="pair" class="sub">Получить код</button></div></div>
 <div class="sep" id="dress" hidden>
-<h3>Перед показом</h3>
+<h3 id="dressTitle">Перед показом</h3>
 <p id="channels" class="small"></p>
 <p id="accessMode" class="small"></p>
-<details><summary>Запросы за 15 минут</summary>
+<p class="small" id="inventoryStatus" role="status"></p>
+<button id="inventory" class="link" hidden>Проверить каталог отелей</button>
+<details id="deviceLog"><summary>Запросы за 15 минут</summary>
 <p id="recent" role="status"></p>
 <p class="small">До 50 последних запросов из журнала пилота, включая ручной поиск. Перед встречей проверьте выбранный режим на iPhone.</p>
 </details>
 </div>
-<div class="sep"><h3>Доступ к приложению</h3>
-<p>Поиск отелей работает отдельно от ChatGPT. Чтобы завершить все сеансы на устройствах, отключите их здесь.</p>
+<div class="sep" id="unpairBox" hidden><h3>Доступ к приложению</h3>
+<p>Здесь можно завершить все сеансы и отменить выданные коды, сохранив подключение к ChatGPT.</p>
 <button class="link danger" id="unpair">Отключить все устройства</button></div>
 </section>
 </div>
@@ -163,14 +182,22 @@ const clientScript = String.raw`(function client() {
   const show = (id,ok)=>$(id).hidden=!ok
   const fmt = seconds=>new Date(seconds*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})
   let state=null, busy=false, timer, deadline=0, reload
+  let questionRun=null
+  const personal=()=>state?.pilot?.ownerOnly===true
   const errors = {
-    forbidden:'Доступ закрыт. Войдите через Cloudflare Access и обновите страницу.',
+    forbidden:'Доступ закрыт. Обновите страницу и войдите заново.',
     stale:'В другой вкладке уже изменили настройки. Проверьте актуальное состояние.',
     not_configured:'Сервер ещё не настроен для подключения тарифа.',
     reauthorize:'Сеанс истёк или разрешение отозвано. Подключите ChatGPT заново.',
     provider_error:'Не получили подтверждённый ответ модели. Проверьте соединение и повторите проверку.',
     invalid_model:'Модель недоступна. Выберите другую из обновлённого списка.',
-    limit:'Вызовы модели временно ограничены. Проверьте лимит пилота и доступность тарифа.'
+    limit:'Вызовы модели временно ограничены. Проверьте лимит пилота и доступность тарифа.',
+    private_input:'Удалите личные данные и коды из вопроса.',
+    provider_off:'Модель отключена. Обновите состояние.',
+    timeout:'Модель не успела ответить. Повторите вопрос позже.',
+    invalid_request:'Проверьте текст вопроса и его длину.',
+    cancelled:'Проверка остановлена.',
+    incomplete:'Соединение прервалось до завершения ответа.'
   }
   function message(text,error=false) {
     $('message').textContent=text
@@ -185,6 +212,13 @@ const clientScript = String.raw`(function client() {
       options.body=JSON.stringify(data)
     }
     const response=await fetch('/owner/'+action,options)
+    if (response.status===403 && $('logout')) {
+      clearQuestion()
+      clearCode()
+      clearReceipt()
+      location.replace('/')
+      throw new Error('forbidden')
+    }
     const body=await response.json()
     if (!response.ok) throw new Error(body.error)
     return body
@@ -196,13 +230,16 @@ const clientScript = String.raw`(function client() {
     $('budget').textContent=u===undefined?'':!u?
       'Не удалось проверить лимит пилота. Генерация приостановлена до восстановления счётчика.':
       u.limit===0?'Вызовы модели отключены в настройках пилота.':
-      'За сутки зарезервировано '+u.used+' из '+u.limit+' вызовов модели на все устройства. '+
+      (personal()?'На момент обновления зарезервировано ':'За сутки зарезервировано ')+u.used+' из '+u.limit+
+      (personal()?' вызовов модели за сутки. ':' вызовов модели на все устройства. ')+
       (u.used>=u.limit?'Лимит исчерпан. ':'')+
       'Сброс в 00:00 UTC.'+(u.retryAt?' После ограничения провайдера пауза до '+fmt(u.retryAt)+'.':'')
   }
   function controls() {
     for (const element of document.querySelectorAll('button,select')) element.disabled=busy
     if (!state) return
+    questionControls()
+    $('inventory').disabled=busy || checkingInventory
     const chosen=$('model').value
     const tested=state.verified && chosen===state.model
     $('model').disabled=busy || state.enabled || !state.models.length
@@ -212,10 +249,109 @@ const clientScript = String.raw`(function client() {
     show('verify',!state.enabled && !tested && !!chosen)
     $('testInfo').textContent=blocked(state.usage)?'После восстановления доступа обновите состояние.':state.catalogueUnavailable?'Каталог недоступен. Обновите страницу.':
       !state.models.length?'Для этого подключения пока нет доступных моделей.':
-      state.enabled?'Чтобы сменить модель, сначала приостановите ответы в приложении.':
+      state.enabled?(personal()?'Чтобы сменить модель, приостановите проверку.':'Чтобы сменить модель, сначала приостановите ответы в приложении.'):
       tested?'Ответ проверен '+fmt(state.verified)+'. Модель готова к включению.':
       'Короткий тестовый запрос использует лимит вашего тарифа. Включить модель можно после проверки.'
   }
+
+  function questionControls() {
+    const open=personal() && state.connected && state.enabled && !!state.verified && !!state.model
+    show('askBox',open)
+    if (!open) {
+      $('checkInfo').textContent='Подключите ChatGPT, проверьте ответ модели и включите личную проверку.'
+      return
+    }
+    const input=$('prompt'), live=!!questionRun
+    $('checkInfo').textContent='Один вопрос без истории. Отправка использует лимит модели. Не вводите личные данные, пароли или коды.'
+    $('count').textContent=input.value.length+' / 1200'
+    input.disabled=busy || live
+    show('ask',!live)
+    show('stop',live)
+    $('stop').disabled=!live
+    show('erase',!live && !!(input.value || $('answer').textContent || $('questionStatus').textContent))
+    $('ask').disabled=busy || live || !input.value.trim() || input.value.length>1200 ||
+      !state.usage || !!blocked(state.usage) || !!state.catalogueUnavailable || state.expires*1000<=Date.now()
+  }
+  function clearQuestion() {
+    const run=questionRun
+    questionRun=null
+    if (run) {
+      clearTimeout(run.timer)
+      run.controller.abort()
+      fetch('/owner/stop',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',keepalive:true,
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({runId:run.id})}).catch(()=>{})
+    }
+    $('prompt').value=''
+    $('answer').textContent=''
+    show('answer',false)
+    $('questionStatus').textContent=''
+    $('questionStatus').dataset.error='false'
+    questionControls()
+  }
+  function questionError(code) {
+    clearQuestion()
+    $('questionStatus').dataset.error='true'
+    $('questionStatus').textContent=Object.hasOwn(errors,code)?errors[code]:'Ответ не завершён. Обновите состояние и повторите проверку.'
+    questionControls()
+  }
+  async function askQuestion() {
+    questionControls()
+    if (!personal() || $('askBox').hidden || $('ask').disabled || questionRun) return
+    const run=questionRun={id:crypto.randomUUID(),controller:new AbortController(),revision:state.revision}
+    const current=()=>questionRun===run && state.revision===run.revision && personal()
+    const text=$('prompt').value.trim()
+    $('answer').textContent=''
+    show('answer',false)
+    $('questionStatus').dataset.error='false'
+    $('questionStatus').textContent='Ждём ответ…'
+    questionControls()
+    run.timer=setTimeout(()=>{if(current()) questionError('timeout')},65000)
+    try {
+      const response=await fetch('/owner/question',{method:'POST',redirect:'error',cache:'no-store',
+        credentials:'same-origin',signal:run.controller.signal,headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({revision:run.revision,text,runId:run.id})})
+      if (!current()) return
+      if (!response.ok) {
+        const failure=await response.json().catch(()=>null)
+        throw Error(response.status===403?'forbidden':failure?.error || 'unavailable')
+      }
+      const reader=response.body.getReader(), decode=new TextDecoder('utf-8',{fatal:true})
+      let pending='', size=0
+      while (current()) {
+        const {value,done}=await reader.read()
+        if (!current()) return
+        pending+=done?decode.decode():decode.decode(value,{stream:true})
+        if (pending.length>262144) throw Error('incomplete')
+        const lines=pending.split('\n')
+        pending=done?'':lines.pop()
+        for (const line of lines) {
+          if (!line.trim()) continue
+          const event=JSON.parse(line)
+          if (event.type==='error') throw Error(event.code)
+          if (event.type==='done' && size>0 && $('answer').textContent.trim()) {
+            clearTimeout(run.timer)
+            questionRun=null
+            reader.cancel().catch(()=>{})
+            $('questionStatus').textContent='Ответ получен'
+            questionControls()
+            return
+          }
+          if (event.type!=='delta' || typeof event.text!=='string' || (size+=event.text.length)>65536) throw Error('incomplete')
+          $('questionStatus').textContent='Модель отвечает…'
+          $('answer').textContent+=event.text
+          show('answer',true)
+        }
+        if (done) throw Error('incomplete')
+      }
+    } catch (error) {
+      if (!current()) return
+      questionError(error.message)
+      if (error.message==='forbidden' && $('logout')) location.replace('/')
+    }
+  }
+  $('prompt').oninput=questionControls
+  $('ask').onclick=askQuestion
+  $('stop').onclick=$('erase').onclick=()=>clearQuestion()
   let receiptEpoch=0
   function clearReceipt(close=true) {
     receiptEpoch++
@@ -224,7 +360,7 @@ const clientScript = String.raw`(function client() {
     for (const name of ['Status','Model','Revision','Cards','First','Elapsed','When','Run']) $('receipt'+name).textContent=''
   }
   async function readReceipt() {
-    if (!$('receiptPanel').open || !state?.enabled || busy) return
+    if (personal() || !$('receiptPanel').open || !state?.enabled || busy) return
     clearReceipt(false)
     const epoch=receiptEpoch
     $('receiptStatus').textContent='Запрашиваем результат у Kepler…'
@@ -252,17 +388,50 @@ const clientScript = String.raw`(function client() {
       if (epoch===receiptEpoch) $('receiptStatus').textContent='Не удалось проверить ответ. Повторите запрос.'
     }
   }
+  let inventoryVersion=0,checkingInventory=false
+  async function inventory() {
+    if (busy || checkingInventory || !state?.pilot?.bound) return
+    const version=++inventoryVersion
+    checkingInventory=true
+    $('inventory').disabled=true
+    $('inventoryStatus').textContent='Проверяем отели в обоих городах…'
+    try {
+      const result=await api('inventory',{revision:state.revision})
+      if (version!==inventoryVersion) return
+      const label=s=>s==='available'?'есть карточки':s==='empty'?'пусто':'нет доступа к данным'
+      $('inventoryStatus').textContent='Мекка — '+label(result.Makkah)+'. Медина — '+label(result.Madinah)+
+        '. Цены и наличие номеров проверяются отдельно.'
+    } catch {
+      if (version===inventoryVersion) $('inventoryStatus').textContent='Не удалось проверить каталог. Обновите состояние.'
+    } finally {
+      if (version===inventoryVersion) { checkingInventory=false; $('inventory').disabled=busy }
+    }
+  }
   function render(data) {
     clearReceipt()
-    show('receiptPanel',data.enabled)
+    clearQuestion()
     state=data
+    const local=personal()
+    if(local) clearCode()
+    show('devices',!local)
+    show('unpairBox',!local)
+    show('deviceLog',!local)
+    show('ownerCheck',local)
+    show('receiptPanel',!local && data.enabled)
+    $('heading').textContent=local?'Проверка модели':'Управление пилотом'
+    $('resume').textContent=local?'Включить проверку':'Включить в приложении'
+    $('dressTitle').textContent=local?'Каталог Kepler':'Перед показом'
     budget(data)
     const pilot=data.pilot
     show('dress',!!pilot)
+    inventoryVersion++
+    checkingInventory=false
+    show('inventory',!!pilot?.bound)
+    $('inventoryStatus').textContent=pilot?.bound?'Доступность отелей ещё не проверена.':''
     const ready=data.enabled && !!data.usage && !blocked(data.usage) && !data.catalogueUnavailable
-    $('channels').textContent=!pilot?'':!pilot.bound?'Приватный Kepler не подключён.':
-      pilot.booking?'Kepler подключён. Тестовая запись включена в настройках.':'Kepler подключён. Запись брони выключена.'
-    $('accessMode').textContent=!pilot?'':(ready?'Ответы модели включены. ':'Доступ к ответам модели не подтверждён. ')+
+    $('channels').textContent=!pilot?'':!pilot.bound?'Приватный Kepler не подключён.':local?'':
+      pilot.booking?'Kepler подключён. Тестовая запись включена в настройках.':'Связь с Kepler настроена. Запись брони выключена.'
+    $('accessMode').textContent=!pilot || local?'':(ready?'Ответы модели включены. ':'Доступ к ответам модели не подтверждён. ')+
       (!pilot.deviceSpeech?'Голос выключен.':ready?'Голос включён в настройках. Нужна проверка разрешений iPhone.':'Голос требует доступной модели.')
     const r=pilot?.recent
     $('recent').textContent=!r?'Журнал недоступен.':!r.total?'Пока нет запросов.':
@@ -271,12 +440,13 @@ const clientScript = String.raw`(function client() {
     clearTimeout(reload)
     if (data.connected) reload=setTimeout(refresh,Math.max(1000,data.expires*1000-Date.now()-29000))
     const limited=data.enabled && blocked(data.usage)
-    $('badge').textContent=limited?'Ограничена':data.enabled?'Включена':data.connected?(data.verified?'На паузе':'Нужна проверка'):'Отключена'
-    $('badge').dataset.on=String(data.enabled && !limited)
+    $('badge').textContent=limited?'Ограничена':data.enabled?(local?(data.verified?'Проверена':'Нужна проверка'):'Включена'):data.connected?(data.verified?'На паузе':'Нужна проверка'):'Отключена'
+    $('badge').dataset.on=String(data.enabled && !limited && (!local || !!data.verified))
     $('intro').textContent=data.connected?
-      (limited?'Ответы временно недоступны. ':data.enabled?'Ответы в приложении включены. ':'Генерация в приложении выключена. ')+'Сеанс до '+fmt(data.expires)+'.':
+      (limited?'Ответы временно недоступны. ':local?(data.enabled?'Проверка доступна только владельцу. ':'Личная проверка выключена. '):
+        data.enabled?'Ответы в приложении включены. ':'Генерация в приложении выключена. ')+'Сеанс до '+fmt(data.expires)+'.':
       data.stored?'Сеанс завершён или изменились настройки. Удалите прежнее подключение.':
-      data.configured?'Войдите в ChatGPT, чтобы получить список моделей вашего тарифа.':
+      data.configured?'Разрешите Kepler использовать тариф ChatGPT. Выбор и проверка модели появятся после согласия.':
       'Подключение через Kepler пока недоступно.'
     show('locked',!data.configured)
     show('signin',data.configured && !data.stored)
@@ -298,7 +468,7 @@ const clientScript = String.raw`(function client() {
     try { await run() }
     catch (error) {
       message(errors[error.message]||'Не удалось подтвердить операцию. Обновите состояние и проверьте подключение.',true)
-      if (backup || error.message==='reauthorize') {
+      if (backup || error.message==='reauthorize' || error.message==='stale') {
         try { render(await api('status')) } catch { /* preserve the original message */ }
       }
       if (!state) {
@@ -307,8 +477,9 @@ const clientScript = String.raw`(function client() {
       }
     } finally { busy=false; controls() }
   }
-  const refresh=()=>task(async()=>render(await api('status')))
+  const refresh=()=>task(async()=>{ clearQuestion();render(await api('status')) })
   function update(action) {
+    clearQuestion()
     return task(async()=>{
       clearReceipt()
       const data={revision:state.revision}
@@ -322,7 +493,7 @@ const clientScript = String.raw`(function client() {
       if (state.modelRemoved) return
       if (action==='disconnect') message(result.revoked?'Подключение удалено. Запрос на отзыв принят.':
         'Доступ через Kepler отключён. Отзыв у провайдера не подтверждён. Проверьте разрешения в ChatGPT.')
-      if (action==='verify') message('Модель ответила на тест. Теперь её можно включить в приложении.')
+      if (action==='verify') message(personal()?'Модель ответила на тест. Теперь можно включить личную проверку.':'Модель ответила на тест. Теперь её можно включить в приложении.')
     },true)
   }
   function clearCode() {
@@ -337,6 +508,7 @@ const clientScript = String.raw`(function client() {
     $('expiry').textContent='Осталось '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
   }
   async function pair() {
+    if (personal()) return
     const start=Date.now()
     clearCode()
     const result=await api('pair',{})
@@ -350,9 +522,10 @@ const clientScript = String.raw`(function client() {
   }
   function confirm(action) {
     const devices=action==='unpair'
+    if (devices && personal()) return
     $('question').textContent=devices?'Отключить все устройства?':'Отключить ChatGPT?'
     $('detail').textContent=devices?'Сеансы пилота завершатся. Для повторного входа понадобится новый код.':
-      'Kepler удалит подключение и остановит ответы модели. Доступ iPhone к поиску отелей сохранится.'
+      personal()?'Kepler удалит подключение и остановит проверку модели.':'Kepler удалит подключение и остановит ответы модели. Доступ iPhone к поиску отелей сохранится.'
     $('accept').onclick=()=>{
       $('confirm').close()
       if (devices) task(async()=>{clearReceipt();await api('unpair',{});clearCode();message('Все устройства отключены.')})
@@ -360,7 +533,15 @@ const clientScript = String.raw`(function client() {
     }
     $('confirm').showModal()
   }
+  if ($('logout')) $('logout').onclick=()=>task(async()=>{
+    clearQuestion()
+    await api('logout',{intent:'logout'})
+    clearCode()
+    clearReceipt()
+    location.replace('/')
+  })
   $('cancel').onclick=()=>$('confirm').close()
+  $('inventory').onclick=inventory
   $('refresh').onclick=refresh
   $('receiptPanel').ontoggle=()=>$('receiptPanel').open?readReceipt():clearReceipt(false)
   $('receiptRefresh').onclick=readReceipt
@@ -377,8 +558,8 @@ const clientScript = String.raw`(function client() {
       setTimeout(()=>$('copy').textContent='Скопировать',1800)
     } catch { message('Выделите код и скопируйте его вручную.',true) }
   }
-  addEventListener('pagehide',()=>{clearCode();clearReceipt()})
-  addEventListener('pageshow',e=>{if(e.persisted) refresh()})
+  addEventListener('pagehide',()=>{clearQuestion();clearCode();clearReceipt()})
+  addEventListener('pageshow',e=>{if(e.persisted) location.replace('/')})
   const signin=new URLSearchParams(location.search).get('signin')
   if (signin) history.replaceState(null,'','/')
   refresh().then(()=>{

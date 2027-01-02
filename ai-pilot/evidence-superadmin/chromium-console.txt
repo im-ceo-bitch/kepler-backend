@@ -1,0 +1,6 @@
+PASS Chromium 320 CSS px, compiled owner page, CSP, pairing UI, manual receipt, clear, quota display and pause. Synthetic endpoints
+PASS Chromium 375 CSS px, compiled owner page, CSP, pairing UI, manual receipt, clear, quota display and pause. Synthetic endpoints
+PASS Chromium 390 CSS px, compiled owner page, CSP, pairing UI, manual receipt, clear, quota display and pause. Synthetic endpoints
+PASS Chromium 490 CSS px, compiled owner page, CSP, pairing UI, manual receipt, clear, quota display and pause. Synthetic endpoints
+PASS Chromium 820 CSS px, compiled owner page, CSP, pairing UI, manual receipt, clear, quota display and pause. Synthetic endpoints
+PASS Chromium 1280 CSS px, compiled owner page, CSP, pairing UI, manual receipt, clear, quota display and pause. Synthetic endpoints

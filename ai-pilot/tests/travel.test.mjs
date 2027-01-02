@@ -178,7 +178,7 @@ test('only positive, published amenity matches across every city and no implicit
   assert.equal(f.accesses(),before)
 })
 const toolCall=fields=>({
-  type:'function_call',name:'plan_trip',call_id:'trip_123',arguments:JSON.stringify(
+  type:'function_call',namespace:'iumrah',name:'plan_trip',call_id:'trip_123',arguments:JSON.stringify(
     {...Object.fromEntries(plannerTool.parameters.required.map(k=>[k,null])),...fields})
 })
 test('tool scope, date fidelity, unexpected identifiers, invalid fields and tampered context',()=>{
@@ -210,7 +210,7 @@ test('conversational tool -> clarify -> complete -> independent date correction 
     ctx.turn={v:1,mode:'chat',locale:'ru',runId,messages:[{role:'user',text:question}],travel:{v:1,context:previous?.context}}
     ctx.inference=async(_,opts)=>{
       const req=JSON.parse(opts.body)
-      assert.equal(req.tools[1].name,'plan_trip')
+      assert.equal(req.tools[0].tools[1].name,'plan_trip')
       assert.equal(req.store,false)
       assert.doesNotMatch(req.instructions,/totalCents|draftId|supplier|Wadi/)
       assert.equal(req.input.at(-1).content,question)

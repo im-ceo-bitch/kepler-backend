@@ -1,0 +1,12 @@
+PASS HTTPS page (captured HTML) 320
+PASS HTTPS page (captured HTML) 390
+PASS HTTPS page (captured HTML) 820
+PASS HTTPS page (captured HTML) 1280
+PASS local sign-in recovery 320
+PASS local sign-in recovery 390
+PASS local sign-in recovery 820
+PASS local sign-in recovery 1280
+PASS local console 320
+PASS local console 390
+PASS local console 820
+PASS local console 1280

@@ -1,6 +1,9 @@
+import {question} from './question.mjs'
+import {searchHotels} from '../hotels.mjs'
 import {generationUsage,reserveGeneration,coolDown} from '../budget.mjs'
-import { isOwner, now } from './auth.mjs'
+import { isOwner, now, direct, endSession, logout } from './auth.mjs'
 import { settings, start, finish, clearCookie, catalogue, probe, readGrant, revoke } from './hosted.mjs'
+import { renderLogin } from './login.mjs'
 import { renderConsole } from './page.mjs'
 
 export { isOwner }
@@ -33,6 +36,15 @@ export async function getActiveProvider(env) {
   } catch { return null }
 }
 
+// Authorization can disappear at the inference endpoint before a catalogue
+// refresh. A late failure of the old token must not affect a later grant.
+// Keep the grant revocable by the owner, but do not allow a blind resume.
+export async function pauseDeniedRevision(env,revision) {
+  if (!Number.isSafeInteger(revision) || revision<1) return
+  await env.AI_DB.prepare(`UPDATE owner_config SET enabled=0,verified=NULL,model=NULL,revision=revision+1
+    WHERE id=1 AND revision=? AND enabled=1`).bind(revision).run()
+}
+
 export async function isRevisionActive(env,revision) {
   try {
     const cfg = await settings(env)
@@ -55,10 +67,21 @@ async function status(env,row,cfg) {
   const connected = current(row,cfg) && !!row.sealed
   const result = {configured:!!cfg,stored:!!row.sealed,connected,revision:row.revision,
     expires:connected?row.expires:null,model:connected?row.model:null,verified:connected?row.verified:null,
-    enabled:ready(row,cfg),models:[]}
+    enabled:connected && ready(row,cfg),models:[]}
   if (connected) {
+    let token
+    try { token = await readGrant(row,cfg) }
+    catch {
+      // Never report a damaged grant as usable. Preserve the local disconnect action.
+      if (row.enabled || row.verified || row.model) {
+        const next = await change(env,row,'enabled=0,verified=NULL,model=NULL')
+        if (!next) return fail('stale',409)
+        result.revision=next.revision
+      }
+      Object.assign(result,{connected:false,enabled:false,model:null,verified:null,expires:null})
+    }
     try {
-      result.models = await catalogue(await readGrant(row,cfg))
+      if (token) result.models = await catalogue(token)
     } catch (error) {
       if ([401,403].includes(error.cause)) {
         await change(env,row,'enabled=0,verified=NULL,expires=NULL,sealed=NULL,binding=NULL,model=NULL')
@@ -66,7 +89,7 @@ async function status(env,row,cfg) {
       }
       result.catalogueUnavailable = true
     }
-    if (row.verified && !result.catalogueUnavailable && !result.models.some(m=>m.id===row.model)) {
+    if (token && row.verified && !result.catalogueUnavailable && !result.models.some(m=>m.id===row.model)) {
       const next = await change(env,row,'enabled=0,verified=NULL,model=NULL')
       if (!next) return fail('stale',409)
       Object.assign(result,{enabled:false,verified:null,model:null,revision:next.revision,modelRemoved:true})
@@ -92,11 +115,16 @@ async function status(env,row,cfg) {
         pilot.recent={total,completed,cancelled,pending,failed}
     }
   } catch { /* Diagnostics must never disable Pause or Disconnect. */ }
+  if(env.PILOT_OWNER_ONLY==='1') pilot.ownerOnly=true
   result.pilot=pilot
+  // Reading the live catalogue can take seconds. Never advertise the
+  // previous grant after a pause, disconnect, denial or session expiry.
+  const latest=await env.AI_DB.prepare('SELECT revision FROM owner_config WHERE id=1').first()
+  if(latest?.revision!==result.revision || (connected && !current(row,cfg))) return fail('stale',409)
   return json(result)
 }
 
-async function input(request) {
+async function input(request,limit=2048) {
   if (request.headers.get('Origin')!==new URL(request.url).origin ||
     (request.headers.has('Sec-Fetch-Site') && request.headers.get('Sec-Fetch-Site')!=='same-origin') ||
     !/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||'')) return null
@@ -107,13 +135,13 @@ async function input(request) {
   for (;;) {
     const {done,value} = await reader.read()
     if (done) break
-    if ((size+=value.byteLength)>2048) { await reader.cancel(); return null }
+    if ((size+=value.byteLength)>limit) { await reader.cancel(); return null }
     text+=decoder.decode(value,{stream:true})
   }
   try { return JSON.parse(text+decoder.decode()) } catch { return null }
 }
 
-async function update(env,row,cfg,action,data) {
+async function update(env,row,cfg,action,data,request) {
   if (data.revision!==row.revision) return fail('stale',409)
   const changed = result => result ? json({ok:true,revision:result.revision}) : fail('stale',409)
   if (action==='disconnect') {
@@ -127,7 +155,7 @@ async function update(env,row,cfg,action,data) {
   if (!cfg) return fail('not_configured',503)
   if (action==='connect') {
     if (row.sealed) return fail('disconnect_first',409)
-    const {url,cookie} = await start(env,cfg,row.revision)
+    const {url,cookie} = await start(env,cfg,row.revision,request)
     return json({url},200,{'Set-Cookie':cookie})
   }
   if (!current(row,cfg) || !row.sealed) return fail('reauthorize',409)
@@ -141,12 +169,15 @@ async function update(env,row,cfg,action,data) {
     const currentRow=await read(env)
     if (row.revision!==currentRow?.revision) return fail('stale',409)
     if (!current(currentRow,cfg)) return fail('reauthorize',409)
+    if (direct(env) && !await isOwner(request,env)) return fail('forbidden',403)
     if (action==='verify') {
       let reserved
       try { reserved=await reserveGeneration(env) } catch { return fail('unavailable',503) }
       if (!reserved) return fail('limit',429)
       // A pause arriving during catalogue or quota I/O must win.
       if ((await read(env))?.revision!==row.revision) return fail('stale',409)
+      if (!current(row,cfg)) return fail('reauthorize',409)
+      if (direct(env) && !await isOwner(request,env)) return fail('forbidden',403)
       try { await probe(token,model) }
       catch (error) {
         if (error.cause===429) await coolDown(env,error.retryAfter)
@@ -167,15 +198,53 @@ async function update(env,row,cfg,action,data) {
     return fail(error.cause===429?'limit':'provider_error',502)
   }
   if (!current(row,cfg)) return fail('reauthorize',409)
+  if (direct(env) && !await isOwner(request,env)) return fail('forbidden',403)
   if (action==='resume') return changed(await change(env,row,'enabled=1'))
   return changed(await change(env,row,'enabled=0,model=?,verified=?',model,now()))
 }
 
 export async function handleOwner(request,env,ctx) {
-  if (!await isOwner(request,env)) return fail('forbidden',403)
-  const {pathname} = new URL(request.url)
+  const {pathname,origin,searchParams,search} = new URL(request.url)
+  if(origin!==env.OWNER_ORIGIN) return fail('forbidden',403)
   const method = request.method
-  if (method==='GET' && pathname==='/') return renderConsole(headers)
+  if (direct(env)) {
+    try {
+      if (method==='POST' && pathname==='/owner/signin' && !search) {
+        const inputData=await input(request)
+        if (!inputData || inputData.intent!=='signin') return fail('invalid_request',400)
+        const cfg=await settings(env,true)
+        if (!cfg) return fail('not_configured',503)
+        const {url,cookie}=await start(env,cfg,0)
+        return json({url},200,{'Set-Cookie':cookie})
+      }
+      if (method==='GET' && pathname==='/owner/callback' && /^i_[\w-]{43}$/.test(searchParams.get('state'))) {
+        const h=new Headers({...headers,'Set-Cookie':clearCookie,Location:'/?signin=failed'})
+        try {
+          const cfg=await settings(env,true)
+          if (cfg) {
+            h.append('Set-Cookie',await finish(request,env,cfg))
+            h.set('Location','/')
+          }
+        } catch { /* Generic failure, including wrong owner. */ }
+        return new Response(null,{status:303,headers:h})
+      }
+      if (method==='GET' && pathname==='/' && !await isOwner(request,env))
+        return renderLogin(headers,!!await settings(env,true),searchParams.get('signin')==='failed')
+      if (method==='POST' && pathname==='/owner/logout') {
+        if ((await input(request))?.intent!=='logout') return fail('invalid_request',400)
+        if (await isOwner(request,env)) await logout(request,env)
+        const response=json({ok:true},200,{'Set-Cookie':endSession})
+        response.headers.append('Set-Cookie',clearCookie)
+        return response
+      }
+    } catch { return fail('unavailable',503) }
+  }
+  if (!await isOwner(request,env)) {
+    if (direct(env) && method==='GET' && pathname==='/owner/callback') return new Response(null,
+      {status:303,headers:{...headers,'Set-Cookie':clearCookie,Location:'/?signin=failed'}})
+    return fail('forbidden',403)
+  }
+  if (method==='GET' && pathname==='/') return renderConsole(headers,direct(env))
   if (method==='GET' && pathname==='/owner/callback') {
     let connected = false
     try {
@@ -192,12 +261,35 @@ export async function handleOwner(request,env,ctx) {
     if (method==='GET' && pathname==='/owner/status') {
       if (request.headers.has('Sec-Fetch-Site') && request.headers.get('Sec-Fetch-Site')!=='same-origin')
         return fail('forbidden',403)
-      return await status(env,await read(env),await settings(env))
+      const response=await status(env,await read(env),await settings(env))
+      if (direct(env) && !await isOwner(request,env)) return fail('forbidden',403)
+      return response
+    }
+    if (direct(env) && env.PILOT_OWNER_ONLY==='1' && !search && method==='POST' &&
+        (pathname==='/owner/question'||pathname==='/owner/stop')) {
+      return await question({request,env,ctx,data:await input(request,8192),stop:pathname==='/owner/stop',
+        owner:{getActiveProvider,isRevisionActive,pauseDeniedRevision},headers,fail})
+    }
+    // A service binding alone does not demonstrate a populated catalogue.
+    // This owner-initiated check uses exactly the same projection as the chat.
+    if (method==='POST' && pathname==='/owner/inventory' && !search) {
+      const data=await input(request)
+      if (!data || !Number.isSafeInteger(data.revision) || Object.keys(data).length!==1)
+        return fail('invalid_request',400)
+      if ((await read(env)).revision!==data.revision) return fail('stale',409)
+      const results=await Promise.all(['Makkah','Madinah'].map(async city=>{
+        try {
+          const rows=await searchHotels(env,{city,query:null},request.signal)
+          return [city,rows.length?'available':'empty']
+        } catch { return [city,'unavailable'] }
+      }))
+      if (!await isOwner(request,env)) return fail('forbidden',403)
+      return json(Object.fromEntries(results))
     }
     const action = /^\/owner\/(connect|verify|resume|pause|disconnect)$/.exec(pathname)?.[1]
     if (method!=='POST' || !action) return fail('not_found',404)
     const data = await input(request)
     if (!data || !Number.isSafeInteger(data.revision)) return fail('invalid_request',400)
-    return await update(env,await read(env),await settings(env),action,data)
+    return await update(env,await read(env),await settings(env),action,data,request)
   } catch { return fail('unavailable',503) }
 }

@@ -21,6 +21,7 @@ const patterns = [
   "POST /api/catalog/hotels/client/bookings/{id}/cancel-request",
   "GET /api/catalog/hotels/client/bookings/{id}/refund-preview",
   "POST /api/catalog/hotels/client/chats/{id}/attachments",
+  "GET /api/catalog/hotels/client/chats/{id}/media/{id}",
   "GET /api/catalog/hotels/client/chats/{id}/messages",
   "POST /api/catalog/hotels/client/chats/{id}/messages",
   "POST /api/catalog/hotels/client/chats/{id}/read",

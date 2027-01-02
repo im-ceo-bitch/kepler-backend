@@ -1,4 +1,4 @@
-import {reserveGeneration,coolDown} from './budget.mjs'
+import {generationUsage,reserveGeneration,coolDown} from './budget.mjs'
 import {boundedBytes,discardResponse,fetchHeaders,untilAbort,withDeadline} from './io.mjs'
 import {privateConversation} from './companion.mjs'
 import {bookingOperation,pilotSubject} from './travel/checkout.mjs'
@@ -122,6 +122,11 @@ function stream(request,env,ctx,deps,device,turn,provider) {
         signal.throwIfAborted()
         const dispatch=deps.inference
         const result=await dispatch(url,options)
+        if ([401,403,404].includes(result.status)) {
+          discardResponse(result)
+          await deps.owner.pauseDeniedRevision(env,provider.revision)
+          throw new PilotError('provider_off',503)
+        }
         if (result.status===429) {
           discardResponse(result)
           await coolDown(env,result.headers.get('retry-after'))
@@ -188,6 +193,28 @@ function stream(request,env,ctx,deps,device,turn,provider) {
     cancel:disconnected
   })
   return new Response(body,{headers:{...safeHeaders,'Content-Type':'application/x-ndjson; charset=utf-8'}})
+}
+
+// Shared predicate for preflight and atomic dispatch. An active stream is
+// checked separately at dispatch so that a voice interruption remains possible.
+const deviceCapacity=`(SELECT COUNT(*) FROM ai_runs WHERE device=d.id AND started>unixepoch()-60)<8
+        AND (SELECT COUNT(*) FROM ai_runs WHERE device=d.id)<80`
+
+// A capability snapshot may start a microphone session on iOS. Fail closed
+// during a cooldown or quota outage, without consuming a generation slot.
+// Dispatch still needs the independent atomic reservation and liveness check.
+async function availableRevision(env,owner,device,enabled=true) {
+  const provider=enabled?await owner.getActiveProvider(env):null
+  let revision=null
+  if(Number.isSafeInteger(provider?.revision) && provider.revision>0) {
+    const usage=await generationUsage(env)
+    if(usage && !usage.retryAt && usage.used<usage.limit &&
+       await owner.isRevisionActive(env,provider.revision)) revision=provider.revision
+  }
+  const bound=await sql(env,`SELECT (${deviceCapacity}) AS ready FROM ai_devices d
+    WHERE d.id=? AND d.expires>unixepoch() AND d.token_hash IS NOT NULL`,device.id).first()
+  if(!bound) throw new PilotError('unpaired',401)
+  return bound.ready===1?revision:null
 }
 
 async function activeDevice(request,env,header) {
@@ -263,10 +290,10 @@ export function makeService(deps) {
       if(path==='/v1/voice/session'){
         const hello=object(await read(request,64))
         if(hello.v!==1 || Object.keys(hello).length!==1) throw bad()
-        const provider=voiceEnabled ? await deps.owner.getActiveProvider(env) : null
-        const ok=Number.isSafeInteger(provider?.revision) && provider.revision>0
+        const revision=await availableRevision(env,deps.owner,device,voiceEnabled)
+        const ok=revision!==null
         return reply({v:1,transport:ok?'device-text-v1':'off',realtime:false,
-          revision:ok?provider.revision:null,reason:ok?null:(voiceEnabled?'provider_off':'disabled')})
+          revision,reason:ok?null:(voiceEnabled?'provider_off':'disabled')})
       }
       if(voiceTurn && !voiceEnabled) return fail('voice_off',503)
       if(!voiceTurn && request.headers.has('X-Iumrah-Voice-Revision')) throw bad()
@@ -280,7 +307,7 @@ export function makeService(deps) {
       }
       if (path==='/v1/session') {
         if (Object.keys(object(await read(request))).length) throw bad()
-        return reply({modelReady:Boolean(await deps.owner.getActiveProvider(env))})
+        return reply({modelReady:(await availableRevision(env,deps.owner,device))!==null})
       }
       if (path==='/v1/leave') {
         await sql(env,'DELETE FROM ai_devices WHERE id=?',device.id).run()
@@ -313,8 +340,7 @@ export function makeService(deps) {
       // Reservation is atomic. Expired streams never block a new session indefinitely.
       const ticket=await sql(env,`INSERT OR IGNORE INTO ai_runs(id,device,started,mode,revision,state)
         SELECT ?,id,unixepoch(),?,?,'running' FROM ai_devices d WHERE id=? AND expires>unixepoch()
-        AND (SELECT COUNT(*) FROM ai_runs WHERE device=d.id AND started>unixepoch()-60)<8
-        AND (SELECT COUNT(*) FROM ai_runs WHERE device=d.id)<80
+        AND ${deviceCapacity}
         AND NOT EXISTS(SELECT 1 FROM ai_runs WHERE device=d.id AND state='running' AND started>unixepoch()-65)
         RETURNING id`,turn.runId,turn.mode,provider?.revision??null,device.id).first()
       if (!ticket) return fail('limit',429)

@@ -23,7 +23,7 @@ const sampleTime=Date.now(), tripQuery=travelSeed.query(sampleTime)
 const requestTrip='Из Ташкента в Мекку и Медину на троих, с поездом, без пересадок. Один номер. Вылет '+tripQuery.start+', обратно '+tripQuery.end+'. Медина 2 ночи.'
 const changeLimit='Бюджет на всех 4000 долларов.'
 const prompt='Покажите отели в Медине', answer='В Медине есть Demo · Noor.'
-const tool={type:'function_call',id:'fc_test',call_id:'call_madinah',name:'search_hotels',
+const tool={type:'function_call',namespace:'iumrah',id:'fc_test',call_id:'call_madinah',name:'search_hotels',
   arguments:JSON.stringify({city:'Madinah',query:null}),status:'completed'}
 const state={calls:[],revoked:false,exchanged:false}
 
@@ -57,16 +57,16 @@ function respond(body) {
   assert.equal(body.stream,true)
   assert.equal(body.store,false)
   if (state.calls.length===5) {
-    assert.deepEqual(body.tools.map(t=>t.name),['search_hotels','plan_trip','suggest_action'])
+    assert.deepEqual(body.tools[0].tools.map(t=>t.name),['search_hotels','plan_trip','suggest_action'])
     assert.equal(body.parallel_tool_calls,false)
-    assert.equal(body.tools[2].strict,true)
+    assert.equal(body.tools[0].tools[2].strict,true)
     assert.doesNotMatch(JSON.stringify(body),/receiptId|draftId|offerId|bookingID|pilot-pair/)
     state.calls.push('suggest')
-    return sse({type:'function_call',name:'suggest_action',call_id:'sample05',arguments:JSON.stringify({kind:'trips'})})
+    return sse({type:'function_call',namespace:'iumrah',name:'suggest_action',call_id:'sample05',arguments:JSON.stringify({kind:'trips'})})
   }
   if (state.calls.length>=3) {
-    assert.equal(body.tools.length,2)
-    const plan=body.tools[1]
+    assert.equal(body.tools[0].tools.length,2)
+    const plan=body.tools[0].tools[1]
     assert.equal(plan.name,'plan_trip')
     assert.equal(plan.strict,true)
     assert.equal(plan.parameters.additionalProperties,false)
@@ -80,12 +80,13 @@ function respond(body) {
     const empty=Object.fromEntries(plan.parameters.required.map(k=>[k,null]))
     const args={...empty,...(update?{budgetUsd:4000,budgetScope:'group'}:tripQuery)}
     state.calls.push(update?'budget':'plan')
-    return sse({type:'function_call',name:plan.name,call_id:'sample03',arguments:JSON.stringify(args)})
+    return sse({type:'function_call',namespace:'iumrah',name:plan.name,call_id:'sample03',arguments:JSON.stringify(args)})
   }
   if (state.calls.length<2) {
-    assert.equal(body.tools.length,state.calls.length===0?2:1)
-    assert.equal(body.tools[0].name,tool.name)
-    assert.equal(body.tools[0].strict,true)
+    assert.equal(body.tools[0].tools.length,state.calls.length===0?3:1)
+    if (!state.calls.length) assert.equal(body.tools[0].tools[2].name,'suggest_action')
+    assert.equal(body.tools[0].tools[0].name,tool.name)
+    assert.equal(body.tools[0].tools[0].strict,true)
     assert.equal(body.parallel_tool_calls,false)
     const verify=state.calls.length===0
     assert.deepEqual(body.input,[{role:'user',content:verify?'Reply with only OK.':prompt}])
@@ -127,7 +128,8 @@ async function upstream(request) {
     assert.equal(form.get('redirect_uri'),origin+'/owner/callback')
     assert.equal(createHash('sha256').update(form.get('code_verifier')).digest('base64url'),state.challenge)
     state.exchanged=true
-    return Response.json({id_token:oauth.jwt({iss:issuer,nonce:state.nonce,aud:env.SIWC_CLIENT_ID}),
+    return Response.json({id_token:oauth.jwt({iss:issuer,nonce:state.nonce,aud:env.SIWC_CLIENT_ID,
+      email:env.OWNER_EMAIL,email_verified:true}),
       access_token:token,expires_in:1800,scope:'openid profile email fixture-only',token_type:'Bearer'})
   }
   assert.ok(state.exchanged && !state.revoked)
@@ -279,6 +281,8 @@ async function run() {
   const spent=(await action('status')).usage
   assert.equal(spent.used,6)
   assert.equal(spent.limit,6)
+  assert.deepEqual(JSON.parse((await device('session',{},grant)).text),{modelReady:false})
+  assert.deepEqual(await hello(),{v:1,transport:'off',revision:null,realtime:false,reason:'provider_off'})
   const limited=await spoken({...turn,runId:randomUUID()})
   const refused=limited.text.trim().split('\n').map(JSON.parse)
   assert.deepEqual(refused.map(e=>e.type),['start','error'])

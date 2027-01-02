@@ -21,6 +21,7 @@ async function harness() {
     const body=options.body && JSON.parse(options.body)
     api.calls.push([action,body])
     if (action==='status') return Response.json(api.state)
+    if (action==='inventory') return api.inventory??Response.json({Makkah:'available',Madinah:'unavailable'})
     if (action==='receipt') return api.delayed??Response.json({receipt:api.receipt??null})
     if (action==='pair') return Response.json({code:'ABCD-EFGH-JKLM',expiresIn:600})
     if (action==='verify') Object.assign(api.state,{verified:api.now/1000,model:body.model})
@@ -183,4 +184,22 @@ test('09 pilot preflight distinguishes configuration, blocked generation and una
   await click('refresh')
   assert.match(e.channels.textContent,/не подключён/)
   assert.match(e.recent.textContent,/недоступен/)
+})
+
+test('catalogue is manually checked per city and refresh drops stale diagnostics',async()=>{
+  const {api,e,click}=await harness()
+  Object.assign(api.state,{pilot:{bound:true,booking:false,deviceSpeech:false}})
+  await click('refresh')
+  assert.ok(!api.calls.some(c=>c[0]==='inventory'))
+  await click('inventory')
+  assert.match(e.inventoryStatus.textContent,/Мекка — есть карточки.*Медина — нет доступа/)
+  let finish
+  api.inventory=new Promise(r=>{finish=r})
+  const inFlight=e.inventory.onclick()
+  assert.equal(e.inventory.disabled,true)
+  assert.equal(e.refresh.disabled,false)
+  await click('refresh')
+  finish(Response.json({Makkah:'available',Madinah:'available'}))
+  await inFlight
+  assert.match(e.inventoryStatus.textContent,/ещё не проверена/)
 })

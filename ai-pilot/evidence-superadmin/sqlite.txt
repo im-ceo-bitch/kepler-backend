@@ -1,0 +1,2 @@
+PASS local workerd SQLite: owner flow, pinned subject, session rotation, pairing, atomic rollback, booking audit, revocation, daily ceiling and cooldown
+PASS SQLite cold restart retains owner state, revocation and usage

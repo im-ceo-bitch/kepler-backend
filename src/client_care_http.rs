@@ -276,7 +276,9 @@ async fn chat(
                 return fail(404, "MEDIA_NOT_FOUND");
             }
             bindings.push(id);
-            let sql=format!("SELECT booking_id,content_type,object_key,byte_size FROM business_chat_attachments WHERE {predicate} AND id=?");
+            // A different active trip can still authorize the account timeline
+            // while this booking awaits object deletion and unlinking.
+            let sql=format!("SELECT booking_id,content_type,object_key,byte_size FROM business_chat_attachments a WHERE {predicate} AND id=? AND NOT EXISTS (SELECT 1 FROM booking_tombstones t WHERE t.booking_id=a.booking_id)");
             let Some(row) = query(db, &sql, &bindings)?.first::<Value>(None).await? else {
                 return fail(404, "MEDIA_NOT_FOUND");
             };

@@ -1,0 +1,2 @@
+PASS repeated INSERT, UUID supplied = False rows = 2
+PASS repeated INSERT, UUID supplied = True rows = 1

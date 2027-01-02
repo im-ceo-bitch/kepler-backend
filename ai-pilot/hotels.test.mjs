@@ -168,3 +168,10 @@ test('stops waiting when the binding ignores the signal and disposes its late bo
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(cancelled, true);
 });
+
+test('a contact or pairing code embedded in a published name cannot reach the summary', async () => {
+  const data = [row('a', {name:'Hotel • manager@example.test'}),
+    row('b', {name:'Text +998 90 123-45-67'}), row('c',{name:'ABCD-EFGH-JKLM'}), row('d')];
+  assert.deepEqual((await searchHotels(catalog(data), args)).map(h => h.id), ['d']);
+  await assert.rejects(searchHotels(catalog(data.slice(0,3)),args),unavailable);
+});

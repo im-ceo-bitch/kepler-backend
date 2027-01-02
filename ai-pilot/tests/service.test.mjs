@@ -26,7 +26,9 @@ const sse=(...list)=>{
 }
 const delta=delta=>({type:'response.output_text.delta',delta})
 const done=(...output)=>({type:'response.completed',response:{model,status:'completed',output}})
-const call=(args={city:'Makkah',query:null},name='search_hotels')=>({type:'function_call',call_id:'fixture_1',name,arguments:JSON.stringify(args)})
+const answer=text=>done({type:'message',role:'assistant',status:'completed',
+  phase:'final_answer',content:[{type:'output_text',text}]})
+const call=(args={city:'Makkah',query:null},name='search_hotels')=>({type:'function_call',namespace:'iumrah',call_id:'fixture_1',name,arguments:JSON.stringify(args)})
 function fixture(){
   const db=new DatabaseSync(':memory:')
   db.exec('PRAGMA foreign_keys=ON;'+readFileSync(new URL('../schema.sql',import.meta.url),'utf8'))
@@ -48,7 +50,7 @@ function fixture(){
       getActiveProvider:async()=>({model,accessToken:secret,revision:4}),isRevisionActive:async(_,r)=>r===4,
       handleOwner:()=>new Response(null,{status:404})},
     searchHotels,validate:rust?.validate_turn??(s=>s),Events:rust?.Events??TransportTestEnvelope,
-    inference:async()=>sse(delta('مرحبا'),delta(' · Мекка'),done())}
+    inference:async()=>sse(delta('مرحبا'),delta(' · Мекка'),answer('مرحبا · Мекка'))}
   const service=makeService(deps)
   const jobs=[]
   const post=(path,data={},token,opts={})=>{
@@ -119,12 +121,12 @@ test('one read-only tool, native trusted results, grounded second request and no
     assert.equal(body.store,false)
     assert.equal(body.model,model)
     calls.push(body)
-    return calls.length===1?sse(done(call())):sse(delta('Example'),done())
+    return calls.length===1?sse(done(call())):sse(delta('Example'),answer('Example'))
   }
   const lines=await collect(await post('/v1/turn',turn(),await auth()))
   assert.deepEqual(lines.map(e=>e.type),['start','search','hotels','delta','done'])
   assert.equal(lines[2].hotels[0].id,'HT_1')
-  assert.equal(calls[0].tools[0].name,'search_hotels')
+  assert.equal(calls[0].tools[0].tools[0].name,'search_hotels')
   assert.ok(!calls[1].tools)
   assert.match(JSON.stringify(calls[1].input),/Example/)
   assert.doesNotMatch(JSON.stringify({calls,lines}),/never|HT_2|test-only-fake-token/)
@@ -209,7 +211,7 @@ test('immediate next request after terminal sequence is not counted as concurren
 async function served(f,token,options={}) {
   const t=f.turn()
   f.deps.inference=async(_url,init)=>JSON.parse(init.body).tools?sse(done(call())):
-    options.fail?sse(delta('Partial only'),{type:'response.failed'}):sse(delta('Completed hotel summary'),done())
+    options.fail?sse(delta('Partial only'),{type:'response.failed'}):sse(delta('Completed hotel summary'),answer('Completed hotel summary'))
   const lines=await f.collect(await f.post('/v1/turn',t,token))
   assert.equal(lines.at(-1).type,options.fail?'error':'done')
   return t.runId
@@ -301,7 +303,7 @@ test('08 · chat, voice and follow-up calls share one daily ceiling across leave
   const invoked=[]
   f.deps.inference=async(_url,init)=>{
     invoked.push(JSON.parse(init.body))
-    return invoked.length===1?sse(done(call())):sse(delta('Result'),done())
+    return invoked.length===1?sse(done(call())):sse(delta('Result'),answer('Result'))
   }
   const ask=async(token,voice=false)=>f.collect(await f.post(voice?'/v1/voice/turn':'/v1/turn',f.turn(),token,
     voice?{headers:{'X-Iumrah-Voice-Revision':'4'}}:{}))
@@ -345,7 +347,7 @@ test('08 · exhausted, malformed and missing budgets stop inference while direct
     if (value===null) f.db.exec('DROP TABLE ai_generation_budget')
     else f.env.PILOT_DAILY_MODEL_CALLS=value
     let calls=0
-    f.deps.inference=async()=>{calls++;return sse(delta('never'),done())}
+    f.deps.inference=async()=>{calls++;return sse(delta('never'),answer('never'))}
     const blocked=await f.collect(await f.post('/v1/turn',f.turn(),a))
     assert.equal(blocked.at(-1).code,value==='0'?'limit':'unavailable')
     assert.equal(calls,0)
@@ -369,7 +371,7 @@ test('08 · provider 429 suspends generation across devices, without retry or le
   assert.equal(stats.used,1)
   assert.ok(stats.wait>=590 && stats.wait<=600)
   f.db.exec('UPDATE ai_generation_budget SET blocked_until=0')
-  f.deps.inference=async()=>sse(delta('Ready'),done())
+  f.deps.inference=async()=>sse(delta('Ready'),answer('Ready'))
   assert.equal((await f.collect(await f.post('/v1/turn',f.turn(),b))).at(-1).type,'done')
 })
 
@@ -386,7 +388,7 @@ test('08 · Stop releases the slot before provider headers arrive, drops late by
   await Promise.all(f.jobs)
   assert.equal(f.db.prepare('SELECT state FROM ai_runs').get().state,'cancelled')
   assert.equal(f.db.prepare('SELECT used FROM ai_generation_budget').get().used,1)
-  f.deps.inference=async()=>sse(delta('New'),done())
+  f.deps.inference=async()=>sse(delta('New'),answer('New'))
   assert.equal((await f.collect(await f.post('/v1/turn',f.turn(),a))).at(-1).type,'done')
   send(new Response(new ReadableStream({cancel(){cancelled=true}})))
   await new Promise(r=>setImmediate(r))
@@ -397,7 +399,7 @@ test('08 · Stop releases the slot before provider headers arrive, drops late by
 test('08 · revoke during quota reservation suppresses dispatch and stops the run',async()=>{
   const f=fixture(),a=await f.auth()
   let calls=0
-  f.deps.inference=async()=>{calls++;return sse(delta('never'),done())}
+  f.deps.inference=async()=>{calls++;return sse(delta('never'),answer('never'))}
   f.deps.owner.isRevisionActive=async()=>!f.db.prepare('SELECT 1 FROM ai_generation_budget').get()
   const result=await f.collect(await f.post('/v1/turn',f.turn(),a))
   assert.equal(result.at(-1).code,'provider_off')
@@ -428,4 +430,100 @@ test('08 · guest itinerary requires a live pairing even if unpair races the res
   assert.equal(calls,1)
   assert.equal(result.status,401)
   assert.deepEqual(await result.json(),{error:'unpaired'})
+})
+
+test('session and device speech are not offered on a spent, paused or missing allowance', async()=>{
+  for(const reason of ['empty','spent','429','migration']) {
+    const f=fixture(), grant=await f.auth()
+    f.env.PILOT_VOICE_MODE='device-text-v1'
+    if(reason==='empty') f.env.PILOT_DAILY_MODEL_CALLS='0'
+    if(reason==='spent') {
+      f.env.PILOT_DAILY_MODEL_CALLS='1'
+      await f.collect(await f.post('/v1/turn',f.turn(),grant))
+    }
+    if(reason==='429') {
+      f.deps.inference=async()=>new Response(null,{status:429})
+      await f.collect(await f.post('/v1/turn',f.turn(),grant))
+    }
+    if(reason==='migration') f.db.exec('DROP TABLE ai_generation_budget')
+    const before=f.db.prepare('SELECT count(*) AS n FROM ai_runs').get().n
+    assert.deepEqual(await (await f.post('/v1/session',{},grant)).json(),{modelReady:false},reason)
+    const voice=await (await f.post('/v1/voice/session',{v:1},grant)).json()
+    assert.equal(voice.transport,'off',reason)
+    assert.equal(voice.revision,null,reason)
+    assert.equal(f.db.prepare('SELECT count(*) AS n FROM ai_runs').get().n,before,reason)
+    const manual={v:1,mode:'hotels',runId:crypto.randomUUID(),locale:'ru',city:'Makkah'}
+    assert.equal((await f.collect(await f.post('/v1/turn',manual,grant))).at(-1).type,'done')
+  }
+})
+
+test('a session revoked while checking model access cannot authorize speech or advertise chat', async()=>{
+  for(const [path,data] of [['/v1/session',{}],['/v1/voice/session',{v:1}]]) {
+    const f=fixture(), grant=await f.auth()
+    f.env.PILOT_VOICE_MODE='device-text-v1'
+    f.deps.owner.getActiveProvider=async()=>{
+      await f.post('/owner/unpair')
+      return {model,revision:4,accessToken:secret}
+    }
+    assert.equal((await f.post(path,data,grant)).status,401)
+  }
+})
+
+test('pairing codes and contact details stop before model dispatch or run creation, including speech and history',async()=>{
+  const f=fixture(), grant=await f.auth()
+  f.env.PILOT_VOICE_MODE='device-text-v1'
+  let calls=0
+  f.deps.inference=()=>{calls++;throw Error('unexpected dispatch')}
+  for(const text of [await f.issue(), 'test.person@example.test', '+998 90 123 45 67',grant]) {
+    const turn={...f.turn(),messages:[{role:'user',text}]}
+    for(const [path,opts] of [['/v1/turn',{}],['/v1/voice/turn',{headers:{'X-Iumrah-Voice-Revision':'4'}}]]) {
+      const response=await f.post(path,turn,grant,opts)
+      assert.equal(response.status,400)
+      assert.deepEqual(await response.json(),{error:'private_input'})
+    }
+    const history={...f.turn(),messages:[...turn.messages,{role:'assistant',text:'ok'},{role:'user',text:'next'}]}
+    assert.equal((await f.post('/v1/turn',history,grant)).status,400)
+  }
+  assert.equal(calls,0)
+  assert.equal(f.db.prepare('SELECT count(*) AS n FROM ai_runs').get().n,0)
+})
+
+test('a denied generation pauses only the failing owner revision and prevents a blind retry', async()=>{
+  for (const status of [401,403,404]) {
+    const f=fixture(), grant=await f.auth()
+    let calls=0,active=true
+    const get=f.deps.owner.getActiveProvider
+    f.deps.owner.getActiveProvider=()=>active?get():null
+    f.deps.owner.pauseDeniedRevision=async(_env,revision)=>{
+      assert.equal(revision,4)
+      active=false
+    }
+    f.deps.inference=async()=>{calls++;return new Response('private detail',{status})}
+    const frames=await f.collect(await f.post('/v1/turn',f.turn(),grant))
+    assert.equal(frames.at(-1).code,'provider_off')
+    assert.doesNotMatch(JSON.stringify(frames),/private detail/)
+    assert.deepEqual(await (await f.post('/v1/session',{},grant)).json(),{modelReady:false})
+    assert.equal((await f.post('/v1/turn',f.turn(),grant)).status,503)
+    assert.equal(calls,1)
+  }
+})
+
+test('chat and speech readiness honor this device’s rolling and session caps without spending allowance',async()=>{
+  const f=fixture(), a=await f.auth(), b=await f.auth()
+  f.env.PILOT_VOICE_MODE='device-text-v1'
+  const check=async(token,ready)=>{
+    assert.equal((await (await f.post('/v1/session',{},token)).json()).modelReady,ready)
+    const permit=await (await f.post('/v1/voice/session',{v:1},token)).json()
+    assert.equal(permit.transport,ready?'device-text-v1':'off')
+  }
+  const device=f.db.prepare('SELECT id FROM ai_devices ORDER BY rowid LIMIT 1').get().id
+  const add=f.db.prepare("INSERT INTO ai_runs(id,device,mode,state,started) VALUES(?,?,'hotels','complete',unixepoch())")
+  for(let i=0;i<8;i++) add.run(crypto.randomUUID(),device)
+  await check(a,false); await check(b,true)
+  f.db.exec('UPDATE ai_runs SET started=unixepoch()-61')
+  await check(a,true)
+  for(let i=8;i<80;i++) add.run(crypto.randomUUID(),device)
+  f.db.exec('UPDATE ai_runs SET started=unixepoch()-61')
+  await check(a,false); await check(b,true)
+  assert.equal(f.db.prepare('SELECT count(*) AS n FROM ai_generation_budget').get().n,0)
 })

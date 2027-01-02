@@ -1,5 +1,6 @@
 // Read only through the client Worker. Never forward a device's headers, token,
 // user text, URLs or cookies. The release label selects Rust, it grants no rights.
+import { containsPrivateInput } from './companion.mjs';
 const CLIENT_RELEASE = 'ios-rust-2.1';
 const MAX_BYTES = 1024 * 1024;
 const MAX_ROWS = 500; // src/hotel_http.rs::CATALOG
@@ -43,7 +44,7 @@ function project(row, city, origin) {
       row.city !== city || row.status !== 'published' ||
       (row.lifecycleState != null && row.lifecycleState !== 'published') ||
       typeof row.name !== 'string' || !row.name.trim() || row.name.length > 240 ||
-      UNSAFE_TEXT.test(row.name)) return null;
+      UNSAFE_TEXT.test(row.name) || containsPrivateInput(row.name)) return null;
 
   const hotel = { id: row.id, name: row.name.trim(), city };
   if (Number.isInteger(row.stars) && row.stars >= 1 && row.stars <= 5) hotel.stars = row.stars;

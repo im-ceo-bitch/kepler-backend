@@ -19,3 +19,20 @@ CREATE TABLE IF NOT EXISTS owner_flow (
   revision INTEGER NOT NULL,
   expires INTEGER NOT NULL
 );
+
+-- Only one browser can administer this pilot. The owner identity is pinned
+-- after first verified login. Logout removes the session, never the subject.
+CREATE TABLE IF NOT EXISTS owner_session (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  subject TEXT NOT NULL,
+  binding TEXT NOT NULL,
+  session_hash TEXT,
+  expires INTEGER NOT NULL
+);
+
+-- Owner diagnostics only. Short-lived deduplication, no question or reply.
+CREATE TABLE IF NOT EXISTS owner_questions (
+  id TEXT PRIMARY KEY,
+  started INTEGER NOT NULL,
+  running INTEGER NOT NULL CHECK(running IN (0,1))
+);

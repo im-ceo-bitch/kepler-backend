@@ -1,0 +1,11 @@
+test_catalog_and_itinerary_use_real_kepler_sql (__main__.PrivatePilot.test_catalog_and_itinerary_use_real_kepler_sql) ... ok
+test_guest_scope_expiry_and_revocation (__main__.PrivatePilot.test_guest_scope_expiry_and_revocation) ... ok
+test_handover_across_midnight (__main__.PrivatePilot.test_handover_across_midnight) ... ok
+test_isolation_of_stage_and_packaging (__main__.PrivatePilot.test_isolation_of_stage_and_packaging) ... ok
+test_observation_identity_and_staleness (__main__.PrivatePilot.test_observation_identity_and_staleness) ... ok
+test_private_write_scope_and_deadline (__main__.PrivatePilot.test_private_write_scope_and_deadline) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.785s
+
+OK

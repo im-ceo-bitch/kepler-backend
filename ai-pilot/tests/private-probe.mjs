@@ -5,7 +5,7 @@
 const release = 'ios-rust-2.1'
 const api = 'https://ai-pilot.iumrah.app'
 const data = 'https://kepler-pilot.iumrah.app/api/catalog/hotels'
-const admin = 'https://admin.iumrah.app'
+const admin = 'https://superadmin.iumrah.app'
 const alnum = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const sha = async v=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest(
   'SHA-256', new TextEncoder().encode(v))))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')

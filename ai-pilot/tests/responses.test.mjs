@@ -15,7 +15,7 @@ const msg=(text,phase='final_answer',id='msg_a')=>({type:'message',id,status:'co
   phase,content:[{type:'output_text',text,annotations:[]}]})
 const added=(item,output_index=0)=>({type:'response.output_item.added',item:{...item,content:[],status:'in_progress'},output_index})
 const delta=(text,output_index=0,item_id='msg_a')=>({type:'response.output_text.delta',delta:text,output_index,item_id})
-const invoke=(city='Makkah',query=null)=>({type:'function_call',id:'fc_a',call_id:'call_123',name:'search_hotels',
+const invoke=(city='Makkah',query=null)=>({type:'function_call',namespace:'iumrah',id:'fc_a',call_id:'call_123',name:'search_hotels',
   arguments:JSON.stringify({city,query}),status:'completed'})
 const think={id:'rs_a',type:'reasoning',summary:[],encrypted_content:'opaque-state'}
 const hotel={id:'ht_demo',city:'Makkah',name:'Demo · Wadi',rating:8.8,reviewCount:14,stars:4,
@@ -175,4 +175,69 @@ test('08 · free-form hotel names are data outside system instructions',async()=
   assert.equal(body.input.at(-2).role,'user')
   assert.ok(body.input.at(-2).content.includes(hotelName))
   assert.equal(body.input.at(-1).content,env.ctx.turn.messages.at(-1).text)
+})
+
+test('a partial delta is never accepted as a completed answer when the terminal output is empty',async()=>{
+  const env=fixture([sse(started,delta('Partial only'),done())])
+  await assert.rejects(env.execute(),{code:'incomplete'})
+  assert.deepEqual(env.frames.map(e=>e.type),['start'])
+})
+
+test('a small second delta flushes during an idle provider read, no duplication on completion', {timeout:3000},async()=>{
+  let stream
+  const env=fixture([new Response(new ReadableStream({start(c){stream=c}}),{headers})])
+  const task=env.execute()
+  stream.enqueue(line(started))
+  stream.enqueue(line(added(msg('Салам!'))))
+  stream.enqueue(line(delta('Салам')))
+  stream.enqueue(line(delta('!')))
+  await new Promise(resolve=>setTimeout(resolve,180))
+  const visible=env.frames.filter(e=>e.type==='delta').map(e=>e.text).join('')
+  stream.enqueue(line(done(msg('Салам!'))))
+  await task
+  assert.equal(visible,'Салам!')
+  assert.equal(env.frames.filter(e=>e.type==='delta').map(e=>e.text).join(''),'Салам!')
+  assert.equal(env.frames.at(-1).type,'done')
+})
+
+test('ordinal hotel follow-up retains visible names in order as untrusted history, with a fresh lookup',async()=>{
+  const history=[
+    {role:'user',text:'Отели Мекки'},
+    {role:'assistant',text:'Makkah: 1. Demo · Safa  2. Demo · Wadi'},
+    {role:'user',text:'А какой рейтинг у второго?'}
+  ]
+  const env=fixture([sse(started,done(invoke('Makkah','Wadi'))),answer('8,8')],{history})
+  env.ctx.turn.travel={v:1,render:1,controls:1}
+  await env.execute()
+  const req=env.requests[0]
+  assert.match(req.instructions,/most recent visible hotel list/)
+  assert.ok(!req.instructions.includes('Wadi'))
+  assert.equal(req.input[1].content,history[1].text)
+  assert.deepEqual(env.lookups,[{city:'Makkah',query:'Wadi'}])
+  assert.equal(env.frames[2].hotels[0].name,hotel.name)
+})
+
+test('plan HTTP omits unsupported request fields and groups tools in one named namespace',async()=>{
+  const env=fixture([answer('Short reply')])
+  await env.execute()
+  const req=env.requests[0]
+  assert.equal(req.stream,true)
+  assert.equal(req.store,false)
+  for(const key of ['background','conversation','max_output_tokens','max_tool_calls','metadata','moderation',
+    'multi_agent','prompt','prompt_cache_retention','safety_identifier','temperature','top_logprobs','top_p',
+    'truncation','user','previous_response_id']) assert(!(key in req),key)
+  assert(Array.isArray(req.input) && req.input.every(i=>i.role!=='system'))
+  assert.equal(req.tools.length,1)
+  assert.equal(req.tools[0].type,'namespace')
+  assert.equal(req.tools[0].name,'iumrah')
+  assert.deepEqual(req.tools[0].tools.map(f=>[f.name,f.strict]),[['search_hotels',true]])
+})
+
+test('calls outside the advertised namespace cannot read the catalogue',async()=>{
+  for (const namespace of [undefined,'other','']) {
+    const env=fixture([sse(started,done({...invoke(),namespace})),answer('not reachable')])
+    await assert.rejects(env.execute,PilotError)
+    assert.equal(env.lookups.length,0)
+    assert.equal(env.requests.length,1)
+  }
 })

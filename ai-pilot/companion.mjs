@@ -2,6 +2,13 @@
 // calculate a quote. This narrow text filter is additional defence. Trip
 // records, wallet content and the itinerary are never part of the model schema.
 const blocked = [
+  // Common contacts, the displayed one-time pairing code and bare device
+  // grants. Avoid treating ordinary twelve-letter words as compact codes.
+  /(?:^|[^a-z0-9])(?:[a-hj-np-z2-9]{4}(?:-[a-hj-np-z2-9]{4}){2}|(?=[a-hj-np-z2-9 ]{0,13}[2-9])[a-hj-np-z2-9]{4}(?: ?[a-hj-np-z2-9]{4}){2}|[a-z0-9_-]{43})(?![a-z0-9])/iu,
+  /(?:код привязки|код подключения|pairing code|device code)[\s:=]{1,8}[a-hj-np-z2-9]{4}(?:[ -]?[a-hj-np-z2-9]{4}){2}(?![a-z0-9])/iu,
+  /\+\s*\p{Nd}(?:[ ().-]{0,3}\p{Nd}){7,14}/u,
+  /(?:^|[^\p{Nd}])\p{Nd}{10,12}(?!\p{Nd})/u,
+  /(?:телефон|phone|mobile|whatsapp|هاتف|telefon)[\s:=+()-]{0,8}\p{Nd}(?:[ ().-]{0,3}\p{Nd}){6,14}/iu,
   /\bIUM-[0-9]{4}-[A-Z2-9]{7}\b/iu,
   /\b[A-Z]{1,2}[ -]?\p{Nd}{7,9}(?!\p{Nd})/iu,
   /\b(?:bearer\s+[\w.-]{15,}|sk-[\w-]{18,})/iu,
@@ -13,6 +20,8 @@ export function containsPrivateInput(value) {
   const text = value.normalize('NFKC')
     .replace(/[\p{Bidi_Control}\u00ad\u200b-\u200d\u2060\ufeff]/gu,'')
     .replace(/[\u2010-\u2015\u2212]/gu,'-').replace(/[\t\r\n\p{Zs}]/gu,' ')
+  // Avoid expensive e-mail scans on every non-contact catalogue row.
+  if(text.includes('@') && /[^\s@]{1,128}@[^\s@.]+\.[^\s@.]+/u.test(text)) return true
   const withoutDates = text.replace(/\b20[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])\b/gu,'.')
   return blocked.some(rule=>rule.test(text)) || /\p{Nd}(?:[ .-]{0,3}\p{Nd}){12,18}/u.test(withoutDates)
 }
