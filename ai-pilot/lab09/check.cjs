@@ -1,0 +1,163 @@
+'use strict'
+// HTTP → Gateway → Kepler → Rust pricing and local D1. No browser assets required.
+const assert=require('node:assert/strict')
+const {mkdtemp,writeFile,rm}=require('node:fs/promises')
+const {tmpdir}=require('node:os')
+const {join,resolve}=require('node:path')
+const {start}=require('./server.cjs')
+const {localDay}=require('./seed.cjs')
+
+async function check(lab) {
+  const {origin}=lab
+  const page=await fetch(origin)
+  assert.equal(page.status,200)
+  assert.match(page.headers.get('content-security-policy'),/connect-src 'self'/)
+  const session=page.headers.get('set-cookie')
+  assert.match(session,/HttpOnly; SameSite=Strict/)
+  const headers={origin,cookie:session.split(';')[0],'x-iumrah-lab':'09','content-type':'application/json'}
+  const send=async(path,body={},h={},code=200)=>{
+    const res=await fetch(origin+'/api/'+path,{method:'POST',headers:{...headers,...h},body:JSON.stringify(body)})
+    const data=await res.json()
+    if(code)assert.equal(res.status,code,path+' '+res.status+' '+(data.error||''))
+    assert(!/accessToken|verificationToken|notificationIntent|quoteProof|supplierCost|markupUsd|token_hash|secret|private_id/i.test(JSON.stringify(data)))
+    return data
+  }
+  await send('state',{}, {cookie:''},403)
+  await send('state',{}, {origin:'https://example.invalid'},403)
+  await send('state',{}, {'x-iumrah-lab':''},403)
+  await send('state',{}, {'content-type':'text/plain'},415)
+  await send('state',{x:1},{},400)
+  assert.equal((await fetch(origin)).status,403)
+  assert.equal((await fetch(origin+'/session.cjs',{headers})).status,404)
+  assert.equal((await fetch(origin+'/app.js',{headers})).status,200)
+  console.log('PASS loopback session, origin, method, headers, static allow-list and CSP')
+
+  let s=await send('state')
+  const rev=()=>({epoch:s.epoch,version:s.version})
+  const update=async(path,data={})=>s=await send(path,{...rev(),...data})
+  const q=s.defaults
+  const search=async(patch={},locale='ru')=>update('search',{query:{...q,...patch},locale})
+  const prepare=async()=>update('prepare',{offerId:s.travel.offers[0].id})
+  const expectCounts=async n=>assert.deepEqual(await lab.counts(),{outbound:0,bookings:n,events:n,trips:n,usage:0})
+  const reject=async(path,data,code=400)=>send(path,{...rev(),...data},{},code)
+  assert.equal(s.version,0)
+  await reject('search',{query:{...q,totalCents:1}})
+  await reject('search',{query:{...q,start:s.today}})
+  await reject('search',{query:{...q,adults:1,infants:2}})
+  await reject('search',{query:{...q,rooms:4}})
+  await reject('reset',{confirmed:false})
+  await search()
+  assert.equal(s.travel.status,'ready')
+  assert.equal(s.travel.offers.length,3)
+  assert.equal(s.travel.offers[0].totalCents,489000)
+  assert.equal(s.travel.offers[0].perPersonCents,163000)
+  const initial=s.travel
+  await search({train:false})
+  assert.equal(s.travel.offers[0].totalCents,444000)
+  assert.equal(s.travel.rich.draftId,initial.rich.draftId)
+  assert.equal(s.travel.revision,initial.revision+1)
+  await reject('prepare',{offerId:initial.offers[0].id},409)
+  await reject('prepare',{offerId:s.travel.offers[0].id,totalCents:1})
+  console.log('PASS real Rust repricing 489000 → 444000 USD cents, same draft, outdated or forged offers blocked')
+
+  await prepare()
+  const cancelled=s.prepared.quoteId
+  assert.equal(s.prepared.totalCents,s.travel.offers[0].totalCents)
+  assert.equal(s.prepared.state,'ready')
+  await reject('search',{query:q},409)
+  assert.equal((await send('state')).prepared.quoteId,cancelled)
+  await reject('commit',{quoteId:cancelled,confirmed:false})
+  await reject('commit',{quoteId:cancelled,confirmed:'true'})
+  await reject('commit',{quoteId:'forged',confirmed:true},409)
+  await update('cancel',{quoteId:cancelled})
+  assert.equal(s.prepared,null)
+  assert.equal(s.travel.rich.draftId,initial.rich.draftId)
+  await prepare()
+  assert.notEqual(s.prepared.quoteId,cancelled)
+  await reject('commit',{quoteId:cancelled,confirmed:true},409)
+  await expectCounts(0)
+  console.log('PASS prepare blocks search, explicit consent required, cancel, re-prepare, no writes to bookings/events/trips')
+
+  const commit={...rev(),quoteId:s.prepared.quoteId,confirmed:true}
+  const results=await Promise.all([send('commit',commit,{},0),send('commit',commit,{},0)])
+  assert.equal(results.filter(x=>x.error==='changed').length,1)
+  assert.equal(results.filter(x=>x.selected?.state==='booked').length,1)
+  // Ignore the successful POST body. Reload and verify the trip via independent Gateway reads.
+  s=await send('state')
+  assert.equal(s.prepared,null)
+  assert.equal(s.records.length,1)
+  const {bookingID}=s.records[0]
+  await update('status',{bookingID})
+  assert.equal(s.selected.booking.status,'AVAILABILITY_CHECK')
+  assert.equal(s.selected.trip.status,'availability_check')
+  assert.equal(s.selected.trip.bookingID,bookingID)
+  assert.equal(s.selected.totalCents,444000)
+  await expectCounts(1)
+  console.log('PASS concurrent duplicate confirmation, recover, status, one booking/event/trip, availability check')
+
+  await search({budgetUsd:4000,budgetScope:'group'})
+  assert.equal(s.travel.status,'overBudget')
+  assert.notEqual(s.travel.rich.draftId,initial.rich.draftId)
+  assert.equal(s.records[0].bookingID,bookingID)
+  assert.equal(s.selected,null)
+  await search({origin:'NAV'})
+  assert.equal(s.travel.status,'empty')
+  await search({origin:'NAV',direct:false})
+  assert.equal(s.travel.status,'ready')
+  assert.equal(s.travel.offers[0].stops,2)
+  await search({start:localDay(Date.parse(s.today),181),end:localDay(Date.parse(s.today),190)})
+  assert.equal(s.travel.status,'empty')
+  await search({adults:5})
+  assert.equal(s.travel.status,'empty')
+  assert.equal((await reject('search',{query:q},429)).error,'limit')
+  await update('status',{bookingID})
+  await expectCounts(1)
+  console.log('PASS new draft preserves booking, budget, stopovers, calendar, room capacity, Gateway limit')
+
+  const old=rev()
+  await update('reset',{confirmed:true})
+  assert.notEqual(old.epoch,s.epoch)
+  assert.equal(s.records.length,0)
+  assert.equal(s.travel,null)
+  assert.equal(s.version,0)
+  await send('reset',{...old,confirmed:true},{},409)
+  await reject('status',{bookingID},409)
+  await expectCounts(0)
+  console.log('PASS reset creates new Workers + empty D1, stale epoch blocked')
+
+  const shift=n=>localDay(Date.parse(s.today),n)
+  await search({adults:2,children:2,infants:1,rooms:2,route:'madinahFirst',minStars:4,
+    start:shift(180),end:shift(210),origin:'SKD'},'uz')
+  assert.equal(s.travel.status,'ready')
+  assert.equal(s.travel.offers[0].destination,'MED')
+  assert.equal(s.travel.offers[0].makkahNights,28)
+  assert.equal(s.travel.offers.length,2)
+  await prepare()
+  await update('commit',{quoteId:s.prepared.quoteId,confirmed:true})
+  await search({route:'makkah',train:false,medinaNights:0,minStars:5,origin:'AZN',direct:false},'ar')
+  assert.equal(s.travel.offers.length,1)
+  assert.equal(s.travel.offers[0].medinaNights,0)
+  await prepare()
+  await update('commit',{quoteId:s.prepared.quoteId,confirmed:true})
+  assert.equal(s.records.length,2)
+  assert.notEqual(s.records[0].bookingID,s.records[1].bookingID)
+  await expectCounts(2)
+  console.log('PASS two distinct checkouts, family, rooms, SKD, AZN, alternate routes, stars, 30 nights, UZ/AR')
+  console.log('PASS no Worker outbound fetches or model usage')
+}
+
+async function test(base) {
+  const dir=await mkdtemp(join(tmpdir(),'iumrah-lab09-'))
+  let lab
+  try {
+    await writeFile(join(dir,'index.html'),'<!doctype html>')
+    await writeFile(join(dir,'app.js'),'"use strict"')
+    lab=await start(resolve(base),dir)
+    await check(lab)
+  } finally {
+    await lab?.close()
+    await rm(dir,{recursive:true,force:true})
+  }
+}
+if(require.main===module) test(process.argv[2]).catch(e=>{console.error(e);process.exitCode=1})
+module.exports={test}

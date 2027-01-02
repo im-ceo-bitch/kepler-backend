@@ -6,6 +6,20 @@ fn response(status:u16,detail:Option<Value>,reason:Option<&str>)->Result<Respons
     let mut body=json!({"detail":detail});if let Some(reason)=reason{body["reason"]=json!(reason);}
     Ok(Response::from_json(&body)?.with_status(status))
 }
+// Receipt time belongs to this envelope. The independent provider timestamp
+// in detail.updatedAt may be old or missing and must never be replaced here.
+fn observed_detail(payload: &Value, query: &DetailQuery, now_ms: i64) -> Result<Response> {
+    let Some(detail) = matching_detail(payload, query, now_ms) else {
+        return response(200, None, Some("no_match"));
+    };
+    let observed = js_sys::Date::new(&wasm_bindgen::JsValue::from_f64(now_ms as f64));
+    if !observed.get_time().is_finite() {
+        return response(503, None, Some("request_failed"));
+    }
+    let timestamp = observed.to_iso_string().as_string()
+        .ok_or_else(|| worker::Error::RustError("invalid observation time".into()))?;
+    Response::from_json(&json!({"detail":detail, "observedAt":timestamp}))
+}
 pub async fn detail(req:&Request,env:&Env)->Result<Response>{
     if req.method().to_string()!="GET" {let mut r=response(405,None,Some("method_not_allowed"))?;r.headers_mut().set("allow","GET")?;return Ok(r);}
     let url=req.url()?;
@@ -13,7 +27,7 @@ pub async fn detail(req:&Request,env:&Env)->Result<Response>{
     let Some(q)=DetailQuery::parse(&get("number"),&get("date"),&get("origin"),&get("destination"),&get("time")) else{return response(400,None,Some("invalid_request"));};
     if crate::client_runtime::live(env)||env.var("KEPLER_FLIGHT_FIXTURE_MODE").ok().map(|v|v.to_string()).as_deref()!=Some("local-fixtures-v1"){
         return match crate::aero_provider::request_detail(env,&q).await {
-            Ok(payload)=>match matching_detail(&payload,&q,js_sys::Date::now() as i64){Some(v)=>response(200,Some(v),None),None=>response(200,None,Some("no_match"))},
+            Ok(payload)=>observed_detail(&payload,&q,js_sys::Date::now() as i64),
             Err(reason)=>response(200,None,Some(reason)),
         };
     }
@@ -22,7 +36,7 @@ pub async fn detail(req:&Request,env:&Env)->Result<Response>{
     let payload:Value=serde_json::from_str(&raw).map_err(|_|worker::Error::RustError("invalid local fixture".into()))?;
     // Fixture time is deliberate and confined to the local workerd test config.
     let now=env.var("KEPLER_FLIGHT_FIXTURE_NOW")?.to_string().parse::<i64>().map_err(|_|worker::Error::RustError("invalid local fixture clock".into()))?;
-    match matching_detail(&payload,&q,now){Some(v)=>response(200,Some(v),None),None=>response(200,None,Some("no_match"))}
+    observed_detail(&payload,&q,now)
 }
 
 pub const CURATED_UMRAH: &str = "SELECT * FROM curated_flight_offers WHERE published=1 AND outbound_date BETWEEN ?1 AND ?2 AND ((inbound_origin IS NULL AND outbound_origin=?3 AND outbound_destination IN ('JED','MED')) OR (inbound_origin IS NULL AND outbound_origin IN ('JED','MED') AND outbound_destination=?3) OR (inbound_origin IS NOT NULL AND outbound_origin=?3 AND inbound_destination=?3)) ORDER BY priority ASC,per_traveler_fare ASC,outbound_date ASC LIMIT 300";

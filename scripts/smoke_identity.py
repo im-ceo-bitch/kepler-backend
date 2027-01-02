@@ -3,6 +3,7 @@
 import base64, hashlib, hmac, time
 import json, sqlite3, subprocess, tempfile, urllib.request, urllib.parse
 from pathlib import Path
+from datetime import datetime, timezone
 from local_runtime import local_env, open_local, free_port, local_worker
 from test_identity_sql import ROOT, FIX, V, fixture_data, INSTALL, DEVICE_SECRET, PAST, FUTURE
 BASE=None
@@ -312,6 +313,9 @@ def main():
                 assert request('GET',package+'/session',device)[0]==401
                 print('Local login, device registration, linked-account and credential cases passed')
                 status,data,_=request('GET','/api/package/flights/detail?number=HY335&date=2026-11-12&origin=TAS&destination=JED&time=09:30');assert status==200 and data['detail']==flight['details'][0]['expected'],(status,data)
+                observed = datetime.fromtimestamp(flight['details'][0]['now'] / 1000, timezone.utc)
+                assert data['observedAt'] == observed.isoformat(timespec='milliseconds').replace('+00:00', 'Z'), data
+                assert data['detail']['updatedAt'] == flight['details'][0]['expected']['updatedAt'], data
                 status,data,_=request('GET','/api/package/flights/detail?number=HY335&date=2026-11-12&origin=TAS&destination=MED&time=09:30');assert status==200 and data=={'detail':None,'reason':'no_match'},(status,data)
                 status,data,_=request('GET','/api/package/flights/detail?number=bad');assert status==400,(status,data)
                 status,data,_=request('GET','/api/package/flights/recommendations?umrah_origin=TAS&from=2099-01-01&to=2099-01-02');assert status==200 and len(data['recommendations'])==1,(status,data);assert data['recommendations'][0]==flight['recommendations'][0]['expected']
